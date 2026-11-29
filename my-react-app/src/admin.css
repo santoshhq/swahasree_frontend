@@ -6322,3 +6322,9 @@ img.category-name__avatar,
 .admin-login__logo img { object-fit: contain; }
 .pf-flavor { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .pf-flavor .switch-row { margin: 0; }
+
+/* A choice that can't be picked yet (e.g. Slide in & out with only one line). */
+.choice.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

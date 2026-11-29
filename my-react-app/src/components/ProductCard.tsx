@@ -6,6 +6,7 @@ import { money } from '../lib/format'
 import { offersFor, useActiveOffers } from '../lib/offers'
 import type { Product, Variant } from '../lib/types'
 import { MAX_QUANTITY, useCart } from '../state/cart'
+import { BestSellerTag } from './BestSellerTag'
 import { CartIcon, MinusIcon, PlusIcon, TrashIcon } from './Icons'
 import { NotifyButton } from './NotifyButton'
 import { RatingBadge } from './Stars'
@@ -91,6 +92,7 @@ export function ProductCard({ product, variants }: { product: Product; variants?
         )}
         {!inStock && <span className="tag tag--muted">Out of stock</span>}
         {inStock && offer && <span className="tag tag--offer">{offer.title}</span>}
+        {product.best_seller && <BestSellerTag className="product-card__bestseller" />}
       </Link>
       <div className="product-card__body">
         <p className="product-card__category">{titleCase(product.sub_category || product.category_name)}</p>

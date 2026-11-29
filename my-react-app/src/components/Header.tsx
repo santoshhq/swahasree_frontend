@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { titleCase } from '../lib/display'
 import { plural } from '../lib/format'
@@ -6,241 +7,301 @@ import type { Category } from '../lib/types'
 import { useAuth } from '../state/auth'
 import { useCart } from '../state/cart'
 import { useSignIn } from '../state/signIn'
-import { CartIcon, BlogIcon, BulkIcon, ChevronIcon, CloseIcon, LockIcon, MailIcon, MenuIcon, TruckIcon, UserIcon } from './Icons'
-import { SearchBox } from './SearchBox'
+import { CartIcon, CloseIcon, LockIcon, MenuIcon, SearchIcon, UserIcon } from './Icons'
 import { StoreLogo } from './StoreLogo'
+import { categoryLink } from './home/catalog'
 
-// The header stays pinned to the top on every screen. On phones the category bar gives way to a
-// menu button that slides the categories in from the left (CategoryMenu).
-export function Header({ categories }: { categories: Category[] }) {
-  const { count } = useCart()
-  const { session } = useAuth()
-  const { openSignIn } = useSignIn()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const { pathname } = useLocation()
-  // Checkout keeps the shopper on the task: no search or category menu, just the way back to the cart.
-  const checkout = pathname === '/checkout'
-  const categoryList = useRef<HTMLUListElement>(null)
+const PRIMARY_CATEGORIES = [
+  { label: 'Pickles', names: /^(?:andhra )?pickles?$/i },
+  { label: 'Podis', names: /^(?:andhra )?(?:podis?|podies|podulu)$/i },
+  { label: 'Sweets', names: /^(?:traditional )?sweets?$/i },
+  { label: 'Snacks', names: /^(?:crunchy )?snacks?$/i },
+]
 
-  // When the bar scrolls sideways, bring the category you're on into view so it's always visible.
+const SECONDARY_LINKS = [
+  { to: '/bulk-orders', label: 'Bulk Orders' },
+  { to: '/track-order', label: 'Track Order' },
+  { to: '/blog', label: 'Journal' },
+]
+
+const DESKTOP_QUERY = '(min-width: 1024px)'
+
+function inSection(pathname: string, to: string) {
+  return pathname === to || pathname.startsWith(`${to}/`)
+}
+
+function categoryItem(category: Category, label = titleCase(category.category_name)) {
+  const to = categoryLink(category)
+  return {
+    to,
+    label,
+    children: category.sub_categories.filter((sub) => sub.product_count > 0)
+      .map((sub) => ({ to: `${to}/${encodeURIComponent(sub.name)}`, label: sub.name })),
+  }
+}
+
+type CategoryItem = ReturnType<typeof categoryItem>
+type LinkItem = { to: string; label: string }
+type HeaderProps = {
+  categories: Category[]
+  searchOpen: boolean
+  searchId: string
+  searchTrigger: RefObject<HTMLButtonElement | null>
+  onToggleSearch: () => void
+}
+
+function categoryNavigation(categories: Category[]) {
+  const remaining = categories.filter((category) => category.product_count > 0)
+  const primary = PRIMARY_CATEGORIES.flatMap(({ names, label }) => {
+    const index = remaining.findIndex((category) => names.test(category.category_name.trim()))
+    if (index < 0) return []
+    const [category] = remaining.splice(index, 1)
+    return [categoryItem(category, label)]
+  })
+  return { primary, extra: remaining.map((category) => categoryItem(category)) }
+}
+
+export function Header(props: HeaderProps) {
+  const { key, pathname } = useLocation()
+  const sentinel = useRef<HTMLDivElement>(null)
+  const [scrolled, setScrolled] = useState(false)
+
   useEffect(() => {
-    const active = categoryList.current?.querySelector<HTMLElement>('.category-bar__link.active')
-    active?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [pathname, categories])
+    const marker = sentinel.current
+    if (!marker) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setScrolled(entry.boundingClientRect.bottom <= 0)
+    })
+    observer.observe(marker)
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <header className="site-header">
-      <div className={`site-header__bar container${checkout ? ' site-header__bar--checkout' : ''}`}>
-        {!checkout && (
-          <button
-            type="button"
-            className="menu-button"
-            aria-label="Shop by category"
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-          >
-            <MenuIcon />
-          </button>
-        )}
-
-        <StoreLogo className="site-header__logo" />
-
-        {checkout ? (
-          <p className="site-header__secure"><LockIcon /> Secure checkout</p>
-        ) : (
-          <SearchBox />
-        )}
-
-        <nav className="site-header__actions" aria-label="Your account and cart">
-          {!checkout && (
-            session ? (
-              <Link to="/account" className="icon-link" aria-label="My account and orders">
-                <UserIcon />
-                <span className="icon-link__label">Account</span>
-              </Link>
-            ) : (
-              // Signing in happens in a popup over the current page (SignInDialog).
-              <button type="button" className="icon-link" aria-haspopup="dialog" aria-label="Sign in" onClick={() => openSignIn()}>
-                <UserIcon />
-                <span className="icon-link__label">Sign in</span>
-              </button>
-            )
-          )}
-          <Link to="/cart" className="icon-link" aria-label={count > 0 ? `Cart, ${plural(count, 'item')}` : 'Cart, empty'}>
-            <span className="icon-link__icon">
-              <CartIcon />
-              {count > 0 && <span className="badge" aria-hidden>{count > 99 ? '99+' : count}</span>}
-            </span>
-            <span className="icon-link__label">Cart</span>
-          </Link>
-        </nav>
-      </div>
-
-      {/* Category bar on tablets and laptops (hidden on phones, where the menu button takes over).
-          Only categories with products come back from the API. */}
-      {!checkout && (
-        <nav className="category-bar" aria-label="Shop by category">
-          <div className="container">
-            <ul className="category-bar__list" ref={categoryList}>
-              <li><NavLink to="/shop" end className="category-bar__link">Shop all</NavLink></li>
-              {categories.map((c) => (
-                <li key={c.category_id}>
-                  <NavLink to={`/category/${c.category_id}`} className="category-bar__link">
-                    {titleCase(c.category_name)}
-                  </NavLink>
-                </li>
-              ))}
-              <li>
-                <NavLink to="/bulk-orders" className="category-bar__link category-bar__link--quiet">
-                  <BulkIcon size={16} /> Bulk Orders
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/track-order" className="category-bar__link category-bar__link--quiet">
-                  <TruckIcon size={16} /> Track order
-                </NavLink>
-              </li>
-              <li><NavLink to="/blog" className="category-bar__link category-bar__link--quiet">Journal</NavLink></li>
-              <li><a href="#contact" className="category-bar__link category-bar__link--quiet">Contact</a></li>
-            </ul>
-          </div>
-        </nav>
-      )}
-
-      {!checkout && (
-        <CategoryMenu
-          open={menuOpen}
-          onClose={() => setMenuOpen(false)}
-          categories={categories}
-          signedIn={Boolean(session)}
-        />
-      )}
-    </header>
+    <>
+      <div className="site-header-sentinel" ref={sentinel} aria-hidden />
+      <header className="site-header" data-scrolled={scrolled}>
+        <HeaderBar key={key} {...props} pathname={pathname} />
+      </header>
+    </>
   )
 }
 
-/**
- * The phone menu: a modal <dialog> sliding in from the left (see .menu-drawer in App.css). The
- * browser gives it the focus trap, Escape to close and the focus back on the menu button.
- * Choosing a link, tapping the dimmed page or the close button closes it.
- */
-function CategoryMenu({ open, onClose, categories, signedIn }: { open: boolean; onClose: () => void; categories: Category[]; signedIn: boolean }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const titleId = useId()
-  // One category's sub-categories open at a time; the one being browsed starts open.
-  const { pathname } = useLocation()
-  const [expanded, setExpanded] = useState<string | null>(null)
+function HeaderBar({ categories, pathname, searchOpen, searchId, searchTrigger, onToggleSearch }: HeaderProps & { pathname: string }) {
+  const { count } = useCart()
+  const { session } = useAuth()
   const { openSignIn } = useSignIn()
+  const [panel, setPanel] = useState<string | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const drawer = useRef<HTMLDialogElement>(null)
+  const drawerId = useId()
+  const checkout = pathname === '/checkout'
+  const { primary, extra } = categoryNavigation(categories)
+  const moreLinks = [...extra, ...SECONDARY_LINKS]
+  const closePanel = () => setPanel(null)
+  const togglePanel = (name: string) => setPanel((current) => current === name ? null : name)
 
   useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
-  }, [open])
+    if (!panel) return
+    const desktop = window.matchMedia(DESKTOP_QUERY)
+    const dismissOutside = (event: Event) => {
+      const target = event.target
+      if (target instanceof Element && target.closest('[data-header-disclosure]')?.getAttribute('data-header-disclosure') === panel) return
+      setPanel(null)
+    }
+    const dismissDropdownOnResize = () => {
+      if (!desktop.matches) setPanel(null)
+    }
+    document.addEventListener('pointerdown', dismissOutside)
+    document.addEventListener('focusin', dismissOutside)
+    desktop.addEventListener('change', dismissDropdownOnResize)
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside)
+      document.removeEventListener('focusin', dismissOutside)
+      desktop.removeEventListener('change', dismissDropdownOnResize)
+    }
+  }, [panel])
 
-  // A tap on the backdrop lands on the <dialog> itself (its panel fills the box); a tap on a link
-  // means the shopper has chosen where to go.
-  const onClick = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget || (e.target as Element).closest('a')) onClose()
+  useEffect(() => {
+    if (!drawerOpen) return
+    const desktop = window.matchMedia(DESKTOP_QUERY)
+    const closeOnDesktop = () => {
+      if (desktop.matches) drawer.current?.close()
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [drawerOpen])
+
+  const handleEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape' || !panel || event.defaultPrevented) return
+    const disclosure = (event.target as Element).closest('[data-header-disclosure]')
+    disclosure?.querySelector('button')?.focus()
+    closePanel()
+    event.preventDefault()
   }
 
-  return (
-    <dialog ref={ref} className="menu-drawer" aria-labelledby={titleId} onClose={onClose} onClick={onClick}>
-      <div className="menu-drawer__panel">
-        <div className="menu-drawer__head">
-          <h2 id={titleId} className="menu-drawer__title">Menu</h2>
-          <button type="button" className="menu-drawer__close" aria-label="Close menu" onClick={onClose}>
-            <CloseIcon />
-          </button>
-        </div>
+  const openDrawer = () => {
+    closePanel()
+    drawer.current?.showModal()
+    setDrawerOpen(true)
+  }
 
-        <nav className="menu-drawer__body" aria-label="Categories">
-          <ul className="menu-drawer__list">
-            <li>
-              <NavLink to="/shop" end className="menu-drawer__link">Shop all</NavLink>
-            </li>
-            {categories.map((c) => {
-              const subs = c.sub_categories.filter((s) => s.product_count > 0)
-              const to = `/category/${c.category_id}`
-              const isOpen = expanded === c.category_id || (expanded === null && pathname.startsWith(`${to}/`))
-              return (
-                <li key={c.category_id}>
-                  <div className="menu-drawer__row">
-                    <NavLink to={to} end={subs.length > 0} className="menu-drawer__link">
-                      {titleCase(c.category_name)}
-                      <span className="menu-drawer__count">{c.product_count}</span>
-                    </NavLink>
-                    {subs.length > 0 && (
-                      <button
-                        type="button"
-                        className="menu-drawer__toggle"
-                        aria-expanded={isOpen}
-                        aria-label={`${isOpen ? 'Hide' : 'Show'} ${titleCase(c.category_name)} sub-categories`}
-                        onClick={() => setExpanded(isOpen ? '' : c.category_id)}
-                      >
-                        <ChevronIcon size={18} />
-                      </button>
-                    )}
-                  </div>
-                  {subs.length > 0 && isOpen && (
-                    <ul className="menu-drawer__subs">
-                      {subs.map((s) => (
-                        <li key={s.name}>
-                          <NavLink to={`${to}/${encodeURIComponent(s.name)}`} className="menu-drawer__sublink">
-                            {s.name}
-                            <span className="menu-drawer__count">{s.product_count}</span>
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              )
-            })}
-            <li className="menu-drawer__extra">
-              <NavLink to="/bulk-orders" className="menu-drawer__link">
-                <span className="menu-drawer__label"><BulkIcon size={20} /> Bulk orders</span>
-              </NavLink>
-            </li>
-            <li className="menu-drawer__extra">
-              <NavLink to="/track-order" className="menu-drawer__link">
-                <span className="menu-drawer__label"><TruckIcon size={20} /> Track order</span>
-              </NavLink>
-            </li>
-            <li className="menu-drawer__extra">
-              <NavLink to="/blog" className="menu-drawer__link">
-                <span className="menu-drawer__label"><BlogIcon size={20} /> Journal</span>
-              </NavLink>
-            </li>
-            <li className="menu-drawer__extra">
-              <a href="#contact" className="menu-drawer__link">
-                <span className="menu-drawer__label"><MailIcon size={20} /> Contact</span>
-              </a>
+  const account = session
+    ? <NavLink className="site-header__action site-header__account" to="/account" aria-label="My account"><UserIcon /></NavLink>
+    : <button type="button" className="site-header__action site-header__account" aria-label="Sign in" aria-haspopup="dialog" onClick={() => openSignIn()}><UserIcon /></button>
+
+  return (
+    <div className="site-header__bar header-width" onKeyDown={handleEscape}>
+      <StoreLogo className="site-header__logo" />
+      {checkout ? (
+        <p className="site-header__secure"><LockIcon size={16} /> Secure checkout</p>
+      ) : (
+        <nav className="header-nav" aria-label="Main navigation">
+          <ul className="header-nav__list">
+            <li><NavLink to="/" end className="header-nav__link">Home</NavLink></li>
+            <li><NavLink to="/shop" end className="header-nav__link">Shop</NavLink></li>
+            {primary.map(({ to, label, children }) => (
+              <li key={to} className="header-nav__group" data-header-disclosure={to} data-current={inSection(pathname, to)}>
+                <NavLink to={to} end className="header-nav__link" onClick={closePanel}>{label}</NavLink>
+                {children.length > 0 && (
+                  <NavDropdown label={label} open={panel === to} onToggle={() => togglePanel(to)}>
+                    <NavItems links={children} className="header-nav__item" onSelect={closePanel} />
+                  </NavDropdown>
+                )}
+              </li>
+            ))}
+            <li className="header-nav__group header-nav__group--more" data-header-disclosure="more"
+              data-current={moreLinks.some(({ to }) => inSection(pathname, to))}>
+              <NavDropdown label="More" showLabel open={panel === 'more'} onToggle={() => togglePanel('more')}>
+                <NavItems links={moreLinks} className="header-nav__item" onSelect={closePanel} />
+                <li><a href="#contact" className="header-nav__item" onClick={closePanel}>Contact</a></li>
+              </NavDropdown>
             </li>
           </ul>
         </nav>
-
-        <div className="menu-drawer__foot">
-          {signedIn ? (
-            <Link to="/account" className="menu-drawer__account">
-              <UserIcon size={20} />
-              My orders
-            </Link>
-          ) : (
-            // The menu closes first, so the sign-in popup is the only one open.
-            <button type="button" className="menu-drawer__account" aria-haspopup="dialog" onClick={() => { onClose(); openSignIn() }}>
-              <UserIcon size={20} />
-              Sign in
+      )}
+      <div className="site-header__actions">
+        {!checkout && (
+          <>
+            <button ref={searchTrigger} type="button" className="site-header__action"
+              aria-label="Search products" aria-expanded={searchOpen} aria-controls={searchOpen ? searchId : undefined} onClick={onToggleSearch}>
+              <SearchIcon size={22} />
             </button>
-          )}
-          <Link to="/cart" className="menu-drawer__account">
-            <CartIcon size={20} />
-            Cart
-          </Link>
+            {account}
+          </>
+        )}
+        <NavLink to="/cart" className="site-header__action" aria-label={count > 0 ? `Cart, ${plural(count, 'item')}` : 'Cart, empty'}>
+          <CartIcon />
+          {count > 0 && <span className="site-header__badge" aria-hidden>{count > 99 ? '99+' : count}</span>}
+        </NavLink>
+        {!checkout && (
+          <button type="button" className="site-header__action site-header__menu" aria-label="Open menu"
+            aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls={drawerId} onClick={openDrawer}>
+            <MenuIcon size={22} />
+          </button>
+        )}
+      </div>
+      {!checkout && (
+        <CategoryDrawer ref={drawer} id={drawerId} pathname={pathname} categories={[...primary, ...extra]}
+          signedIn={Boolean(session)} onClose={() => setDrawerOpen(false)} />
+      )}
+    </div>
+  )
+}
+
+function NavDropdown({ label, showLabel = false, open, onToggle, children }: {
+  label: string
+  showLabel?: boolean
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <>
+      <button type="button" className={showLabel ? 'header-nav__link header-nav__more' : 'header-nav__toggle'}
+        aria-label={showLabel ? undefined : `${label} subcategories`} aria-expanded={open} aria-controls={id} onClick={onToggle}>
+        {showLabel && label}
+        <ChevronDown size={13} aria-hidden />
+      </button>
+      <ul id={id} className="header-nav__dropdown" inert={!open}>{children}</ul>
+    </>
+  )
+}
+
+function NavItems({ links, className, onSelect }: { links: LinkItem[]; className: string; onSelect: () => void }) {
+  return links.map(({ to, label }) => (
+    <li key={to}><NavLink to={to} className={className} onClick={onSelect}>{label}</NavLink></li>
+  ))
+}
+
+function CategoryDrawer({ ref, id, pathname, categories, signedIn, onClose }: {
+  ref: RefObject<HTMLDialogElement | null>
+  id: string
+  pathname: string
+  categories: CategoryItem[]
+  signedIn: boolean
+  onClose: () => void
+}) {
+  const titleId = useId()
+  const { openSignIn } = useSignIn()
+  const [expanded, setExpanded] = useState<string | null>()
+  const expandedCategory = expanded === undefined ? categories.find(({ to }) => inSection(pathname, to))?.to : expanded
+  const close = () => ref.current?.close()
+
+  return (
+    <dialog ref={ref} id={id} className="menu-drawer" aria-labelledby={titleId} onClose={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) close() }}>
+      <div className="menu-drawer__panel">
+        <div className="menu-drawer__head">
+          <h2 id={titleId}>Menu</h2>
+          <button type="button" className="site-header__action" aria-label="Close menu" onClick={close}><CloseIcon /></button>
+        </div>
+        <nav className="menu-drawer__body" aria-label="Mobile navigation">
+          <ul className="menu-drawer__list">
+            <li><NavLink to="/" end className="menu-drawer__link" onClick={close}>Home</NavLink></li>
+            <li><NavLink to="/shop" end className="menu-drawer__link" onClick={close}>Shop</NavLink></li>
+            {categories.map((item) => (
+              <DrawerCategory key={item.to} item={item} pathname={pathname} expanded={expandedCategory === item.to}
+                onToggle={() => setExpanded(expandedCategory === item.to ? null : item.to)} onSelect={close} />
+            ))}
+          </ul>
+          <ul className="menu-drawer__list menu-drawer__secondary">
+            <NavItems links={SECONDARY_LINKS} className="menu-drawer__link" onSelect={close} />
+            <li><a href="#contact" className="menu-drawer__link" onClick={close}>Contact</a></li>
+          </ul>
+        </nav>
+        <div className="menu-drawer__foot">
+          {signedIn
+            ? <Link to="/account" className="menu-drawer__link" onClick={close}><UserIcon size={20} /> My account</Link>
+            : <button type="button" className="menu-drawer__link" aria-haspopup="dialog" onClick={() => { close(); openSignIn() }}><UserIcon size={20} /> Sign in</button>}
         </div>
       </div>
     </dialog>
+  )
+}
+
+function DrawerCategory({ item, pathname, expanded, onToggle, onSelect }: {
+  item: CategoryItem
+  pathname: string
+  expanded: boolean
+  onToggle: () => void
+  onSelect: () => void
+}) {
+  const id = useId()
+  return (
+    <li>
+      <div className="menu-drawer__row" data-current={inSection(pathname, item.to)}>
+        <NavLink to={item.to} end className="menu-drawer__link" onClick={onSelect}>{item.label}</NavLink>
+        {item.children.length > 0 && (
+          <button type="button" className="site-header__action menu-drawer__toggle" aria-expanded={expanded} aria-controls={id}
+            aria-label={`${item.label} subcategories`} onClick={onToggle}><ChevronDown size={18} aria-hidden /></button>
+        )}
+      </div>
+      {item.children.length > 0 && (
+        <ul id={id} className="menu-drawer__list menu-drawer__subs" hidden={!expanded}>
+          <NavItems links={item.children} className="menu-drawer__link" onSelect={onSelect} />
+        </ul>
+      )}
+    </li>
   )
 }

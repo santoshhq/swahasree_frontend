@@ -1,12 +1,16 @@
-import { Fragment, lazy, Suspense, useEffect } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import './App.css'
 import './styles/storefront.css'
 import './styles/pantry.css'
 import './styles/home.css'
+import './styles/header.css'
+import './styles/checkout.css'
 import { AnnouncementBar } from './components/AnnouncementBar'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { CloseIcon } from './components/Icons'
+import { SearchBox } from './components/SearchBox'
 import { Loading } from './components/ui'
 import { WhatsAppButton } from './components/WhatsAppButton'
 import { HomeFooter } from './components/home/HomeFooter'
@@ -58,9 +62,50 @@ const ReviewsPage = lazy(() => import('./pages/admin/ReviewsPage').then((module)
 const SettingsPage = lazy(() => import('./pages/admin/SettingsPage').then((module) => ({ default: module.SettingsPage })))
 
 function Layout() {
-  const { pathname } = useLocation()
+  const { key, pathname } = useLocation()
   const { data: categories } = useFetch(getCategories, 'categories')
   const menuCategories = categories ?? []
+  const [search, setSearch] = useState<{ key: string; scrollY: number | null }>({ key, scrollY: null })
+  if (search.key !== key) setSearch({ key, scrollY: null })
+  const searchOpen = search.key === key && search.scrollY !== null
+  const searchId = useId()
+  const searchTrigger = useRef<HTMLButtonElement>(null)
+  const restoreScroll = useRef<number | null>(null)
+
+  const closeSearch = useCallback(() => {
+    if (!searchOpen) return
+    restoreScroll.current = search.scrollY
+    setSearch({ key, scrollY: null })
+  }, [key, search.scrollY, searchOpen])
+
+  const toggleSearch = () => {
+    if (searchOpen) closeSearch()
+    else setSearch({ key, scrollY: window.scrollY })
+  }
+
+  useLayoutEffect(() => {
+    if (searchOpen) {
+      window.scrollTo(0, 0)
+    } else if (restoreScroll.current !== null) {
+      window.scrollTo(0, restoreScroll.current)
+      searchTrigger.current?.focus({ preventScroll: true })
+      restoreScroll.current = null
+    }
+  }, [searchOpen])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented
+        && !(event.target instanceof Element && event.target.closest('dialog[open]'))) {
+        event.preventDefault()
+        closeSearch()
+      }
+    }
+    document.addEventListener('keydown', onEscape)
+    return () => document.removeEventListener('keydown', onEscape)
+  }, [searchOpen, closeSearch])
+
   // A new page starts at the top (filters and paging on the same page keep the scroll position).
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -69,15 +114,25 @@ function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      {/* The store's switched-on announcement, above the header; nothing when none is on. */}
       <AnnouncementBar />
-      <Header categories={menuCategories} />
-      <main id="main">
+      <Header categories={menuCategories} searchOpen={searchOpen} searchId={searchId}
+        searchTrigger={searchTrigger} onToggleSearch={toggleSearch} />
+      <main id={searchOpen ? undefined : 'main'} hidden={searchOpen}>
         <Outlet context={menuCategories} />
       </main>
+      {searchOpen && (
+        <main id="main" className="store-search-page">
+          <div id={searchId} className="store-search-page__inner">
+            <div className="store-search-page__heading">
+              <h1>Search products</h1>
+              <button type="button" className="site-header__action" aria-label="Close search" onClick={closeSearch}><CloseIcon size={20} /></button>
+            </div>
+            <SearchBox onSearch={() => setSearch({ key, scrollY: null })} />
+          </div>
+        </main>
+      )}
       {pathname === '/' ? <HomeFooter categories={menuCategories} /> : <Footer />}
-      {/* The WhatsApp chat button, on every page of the shop. */}
-      <WhatsAppButton />
+      {!searchOpen && <WhatsAppButton />}
     </>
   )
 }
@@ -109,7 +164,7 @@ export default function App() {
         <Route path="account/orders/:orderId" element={<OrderDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      {/* Admin pages stand apart from the shop: no store header, cart or category bar. */}
+      {/* Admin pages have their own navigation. */}
       <Route path="admin-login" element={<AdminLoginPage />} />
       <Route path="manager-login" element={<ManagerLoginPage />} />
       {/* The admin panel: the owner's at /admin, a store manager's at /manager, the same pages in both.

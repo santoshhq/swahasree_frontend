@@ -261,239 +261,6 @@
   white-space: nowrap;
 }
 
-/* The slide-in category menu (CategoryMenu in Header.tsx): a modal <dialog> on the left edge,
-   with the category bar's forest band and gold line as its heading. */
-.menu-drawer {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: min(86vw, 340px);
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--white);
-  color: var(--ink);
-  box-shadow: 18px 0 48px -24px rgb(49 9 13 / 0.5);
-  transform: translateX(-100%);
-  transition:
-    transform 0.28s ease,
-    overlay 0.28s ease allow-discrete,
-    display 0.28s ease allow-discrete;
-}
-
-.menu-drawer[open] {
-  transform: none;
-}
-
-.menu-drawer::backdrop {
-  background: rgb(49 9 13 / 0);
-  transition:
-    background-color 0.28s ease,
-    overlay 0.28s ease allow-discrete,
-    display 0.28s ease allow-discrete;
-}
-
-.menu-drawer[open]::backdrop {
-  background: rgb(49 9 13 / 0.45);
-}
-
-@starting-style {
-  .menu-drawer[open] {
-    transform: translateX(-100%);
-  }
-
-  .menu-drawer[open]::backdrop {
-    background: rgb(49 9 13 / 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-drawer,
-  .menu-drawer::backdrop {
-    transition: none;
-  }
-}
-
-/* The page behind the open menu doesn't scroll. */
-html:has(.menu-drawer[open]) {
-  overflow: hidden;
-}
-
-.menu-drawer__panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.menu-drawer__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 10px 12px 20px;
-  border-bottom: 3px solid var(--gold);
-  background: var(--forest);
-  color: var(--white);
-}
-
-.menu-drawer__title {
-  margin: 0;
-  color: var(--white);
-  font-size: 1.0625rem;
-  font-weight: 500;
-}
-
-.menu-drawer__close {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--white);
-}
-
-.menu-drawer__close:hover {
-  background: rgb(255 255 255 / 0.12);
-}
-
-.menu-drawer__body {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-block: 6px;
-}
-
-.menu-drawer__list,
-.menu-drawer__subs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.menu-drawer__list > li + li {
-  border-top: 1px solid var(--line);
-}
-
-.menu-drawer__row {
-  display: flex;
-  align-items: stretch;
-}
-
-.menu-drawer__link,
-.menu-drawer__sublink {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-  min-height: 50px;
-  padding: 10px 14px 10px 20px;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 400;
-  text-decoration: none;
-  box-shadow: inset 3px 0 0 transparent;
-}
-
-.menu-drawer__link:hover,
-.menu-drawer__sublink:hover {
-  background: var(--mint);
-}
-
-.menu-drawer__link.active,
-.menu-drawer__sublink.active {
-  background: var(--mint);
-  color: var(--forest);
-  font-weight: 500;
-  box-shadow: inset 3px 0 0 var(--gold);
-}
-
-.menu-drawer__link:focus-visible,
-.menu-drawer__sublink:focus-visible {
-  outline-offset: -3px;
-}
-
-.menu-drawer__count {
-  flex: none;
-  min-width: 26px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--mint);
-  color: var(--ink-soft);
-  font-size: 0.75rem;
-  font-weight: 400;
-  text-align: center;
-}
-
-.menu-drawer__link.active .menu-drawer__count,
-.menu-drawer__sublink.active .menu-drawer__count {
-  background: var(--white);
-}
-
-.menu-drawer__toggle {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 48px;
-  padding: 0;
-  border: 0;
-  border-left: 1px solid var(--line);
-  background: transparent;
-  color: var(--forest);
-}
-
-.menu-drawer__toggle svg {
-  transform: rotate(90deg);
-  transition: transform 0.2s ease;
-}
-
-.menu-drawer__toggle[aria-expanded='true'] svg {
-  transform: rotate(-90deg);
-}
-
-.menu-drawer__subs {
-  padding-bottom: 6px;
-  background: #faf7f7;
-}
-
-.menu-drawer__sublink {
-  min-height: 44px;
-  padding-left: 34px;
-  font-size: 0.9375rem;
-}
-
-.menu-drawer__foot {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-}
-
-.menu-drawer__account {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  color: var(--forest);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.menu-drawer__account:hover {
-  border-color: var(--forest);
-}
-
 /* Policy pages: a readable column of text. */
 .policy {
   max-width: 820px;
@@ -1142,25 +909,6 @@ main:has(.bulk) + .site-footer {
   mask: var(--icon) center / contain no-repeat;
 }
 
-/* The header's Bulk orders link; on phones it lives in the menu instead. */
-.icon-link--bulk.active {
-  background: var(--mint);
-}
-
-.menu-drawer__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--forest);
-  font-weight: 500;
-}
-
-@media (max-width: 760px) {
-  .icon-link--bulk {
-    display: none;
-  }
-}
-
 @media (max-width: 420px) {
   .email-verify__button,
   .email-verify__done {
@@ -1534,8 +1282,8 @@ main:has(.bulk) + .site-footer {
 
 .listing-sidebar {
   position: sticky;
-  top: 104px;
-  max-height: calc(100vh - 120px);
+  top: calc(var(--store-header-height) + 12px);
+  max-height: calc(100dvh - var(--store-header-height) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
   /* Still scrolls when the filters are taller than the screen, without a coloured bar beside them
@@ -2264,7 +2012,7 @@ main:has(.bulk) + .site-footer {
 
   .gallery {
     position: sticky;
-    top: 156px;
+    top: calc(var(--store-header-height) + 16px);
   }
 }
 
@@ -2822,7 +2570,7 @@ a.cart-line__name:hover {
 
 .summary {
   position: sticky;
-  top: 160px;
+  top: calc(var(--store-header-height) + 16px);
   display: grid;
   /* minmax(0, ...): the coupon box's built-in width must not stretch the summary past a small phone. */
   grid-template-columns: minmax(0, 1fr);
@@ -3451,7 +3199,6 @@ a.cart-line__name:hover {
 
 /* The order summary: a white card that stays beside the form on wide screens. */
 .checkout .summary {
-  top: 150px;
   gap: 16px;
   padding: 22px;
   border: 1px solid var(--line);
@@ -4265,17 +4012,6 @@ html:has(.signin-dialog[open]) {
   color: var(--ink-soft);
 }
 
-/* Sign-in buttons that sit where links did (header, menu, footer, FAQ). */
-button.icon-link {
-  border: 0;
-  background: transparent;
-}
-
-button.menu-drawer__account {
-  width: 100%;
-  background: transparent;
-}
-
 .link-button {
   padding: 0;
   border: 0;
@@ -4938,7 +4674,7 @@ img.admin-auth__logo {
 @media (min-width: 861px) {
   .reviews__summary {
     position: sticky;
-    top: 156px;
+    top: calc(var(--store-header-height) + 16px);
   }
 }
 
@@ -5908,7 +5644,7 @@ img.admin-auth__logo {
 /* Side menu */
 .account-nav {
   position: sticky;
-  top: 150px;
+  top: calc(var(--store-header-height) + 16px);
   display: grid;
   gap: 24px;
 }
@@ -7570,4 +7306,454 @@ img.blog-card__img {
   .announcement-bar--scroll { justify-content: center; padding: 0 16px; }
   .announcement-bar__track { text-align: center; text-overflow: ellipsis; }
   .announcement-bar__run { padding-left: 0; animation: none; }
+}
+
+/* Cart summary: free delivery progress and the first-order discount (CartPage.tsx). */
+.cart-perks {
+  display: grid;
+  gap: 8px;
+}
+
+.cart-perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-field);
+  background: var(--white);
+  border: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.cart-perk > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--forest);
+}
+
+.cart-perk__body {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-perk__body p {
+  margin: 0;
+}
+
+.cart-perk__body strong {
+  color: var(--forest-ink);
+}
+
+.cart-perk__body small {
+  color: var(--ink-mute);
+  font-size: 0.8125rem;
+}
+
+.cart-perk__more {
+  padding: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cart-perk__bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mint-strong);
+  overflow: hidden;
+}
+
+.cart-perk__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--forest);
+  transition: width 0.3s ease;
+}
+
+.cart-perk--done {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.cart-perk--first {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+/* Checkout: "See offers" under the coupon field, and its panel (CouponOffers.tsx). */
+.see-offers {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--forest-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.see-offers:hover {
+  background: var(--gold);
+  color: var(--white);
+}
+
+.see-offers__count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--white);
+  font-size: 0.75rem;
+}
+
+/* A coupon is waiting: a glow ring and a little shake every few seconds. */
+.see-offers--pulse {
+  animation: see-offers-pulse 1.8s ease-out infinite, see-offers-shake 3.6s ease-in-out infinite;
+}
+
+@keyframes see-offers-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(218 2 3 / 0.45); }
+  70% { box-shadow: 0 0 0 10px rgb(218 2 3 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(218 2 3 / 0); }
+}
+
+@keyframes see-offers-shake {
+  0%, 82%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-4deg) scale(1.04); }
+  88% { transform: rotate(4deg) scale(1.04); }
+  91% { transform: rotate(-3deg); }
+  94% { transform: rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .see-offers--pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px rgb(218 2 3 / 0.25);
+  }
+}
+
+.coupon-dialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(34 6 9 / 0.14);
+}
+
+.coupon-dialog::backdrop {
+  background: rgb(31 22 23 / 0.5);
+}
+
+html:has(.coupon-dialog[open]) {
+  overflow: hidden;
+}
+
+.coupon-dialog__panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 22px;
+}
+
+.coupon-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.coupon-dialog__header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.coupon-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.coupon-dialog__close:hover {
+  background: var(--sand);
+}
+
+.coupon-dialog__form {
+  display: flex;
+  gap: 8px;
+  padding: 5px 5px 5px 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-field);
+}
+
+.coupon-dialog__form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: 0.04em;
+}
+
+.coupon-dialog__apply {
+  flex: none;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--forest);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.coupon-dialog__apply:disabled {
+  background: var(--mint-strong);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.coupon-dialog__empty {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 0.875rem;
+}
+
+.coupon-dialog__group {
+  display: grid;
+  gap: 8px;
+}
+
+.coupon-dialog__group h3 {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.coupon-dialog__group ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coupon-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  font-size: 0.875rem;
+}
+
+.coupon-card--ready {
+  border-color: var(--gold);
+  background: linear-gradient(120deg, var(--gold-soft) 0%, var(--white) 100%);
+}
+
+.coupon-card--locked {
+  background: var(--cream);
+}
+
+.coupon-card__info {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.coupon-card__code {
+  justify-self: start;
+  padding: 1px 8px;
+  border: 1px dashed var(--forest);
+  border-radius: 4px;
+  color: var(--forest);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.coupon-card__info small {
+  color: var(--ink-mute);
+}
+
+.coupon-card__save {
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.coupon-card__hint {
+  color: var(--terracotta-ink);
+  font-weight: 600;
+}
+
+.coupon-card__applied {
+  flex: none;
+  color: var(--leaf);
+  font-weight: 700;
+}
+
+.coupon-card__shop {
+  flex: none;
+  color: var(--forest);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Checkout: payment method picked in the summary, right above the pay button. */
+.summary__payment {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.summary__payment legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.summary__payment legend svg {
+  color: var(--forest);
+}
+
+.summary__payment .payment-options {
+  gap: 8px;
+}
+
+.checkout .summary__payment .payment-option {
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.checkout .summary__payment .payment-option svg {
+  width: 18px;
+  height: 18px;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.summary__payment .payment-option p {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.summary__payment .payment-option strong {
+  font-size: 0.9375rem;
+}
+
+/* The steps bar sits in the checkout's left column: the column's gap spaces it. */
+.checkout-form > .checkout-steps {
+  margin: 0;
+}
+
+/* Slide in & out (AnnouncementBar.tsx SlidingLines): in fast from the right, wait
+   --announce-seconds in the middle, out fast to the left; the next line follows. */
+.announcement-bar.announcement-bar--slide {
+  overflow: hidden;
+}
+
+.announcement-bar__slide {
+  animation: none;
+}
+
+.announcement-bar__slide-item {
+  display: inline-block;
+  max-width: 100%;
+  animation:
+    announcement-slide-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both,
+    announcement-slide-out 0.4s cubic-bezier(0.7, 0, 0.84, 0) calc(0.45s + var(--announce-seconds, 4s)) forwards;
+}
+
+/* Hovering or focusing (e.g. to copy a coupon) keeps the line in the middle. */
+.announcement-bar--slide:hover .announcement-bar__slide-item,
+.announcement-bar--slide:focus-within .announcement-bar__slide-item {
+  animation-play-state: paused;
+}
+
+@keyframes announcement-slide-in {
+  from { opacity: 0; transform: translateX(60vw); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes announcement-slide-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-60vw); }
+}
+
+/* Less motion asked for: the lines still take turns, with a fade instead of the slide. */
+@media (prefers-reduced-motion: reduce) {
+  .announcement-bar__slide-item {
+    animation-name: announcement-fade-in, announcement-slide-out;
+  }
+
+  @keyframes announcement-slide-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}
+
+@keyframes announcement-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Lines that take turns share one spot (AnnouncementBar.tsx LineStack): invisible copies of every
+   line set the height, so the bar doesn't grow and shrink as short and long lines change. */
+.announcement-bar__stack {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
+.announcement-bar__stack > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.announcement-bar__sizer {
+  visibility: hidden;
+  animation: none;
+  pointer-events: none;
 }

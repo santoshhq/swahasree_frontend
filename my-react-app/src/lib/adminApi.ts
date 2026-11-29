@@ -30,6 +30,7 @@ export type AdminProduct = {
   product_imgs: string[] | null
   variants: AdminVariant[]
   status: boolean
+  best_seller?: boolean
 }
 
 export type AdminCategory = {

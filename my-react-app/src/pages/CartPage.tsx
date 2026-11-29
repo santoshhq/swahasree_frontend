@@ -3,11 +3,11 @@ import { Link } from 'react-router'
 import { ActionBar } from '../components/ActionBar'
 import { CustomizedControls, FlavorEditor } from '../components/FlavorOptions'
 import { editorId, lineKey } from '../lib/flavor'
-import { TrashIcon } from '../components/Icons'
+import { GiftIcon, TrashIcon, TruckIcon } from '../components/Icons'
 import { FreeCartLines, OfferNudges } from '../components/Offers'
 import { QuantityStepper } from '../components/QuantityStepper'
 import { BrandLink, EmptyState, ProductImage } from '../components/ui'
-import { ApiError, getProduct, isShownInStore } from '../lib/api'
+import { ApiError, getCartPerks, getProduct, isShownInStore, type CartPerks } from '../lib/api'
 import { money, plural } from '../lib/format'
 import { useOfferPreview } from '../lib/offers'
 import type { Product } from '../lib/types'
@@ -15,6 +15,7 @@ import { useAuth } from '../state/auth'
 import { normalizeFlavors, useCart, type CartItem } from '../state/cart'
 import { useSignIn } from '../state/signIn'
 import { usePageMeta } from '../lib/seo'
+import { useFetch } from '../lib/useFetch'
 
 export function CartPage() {
   usePageMeta({ title: 'Your cart', noindex: true })
@@ -35,6 +36,13 @@ export function CartPage() {
   // Free items from offers, shown under the paid ones; the order works them out again when placed.
   const offers = useOfferPreview(items.filter((i) => !i.unavailable).map(({ product_id, variant_name, quantity }) => ({ product_id, variant_name, quantity })))
   const freeItems = offers?.free_items ?? []
+  // Free delivery threshold and first-order discount, as the admin has them set right now.
+  const perkLines = items.filter((i) => !i.unavailable).map(({ product_id, variant_name, quantity }) => ({ product_id, variant_name, quantity }))
+  const perkKey = perkLines.map((l) => `${l.product_id}:${l.variant_name}:${l.quantity}`).join(',')
+  const perks = useFetch(
+    (signal) => (perkLines.length ? getCartPerks(perkLines, signal, session?.token) : Promise.resolve(null)),
+    `cart-perks|${perkKey}|${session?.token ?? ''}`,
+  ).data
 
   // Prices or stock may have changed since things were added: refresh them from the store.
   useEffect(() => {
@@ -158,6 +166,7 @@ export function CartPage() {
             <div><dt>Delivery</dt><dd>At checkout, by PIN code</dd></div>
             <div className="summary__total"><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
           </dl>
+          <CartPerkLines perks={perks} />
           <p className="summary__note">Have a coupon? Add it at checkout, where you also choose how to pay.</p>
           {unavailable.length || checking ? (
             <button className="brand-button" disabled>
@@ -180,6 +189,54 @@ export function CartPage() {
           </ActionBar>
         )}
       </div>
+    </div>
+  )
+}
+
+// "10% off (up to ₹100)" or "₹100 off", plus "on orders above ₹500" when there's a minimum.
+function firstOrderText(offer: NonNullable<CartPerks['first_order']>) {
+  const off = offer.discount_type === 'percentage'
+    ? `${offer.discount_value}% off${offer.max_discount_amount ? ` (up to ${money(offer.max_discount_amount)})` : ''}`
+    : `${money(offer.discount_value)} off`
+  return `${off}${offer.min_subtotal ? ` on orders above ${money(offer.min_subtotal)}` : ''}`
+}
+
+/** Above the checkout button: how far the cart is from free delivery, and the first-order discount. */
+function CartPerkLines({ perks }: { perks: CartPerks | null }) {
+  if (!perks) return null
+  const threshold = perks.free_shipping_threshold
+  const left = perks.amount_left_for_free_shipping
+  const offer = perks.first_order
+  if (threshold === null && !offer) return null
+  const progress = threshold ? Math.min(100, (perks.subtotal / threshold) * 100) : 0
+  return (
+    <div className="cart-perks" role="status">
+      {threshold !== null && left !== null && (
+        <div className={`cart-perk cart-perk--shipping${left === 0 ? ' cart-perk--done' : ''}`}>
+          <TruckIcon size={18} />
+          <div className="cart-perk__body">
+            {left > 0 ? (
+              <p>
+                Add <strong>{money(left)}</strong> more for <strong>FREE delivery</strong>{' '}
+                <Link to="/shop" className="text-button cart-perk__more">Add more</Link>
+              </p>
+            ) : (
+              <p>You’ve unlocked <strong>FREE delivery</strong></p>
+            )}
+            <span className="cart-perk__bar" aria-hidden><span style={{ width: `${progress}%` }} /></span>
+            {left > 0 && <small>Free delivery on orders above {money(threshold)}</small>}
+          </div>
+        </div>
+      )}
+      {offer && (
+        <div className="cart-perk cart-perk--first">
+          <GiftIcon size={18} />
+          <div className="cart-perk__body">
+            <p>First order? Get <strong>{firstOrderText(offer)}</strong></p>
+            {offer.description && <small>{offer.description}</small>}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

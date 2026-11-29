@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Bell, ChevronDown } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { BRAND_LOGO as logo, BRAND_LOGO_SIZE, BRAND_MARK } from '../../lib/brand'
 import { AdminAccessContext, allowed, type AdminAccess } from '../../lib/adminAccess'
@@ -10,6 +11,7 @@ import {
 import { asOwnerPath, panel, panelBase } from '../../lib/panelPath'
 import { readStored, writeStored } from '../../lib/storage'
 import '../../admin.css'
+import '../../styles/admin-theme.css'
 import {
   AddBoxIcon, AnnouncementIcon, BlogIcon, BoxIcon, CloseIcon, CollapseIcon, CustomersIcon, EnquiriesIcon, FreeShippingIcon, OffersIcon, DashboardIcon, ImageIcon, LockKeyIcon, LogoutIcon,
   ManagersIcon, MenuIcon, ProfileIcon, OrdersIcon, ReviewsIcon, SettingsIcon, StoreIcon, TagIcon, TicketIcon,
@@ -184,6 +186,19 @@ export function AdminLayout() {
   // A manager without the dashboard lands on the first section they have.
   if (!pageAllowed && /^\/admin\/?$/.test(ownerPath) && firstPage && firstPage !== base) return <Navigate to={firstPage} replace />
 
+  // The header's title: the menu item for this page (the longest address that matches it).
+  const pageTitle = /^\/admin\/profile/.test(ownerPath) ? 'My profile'
+    : MENU.flatMap((g) => g.items)
+      .filter((i) => (i.end ? ownerPath === i.to || ownerPath === `${i.to}/` : ownerPath === i.to || ownerPath.startsWith(`${i.to}/`)))
+      .sort((a, b) => b.to.length - a.to.length)[0]?.label
+      ?? (/^\/admin\/products\/[^/]+\/edit/.test(ownerPath) ? 'Edit product' : 'Admin')
+  const roleLabel = isManager ? 'Store Manager' : 'Administrator'
+  const accountName = (isManager && session.loginId) || session.email
+  // Notifications: unread enquiries first, then new reviews; only the ones this person may open.
+  const notificationCount = badges.enquiries + badges.reviews
+  const notificationsTo = badges.enquiries > 0 ? '/admin/enquiries' : badges.reviews > 0 ? '/admin/reviews' : null
+  const canSeeNotifications = allowed(access, 'enquiries') || allowed(access, 'reviews')
+
   const toggleCollapsed = () => {
     writeStored(COLLAPSED_KEY, !collapsed)
     setCollapsed(!collapsed)
@@ -283,11 +298,31 @@ export function AdminLayout() {
 
 
         <div className="admin-main">
-          {/* Only on phones and tablets, for the menu button; on desktop the pages use the full height. */}
+          {/* The menu button shows on phones and tablets only; the title, notifications and account always. */}
           <header className="admin-topbar">
             <button className="admin-topbar__menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu" aria-expanded={drawerOpen}>
               <MenuIcon />
             </button>
+            <p className="admin-topbar__title">{pageTitle}</p>
+            <div className="admin-topbar__actions">
+              {canSeeNotifications && (
+                notificationsTo ? (
+                  <Link to={panel(notificationsTo, session)} className="admin-topbar__bell"
+                    aria-label={`${notificationCount} new ${notificationCount === 1 ? 'notification' : 'notifications'}`}
+                    title={[badges.enquiries && `${badges.enquiries} unread enquiries`, badges.reviews && `${badges.reviews} new reviews`].filter(Boolean).join(', ')}>
+                    <Bell size={19} aria-hidden />
+                    <span className="admin-topbar__bell-count">{notificationCount > 99 ? '99+' : notificationCount}</span>
+                  </Link>
+                ) : (
+                  <span className="admin-topbar__bell is-quiet" role="img" aria-label="No new notifications" title="No new notifications">
+                    <Bell size={19} aria-hidden />
+                  </span>
+                )
+              )}
+              <AccountMenu name={accountName} email={session.email} role={roleLabel}
+                profileTo={isManager ? panel('/admin/profile', session) : null}
+                onSignOut={() => setConfirmingSignOut(true)} />
+            </div>
           </header>
           <main className="admin-content">
             {pageAllowed ? <Outlet /> : <NoAccess firstPage={firstPage} />}
@@ -295,6 +330,52 @@ export function AdminLayout() {
         </div>
       </div>
     </AdminAccessContext.Provider>
+  )
+}
+
+/** The header's account button: initials, name and role; opens My profile (managers), View store and Sign out. */
+function AccountMenu({ name, email, role, profileTo, onSignOut }: {
+  name: string; email: string; role: string; profileTo: string | null; onSignOut: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const initials = name.split('@')[0].split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?'
+  return (
+    <div className="admin-account" ref={box}>
+      <button type="button" className="admin-account__button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="admin-account__avatar" aria-hidden>{initials}</span>
+        <span className="admin-account__text">
+          <span className="admin-account__name">{name}</span>
+          <span className="admin-account__role">{role}</span>
+        </span>
+        <ChevronDown size={16} aria-hidden className="admin-account__chevron" />
+      </button>
+      {open && (
+        <div className="admin-account__menu" role="menu">
+          <p className="admin-account__who">
+            <strong>{name}</strong>
+            {email !== name && <span>{email}</span>}
+            <span className="admin-role-badge">{role}</span>
+          </p>
+          {profileTo && <Link to={profileTo} role="menuitem" onClick={() => setOpen(false)}><ProfileIcon size={16} /> My profile</Link>}
+          <a href="/" target="_blank" rel="noreferrer" role="menuitem" onClick={() => setOpen(false)}><StoreIcon size={16} /> View store</a>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onSignOut() }}><LogoutIcon size={16} /> Sign out</button>
+        </div>
+      )}
+    </div>
   )
 }
 

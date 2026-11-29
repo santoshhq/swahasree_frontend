@@ -1,10 +1,10 @@
 import { ArrowUpRight, Play } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { INSTAGRAM_URL } from '../../lib/brand'
 import { ChevronIcon } from '../Icons'
 import { SectionHead } from '../ProductSection'
 import { LocalReelPlayer } from './LocalReelPlayer'
 
-const profileUrl = 'https://www.instagram.com/swahasree_foods/'
 const reels = [
   { id: 'Df94pJ8u9Wj', asset: 'Video-65047' },
   { id: 'DeZWYq3IS1O', asset: 'Video-71250' },
@@ -115,7 +115,7 @@ export function ReelsSection() {
         <SectionHead id="from-our-kitchen" title="From Our Kitchen"
           intro="A glimpse into our traditional recipes, delicious flavours, and food stories." />
         <div className="home-reels__toolbar">
-          <a className="home-reels__profile" href={profileUrl} target="_blank" rel="noopener noreferrer" aria-label="Swahasree Foods on Instagram (opens in a new tab)">
+          <a className="home-reels__profile" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Swahasree Foods on Instagram (opens in a new tab)">
             <span className="home-instagram-icon" aria-hidden /> @swahasree_foods <ArrowUpRight size={15} aria-hidden />
           </a>
           {(canScroll.back || canScroll.next) && (

@@ -4,10 +4,11 @@ import { ActionBar } from '../components/ActionBar'
 import { AddressForm } from '../components/AddressForm'
 import { CheckoutSteps } from '../components/CheckoutSteps'
 import { useConfetti } from '../components/Confetti'
+import { CouponOffersDialog, SeeOffersButton } from '../components/CouponOffers'
 import { OfferNudges } from '../components/Offers'
 import { CartIcon, CardIcon, CashIcon, EditIcon, GiftIcon, LockIcon, PinIcon, PlusIcon, TruckIcon, UserIcon } from '../components/Icons'
 import { BrandButton, ProductImage } from '../components/ui'
-import { ApiError, getMyAddresses, getPaymentOptions, getShippingQuote, placeOrder, validateCoupon, verifyPayment } from '../lib/api'
+import { ApiError, getAvailableCoupons, getMyAddresses, getPaymentOptions, getShippingQuote, placeOrder, validateCoupon, verifyPayment } from '../lib/api'
 import { ADDRESS_TYPES } from '../lib/addresses'
 import { CustomizedControls, FlavorEditor } from '../components/FlavorOptions'
 import { editorId, lineKey } from '../lib/flavor'
@@ -56,9 +57,9 @@ function CheckoutHead({ itemCount, subtotal }: { itemCount: number; subtotal: nu
       <div>
         <h1>Checkout</h1>
         <p className="checkout__meta">
-          <span className="checkout__chip"><CartIcon size={15} /> {plural(itemCount, 'item')}</span>
+          <span className="checkout__chip">{plural(itemCount, 'item')}</span>
           <span className="checkout__chip checkout__chip--price">Subtotal <strong>{money(subtotal)}</strong></span>
-          <span className="checkout__meta-note">Delivery is charged by PIN code</span>
+          <span className="checkout__meta-note">Delivery calculated by PIN code</span>
         </p>
       </div>
       <Link to="/cart" className="checkout__back"><EditIcon size={14} /> Edit cart</Link>
@@ -129,10 +130,10 @@ function CheckoutSignIn() {
     <div className="container page checkout">
       <CheckoutHead itemCount={itemCount} subtotal={subtotal} />
 
-      {/* Signed out: the cart is done, signing in is the start of the address step. */}
-      <CheckoutSteps current={2} />
-
       <div className="checkout-layout">
+        <div className="checkout-form">
+        {/* Signed out: the cart is done, signing in is the start of the address step. */}
+        <CheckoutSteps current={2} />
         <section className="checkout-signin" aria-labelledby="checkout-signin-title">
           <span className="checkout-signin__icon" aria-hidden><UserIcon size={24} /></span>
           <h2 id="checkout-signin-title">Sign in to continue</h2>
@@ -145,6 +146,7 @@ function CheckoutSignIn() {
           <BrandButton type="button" aria-haspopup="dialog" onClick={() => openSignIn({ purpose: 'checkout' })}>Sign in to continue</BrandButton>
           <p className="checkout-signin__note"><LockIcon size={14} /> Your cart is saved while you sign in.</p>
         </section>
+        </div>
 
         <aside className="summary" aria-label="Order summary">
           <h2><CartIcon size={20} /> Your order <span className="summary__count">{plural(itemCount, 'item')}</span></h2>
@@ -277,6 +279,30 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
     addresses.reload()
   }
 
+  // The coupons anyone can use, checked against this cart, for "See offers". Asked again when the cart changes.
+  const [offersOpen, setOffersOpen] = useState(false)
+  const availableCoupons = useFetch(
+    (signal) => (lines.length ? getAvailableCoupons(lines, signal) : Promise.resolve(null)),
+    `available-coupons|${cartKey}`,
+  )
+  const offerCoupons = availableCoupons.data?.coupons ?? []
+  const eligibleCount = offerCoupons.filter((c) => c.eligible).length
+
+  // Apply from the offers panel; returns the reason it didn't work, for the panel to show.
+  const applyFromOffers = async (code: string): Promise<string | null> => {
+    try {
+      setCoupon(await validateCoupon(code, lines, token))
+      setCouponInput('')
+      setCouponError(null)
+      startNewOrder()
+      // After the panel closes, so the confetti bursts from the coupon box on the page.
+      requestAnimationFrame(() => celebrate(couponBox.current))
+      return null
+    } catch (err) {
+      return (err as Error).message
+    }
+  }
+
   const applyCoupon = async (event: FormEvent) => {
     event.preventDefault()
     const code = couponInput.trim()
@@ -368,7 +394,10 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
   }
 
   const busyLabel = stage === 'paying' ? 'Waiting for payment…' : stage === 'confirming' ? 'Confirming payment…' : 'Placing order…'
-  const buttonLabel = placing ? busyLabel : online ? (payNow == null ? 'Pay now' : `Pay ${money(payNow)}`) : 'Place order'
+  const buttonLabel = placing ? busyLabel
+    : partial ? (payNow == null ? 'Pay advance now' : `Pay ${money(payNow)} Now`)
+    : prepaid ? (payNow == null ? 'Pay securely' : `Pay ${money(payNow)} Securely`)
+    : 'Place order'
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0)
   const cannotPay = placing || !method || codTooLarge || waitingForDelivery || showingForm
   const firstName = customer.name?.split(' ')[0]
@@ -380,8 +409,6 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
     <div className="container page checkout">
       <CheckoutHead itemCount={itemCount} subtotal={subtotal} />
 
-      <CheckoutSteps current={addressChosen ? 3 : 2} />
-
       <form
         className="checkout-layout"
         onSubmit={submit}
@@ -390,10 +417,13 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
         onBlur={() => setTyping(false)}
       >
         <div className="checkout-form">
+          {/* In the left column, so it's as wide as the boxes under it and the summary sits beside it. */}
+          <CheckoutSteps current={addressChosen ? 3 : 2} />
+
           <div className="checkout__account">
             {customer.picture
               ? <img src={customer.picture} alt="" className="checkout__avatar" referrerPolicy="no-referrer" />
-              : <span className="checkout__section-icon" aria-hidden><UserIcon size={18} /></span>}
+              : <span className="checkout__avatar checkout__avatar--initials" aria-hidden>{initials(customer.name || customer.email)}</span>}
             <span className="checkout__account-text">
               Ordering as <strong>{customer.name || customer.email}</strong>
               <small>{customer.email}: your order confirmation goes here</small>
@@ -472,58 +502,6 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
               <textarea id="field-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Call before delivery" />
             </div>
           </fieldset>
-
-          <fieldset className="form-section">
-            <legend><span className="checkout__section-icon" aria-hidden><CardIcon size={18} /></span>Payment</legend>
-            {paymentOptions.error ? (
-              <div className="notice notice--warn" role="alert">
-                Couldn't load the payment options. <button type="button" className="text-button" onClick={paymentOptions.reload}>Try again</button>
-              </div>
-            ) : !paymentOptions.data ? (
-              <p className="form-section__hint">Loading payment options…</p>
-            ) : methods.length === 0 ? (
-              <p className="field__error" role="alert">No payment methods are available right now.</p>
-            ) : (
-              <div className="payment-options" role="radiogroup" aria-label="Payment method">
-                {methods.includes('PREPAID') && (
-                  <label className={`payment-option${prepaid ? ' is-on' : ''}`}>
-                    <input type="radio" name="payment" checked={prepaid} onChange={() => chooseMethod('PREPAID')} />
-                    <CardIcon />
-                    <div>
-                      <strong>Pay online</strong>
-                      <p>UPI, cards, net banking or wallets, securely through Razorpay.</p>
-                    </div>
-                  </label>
-                )}
-                {methods.includes('COD') && (
-                  <label className={`payment-option${method === 'COD' ? ' is-on' : ''}`}>
-                    <input type="radio" name="payment" checked={method === 'COD'} onChange={() => chooseMethod('COD')} />
-                    <CashIcon />
-                    <div>
-                      <strong>Cash on delivery</strong>
-                      <p>Pay in cash when your order arrives.</p>
-                    </div>
-                  </label>
-                )}
-                {methods.includes('PARTIAL_PREPAID') && (
-                  <label className={`payment-option${partial ? ' is-on' : ''}`}>
-                    <input type="radio" name="payment" checked={partial} onChange={() => chooseMethod('PARTIAL_PREPAID')} />
-                    <CardIcon />
-                    <div>
-                      <strong>Partial COD</strong>
-                      <p>Pay {split?.percent ?? paymentOptions.data.partial_prepaid_percent}% online and the balance on delivery.</p>
-                    </div>
-                  </label>
-                )}
-                {codTooLarge && (
-                  <p className="field__error">
-                    Cash on delivery is available for orders up to {money(maxCod)}.
-                    {methods.includes('PREPAID') ? ' Please pay online instead.' : ''}
-                  </p>
-                )}
-              </div>
-            )}
-          </fieldset>
         </div>
 
         <aside className="summary" aria-label="Order summary">
@@ -558,7 +536,16 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
               </div>
             )}
             {couponError && <p className="field__error" role="alert">{couponError}</p>}
+            <SeeOffersButton eligibleCount={coupon ? 0 : eligibleCount} attention={!coupon && eligibleCount > 0} onClick={() => setOffersOpen(true)} />
           </div>
+          <CouponOffersDialog
+            open={offersOpen}
+            onClose={() => setOffersOpen(false)}
+            coupons={offerCoupons}
+            loading={availableCoupons.loading}
+            appliedCode={coupon?.code ?? null}
+            onApply={applyFromOffers}
+          />
 
           <dl className="summary__rows">
             <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
@@ -573,15 +560,9 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
             </div>
             {codFee > 0 && <div><dt>Cash on delivery fee</dt><dd>{money(codFee)}</dd></div>}
             <div className="summary__total">
-              <dt>{partial ? 'Order total' : prepaid ? 'To pay now' : 'To pay on delivery'}{shippingFee === null && <small> plus delivery</small>}</dt>
+              <dt>{partial ? 'Order total' : prepaid ? 'Total payable' : 'To pay on delivery'}{shippingFee === null && <small> plus delivery</small>}</dt>
               <dd>{money(total)}</dd>
             </div>
-            {split && (
-              <>
-                <div><dt>To pay now ({split.percent}%)</dt><dd><strong>{money(payNow)}</strong></dd></div>
-                <div><dt>Due on delivery</dt><dd>{money(payOnDelivery)}</dd></div>
-              </>
-            )}
           </dl>
           <p className="summary__tax">Including {money(taxIncluded(Math.max(0, subtotal - discount)))} in taxes</p>
           {!!shippingQuote?.amount_left_for_free_shipping && (
@@ -590,6 +571,64 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
             </p>
           )}
 
+          <fieldset className="summary__payment">
+            <legend><CardIcon size={18} /> Payment method</legend>
+            {paymentOptions.error ? (
+              <div className="notice notice--warn" role="alert">
+                Couldn't load the payment options. <button type="button" className="text-button" onClick={paymentOptions.reload}>Try again</button>
+              </div>
+            ) : !paymentOptions.data ? (
+              <p className="form-section__hint">Loading payment options…</p>
+            ) : methods.length === 0 ? (
+              <p className="field__error" role="alert">No payment methods are available right now.</p>
+            ) : (
+              <div className="payment-options" role="radiogroup" aria-label="Payment method">
+                {methods.includes('PREPAID') && (
+                  <label className={`payment-option${prepaid ? ' is-on' : ''}`}>
+                    <input type="radio" name="payment" checked={prepaid} onChange={() => chooseMethod('PREPAID')} />
+                    <CardIcon />
+                    <div>
+                      <strong>Pay Online</strong>
+                      <p>UPI, Cards, Net Banking &amp; Wallets via Razorpay</p>
+                    </div>
+                  </label>
+                )}
+                {methods.includes('COD') && (
+                  <label className={`payment-option${method === 'COD' ? ' is-on' : ''}`}>
+                    <input type="radio" name="payment" checked={method === 'COD'} onChange={() => chooseMethod('COD')} />
+                    <CashIcon />
+                    <div>
+                      <strong>Cash on delivery</strong>
+                      <p>Pay in cash when your order arrives.</p>
+                    </div>
+                  </label>
+                )}
+                {methods.includes('PARTIAL_PREPAID') && (
+                  <label className={`payment-option${partial ? ' is-on' : ''}`}>
+                    <input type="radio" name="payment" checked={partial} onChange={() => chooseMethod('PARTIAL_PREPAID')} />
+                    <CardIcon />
+                    <div>
+                      <strong>Partial COD</strong>
+                      <p>Pay {split?.percent ?? paymentOptions.data.partial_prepaid_percent}% online and the remaining amount on delivery</p>
+                    </div>
+                  </label>
+                )}
+                {partial && split && (
+                  <dl className="payment-split" aria-label="Partial COD breakdown">
+                    <div><dt>Total order value</dt><dd>{money(total)}</dd></div>
+                    <div className="payment-split__now"><dt>Advance payment ({split.percent}%)</dt><dd>{money(payNow)}</dd></div>
+                    <div><dt>Remaining on delivery</dt><dd>{money(payOnDelivery)}</dd></div>
+                  </dl>
+                )}
+                {codTooLarge && (
+                  <p className="field__error">
+                    Cash on delivery is available for orders up to {money(maxCod)}.
+                    {methods.includes('PREPAID') ? ' Please pay online instead.' : ''}
+                  </p>
+                )}
+              </div>
+            )}
+          </fieldset>
           {confetti}
           {orderError && <p className="notice notice--warn" role="alert">{orderError}</p>}
           <BrandButton ref={payButton} type="submit" aria-busy={placing || undefined} disabled={cannotPay} className="summary__cta">
@@ -618,6 +657,12 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
       </form>
     </div>
   )
+}
+
+// "Santosh Kumar" → "SK"; an email → its first letter.
+function initials(name: string): string {
+  const words = name.split('@')[0].trim().split(/\s+/).filter(Boolean)
+  return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() || '?'
 }
 
 function AddressCard({ address: a, checked, onChoose, onEdit }: {

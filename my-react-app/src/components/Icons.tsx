@@ -66,6 +66,27 @@ export const PhoneIcon = ({ size = 18, className }: IconProps) => <Phone size={s
 export const PasteIcon = ({ size = 16, className }: IconProps) => <ClipboardPaste size={size} className={className} aria-hidden />
 export const BellIcon = ({ size = 18, className }: IconProps) => <Bell size={size} className={className} aria-hidden />
 export const BlogIcon = ({ size = 20, className }: IconProps) => <Newspaper size={size} className={className} aria-hidden />
+
+export const FacebookIcon = ({ size = 16, className }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="currentColor" aria-hidden>
+    <path d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H8v3h2.6v8z" />
+  </svg>
+)
+
+export const InstagramIcon = ({ size = 16, className }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none" />
+  </svg>
+)
+
+export const YouTubeIcon = ({ size = 16, className }: IconProps) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <rect x="2.5" y="5.5" width="19" height="13" rx="3" />
+    <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none" />
+  </svg>
+)
 // The WhatsApp logo (Lucide has no brand icons).
 export const WhatsAppIcon = ({ size = 22, className }: IconProps) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden>

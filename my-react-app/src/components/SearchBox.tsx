@@ -17,7 +17,7 @@ type Results = { query: string; suggestions: SearchSuggestion[] }
  * the arrow keys move through the list, Enter opens the highlighted product or searches the shop,
  * Escape closes the list. The last row always searches every product for the typed text.
  */
-export function SearchBox() {
+export function SearchBox({ onSearch }: { onSearch: () => void }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [text, setText] = useState(params.get('search') ?? '')
@@ -29,6 +29,10 @@ export function SearchBox() {
 
   const term = text.trim().replace(/\s+/g, ' ')
   const ready = term.length >= MIN_LETTERS
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     if (!ready) return
@@ -64,14 +68,12 @@ export function SearchBox() {
   }
 
   const searchAll = () => {
-    close()
-    inputRef.current?.blur()
+    onSearch()
     navigate(term ? `/shop?search=${encodeURIComponent(term)}` : '/shop')
   }
 
   const choose = (suggestion: SearchSuggestion) => {
-    close()
-    inputRef.current?.blur()
+    onSearch()
     navigate(`/product/${suggestion.product_id}`)
   }
 
@@ -111,7 +113,7 @@ export function SearchBox() {
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={showList}
-        aria-controls={listId}
+        aria-controls={showList ? listId : undefined}
         aria-activedescendant={showList && active >= 0 ? rowId(active) : undefined}
         value={text}
         onChange={(e) => {

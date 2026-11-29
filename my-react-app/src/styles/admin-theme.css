@@ -1,0 +1,1003 @@
+/* ============================================================
+   Admin and store manager panels: white / charcoal / red theme.
+   Loaded after admin.css (AdminLayout.tsx). Everything is scoped to .admin, so the storefront and
+   the sign-in pages keep their own look.
+
+   How it works: admin.css colours almost everything through the store's tokens (--forest is the
+   brand red, --mint the pink tint ...). Inside .admin those tokens are pointed at charcoal and
+   neutral greys, so text, links and panels turn dark and white. Red is then put back on purpose,
+   only for primary buttons, the active menu item, switches, selected controls and focus rings.
+   ============================================================ */
+
+.admin {
+  /* The palette */
+  --ad-red: #e51e25;
+  --ad-red-hover: #c91920;
+  --ad-red-soft: #fff1f2;
+  --ad-black: #111111;
+  --ad-black-hover: #242424;
+  --ad-black-active: #262626;
+  --ad-heading: #171717;
+  --ad-text: #262626;
+  --ad-muted: #6b7280;
+  --ad-bg: #f7f8fa;
+  --ad-surface-2: #f1f3f5;
+  --ad-line: #e5e7eb;
+  --ad-line-strong: #d1d5db;
+  --ad-radius: 12px;
+  --ad-ease: 170ms ease;
+
+  /* The store tokens admin.css uses, pointed at the new palette. */
+  --forest: var(--ad-heading);
+  --forest-deep: #000000;
+  --forest-ink: #000000;
+  --leaf: var(--ad-black-active);
+  --mint: var(--ad-surface-2);
+  --mint-strong: var(--ad-line);
+  --sand: var(--ad-surface-2);
+  --cream: var(--ad-bg);
+  --ivory: var(--ad-bg);
+  --ink: var(--ad-text);
+  --ink-soft: var(--ad-muted);
+  --ink-mute: var(--ad-muted);
+  --line: var(--ad-line);
+  --line-strong: var(--ad-line-strong);
+  --danger: var(--ad-red);
+  --admin-bg: var(--ad-bg);
+  --panel-line: var(--ad-line);
+  --gold-soft: #fff7e6;
+
+  --sidebar: 248px;
+  --sidebar-collapsed: 72px;
+  background: var(--ad-bg);
+  color: var(--ad-text);
+  font-family: 'Inter', var(--font);
+}
+
+.admin h1,
+.admin h2,
+.admin h3 {
+  color: var(--ad-heading);
+}
+
+/* ---------- Sidebar: charcoal ---------- */
+
+.admin .admin-sidebar {
+  padding: 16px 12px;
+  background: var(--ad-black);
+  color: #d1d5db;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+
+.admin .admin-sidebar__brand {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+/* The logo keeps its own colours on a small white card. */
+.admin .admin-sidebar__logo {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.admin .admin-sidebar__logo img {
+  width: 148px;
+  height: auto;
+}
+
+.admin.admin--collapsed .admin-sidebar__logo {
+  padding: 6px;
+}
+
+.admin.admin--collapsed .admin-sidebar__logo-mark {
+  width: 32px;
+  height: 32px;
+}
+
+.admin .admin-sidebar__close {
+  border-radius: 8px;
+  color: #ffffff;
+}
+
+.admin .admin-nav {
+  gap: 0;
+}
+
+.admin .admin-nav__group {
+  gap: 2px;
+  padding-block: 10px;
+}
+
+.admin .admin-nav__group + .admin-nav__group {
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.admin .admin-nav__group:first-child {
+  padding-top: 0;
+}
+
+.admin .admin-nav__heading {
+  margin: 4px 0 6px 12px;
+  color: #6b7280;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin .admin-nav__link {
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #c4c7cc;
+  font-size: 0.875rem;
+  font-weight: 450;
+  transition: background-color var(--ad-ease), color var(--ad-ease);
+}
+
+.admin .admin-nav__icon {
+  color: #9ca3af;
+  transition: color var(--ad-ease);
+}
+
+.admin .admin-nav__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.admin .admin-nav__link:hover {
+  background: var(--ad-black-hover);
+  color: #ffffff;
+}
+
+.admin .admin-nav__link:hover .admin-nav__icon {
+  color: #ffffff;
+}
+
+.admin .admin-nav__link.active {
+  background: var(--ad-black-active);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* A thin red bar on the left marks where you are. */
+.admin .admin-nav__link.active::before {
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ad-red);
+}
+
+.admin .admin-nav__link.active .admin-nav__icon {
+  color: var(--ad-red);
+}
+
+.admin .admin-nav__link:focus-visible,
+.admin .admin-sidebar__collapse:focus-visible,
+.admin .admin-sidebar__logo:focus-visible {
+  outline: 2px solid var(--ad-red);
+  outline-offset: 2px;
+}
+
+.admin .admin-nav__label small {
+  color: #9ca3af;
+}
+
+.admin .admin-nav__badge {
+  background: var(--ad-red);
+  color: #ffffff;
+}
+
+.admin .admin-sidebar__foot {
+  border-top-color: rgb(255 255 255 / 0.08);
+}
+
+.admin .admin-sidebar__collapse {
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  color: #d1d5db;
+  transition: background-color var(--ad-ease), transform 0.2s ease;
+}
+
+.admin .admin-sidebar__collapse:hover {
+  background: var(--ad-black-hover);
+  color: #ffffff;
+}
+
+.admin .admin-scrim {
+  background: rgb(17 17 17 / 0.5);
+}
+
+/* ---------- Header: white, on every screen size ---------- */
+
+.admin .admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px clamp(16px, 3vw, 32px);
+  border-bottom: 1px solid var(--ad-line);
+  background: #ffffff;
+  backdrop-filter: none;
+}
+
+.admin .admin-topbar__menu {
+  border-radius: 8px;
+  background: var(--ad-surface-2);
+  color: var(--ad-heading);
+}
+
+.admin-topbar__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ad-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-topbar__bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ad-text);
+  text-decoration: none;
+  transition: background-color var(--ad-ease), border-color var(--ad-ease);
+}
+
+a.admin-topbar__bell:hover {
+  border-color: var(--ad-line-strong);
+  background: var(--ad-surface-2);
+}
+
+.admin-topbar__bell.is-quiet {
+  color: var(--ad-muted);
+}
+
+.admin-topbar__bell-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: var(--ad-red);
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.admin-account {
+  position: relative;
+}
+
+.admin-account__button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ad-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ad-ease), border-color var(--ad-ease);
+}
+
+.admin-account__button:hover,
+.admin-account__button[aria-expanded='true'] {
+  border-color: var(--ad-line-strong);
+  background: var(--ad-surface-2);
+}
+
+.admin-account__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--ad-black);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.admin-account__text {
+  display: grid;
+  min-width: 0;
+  max-width: 180px;
+  line-height: 1.25;
+}
+
+.admin-account__name {
+  overflow: hidden;
+  color: var(--ad-heading);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-account__role {
+  color: var(--ad-red);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.admin-account__chevron {
+  color: var(--ad-muted);
+  transition: transform var(--ad-ease);
+}
+
+.admin-account__button[aria-expanded='true'] .admin-account__chevron {
+  transform: rotate(180deg);
+}
+
+.admin-account__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 45;
+  display: grid;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid var(--ad-line);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px -12px rgb(17 17 17 / 0.22);
+  animation: admin-menu-in 160ms ease both;
+}
+
+.admin-account__who {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 10px 10px 12px;
+  border-bottom: 1px solid var(--ad-line);
+  font-size: 0.8125rem;
+}
+
+.admin-account__who strong {
+  overflow: hidden;
+  color: var(--ad-heading);
+  text-overflow: ellipsis;
+}
+
+.admin-account__who > span:not(.admin-role-badge) {
+  overflow: hidden;
+  color: var(--ad-muted);
+  text-overflow: ellipsis;
+}
+
+.admin-role-badge {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ad-red-soft);
+  color: var(--ad-red);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.admin-account__menu a,
+.admin-account__menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ad-text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-account__menu a:hover,
+.admin-account__menu button:hover,
+.admin-account__menu a:focus-visible,
+.admin-account__menu button:focus-visible {
+  background: var(--ad-surface-2);
+  outline: none;
+}
+
+.admin-account__menu button:last-child {
+  color: var(--ad-red);
+}
+
+@keyframes admin-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Content and page header ---------- */
+
+.admin .admin-content {
+  padding: 28px clamp(16px, 3vw, 32px) 64px;
+}
+
+.admin .admin-head {
+  margin-bottom: 20px;
+}
+
+.admin .admin-head h1 {
+  color: var(--ad-heading);
+  font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.admin .admin-head__sub {
+  color: var(--ad-muted);
+  font-size: 0.9375rem;
+}
+
+.admin .admin-head__sub strong {
+  color: var(--ad-heading);
+}
+
+.admin .admin-back {
+  color: var(--ad-muted);
+}
+
+.admin .admin-back:hover {
+  color: var(--ad-heading);
+}
+
+/* ---------- Buttons: red primary, white secondary, plain tertiary ---------- */
+
+.admin .admin-button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--ad-red);
+  border-radius: 8px;
+  background: var(--ad-red);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color var(--ad-ease), border-color var(--ad-ease), color var(--ad-ease);
+}
+
+.admin .admin-button:hover:not(:disabled) {
+  border-color: var(--ad-red-hover);
+  background: var(--ad-red-hover);
+}
+
+.admin .admin-button--ghost {
+  border-color: var(--ad-line-strong);
+  background: #ffffff;
+  color: var(--ad-heading);
+}
+
+.admin .admin-button--ghost:hover:not(:disabled) {
+  border-color: var(--ad-heading);
+  background: var(--ad-surface-2);
+}
+
+.admin .admin-button--danger-ghost {
+  border-color: #fecdd3;
+  background: #ffffff;
+  color: var(--ad-red);
+}
+
+.admin .admin-button--danger-ghost:hover:not(:disabled) {
+  background: var(--ad-red-soft);
+}
+
+.admin .admin-button--danger {
+  border-color: var(--ad-red);
+  background: var(--ad-red);
+  color: #ffffff;
+}
+
+.admin .admin-button--danger:hover:not(:disabled) {
+  border-color: var(--ad-red-hover);
+  background: var(--ad-red-hover);
+}
+
+.admin .admin-button:focus-visible,
+.admin .admin-icon-button:focus-visible {
+  outline: 2px solid var(--ad-red);
+  outline-offset: 2px;
+}
+
+.admin .admin-icon-button {
+  border-radius: 8px;
+}
+
+.admin .admin-icon-button:hover:not(:disabled) {
+  background: var(--ad-surface-2);
+  color: var(--ad-heading);
+}
+
+.admin .admin-icon-button--danger:hover:not(:disabled) {
+  background: var(--ad-red-soft);
+  color: var(--ad-red);
+}
+
+/* ---------- Panels and KPI cards ---------- */
+
+.admin .panel {
+  padding: 20px 22px;
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-radius);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.03);
+}
+
+.admin .panel--flush {
+  padding: 0;
+}
+
+.admin .panel__head h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.admin .panel__link {
+  color: var(--ad-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.admin .panel__link:hover {
+  color: var(--ad-red);
+}
+
+.admin .stats {
+  gap: 16px;
+}
+
+.admin .stat,
+.admin .stat--forest,
+.admin .stat--gold {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-height: 132px;
+  padding: 20px 22px;
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-radius);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.03);
+}
+
+.admin .stat__icon {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ad-surface-2);
+  color: var(--ad-heading);
+}
+
+.admin .stat__label,
+.admin .stat--forest .stat__label {
+  padding-right: 44px;
+  color: var(--ad-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.admin .stat__value,
+.admin .stat--forest .stat__value,
+.admin .stat--gold .stat__value {
+  margin-top: 8px;
+  color: var(--ad-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.admin .stat__detail,
+.admin .stat--forest .stat__detail {
+  margin-top: 6px;
+  color: var(--ad-muted);
+  font-size: 0.8125rem;
+}
+
+/* Today's orders: a small red accent; cash to collect: a small amber one. */
+.admin .stat--forest .stat__icon {
+  background: var(--ad-red-soft);
+  color: var(--ad-red);
+}
+
+.admin .stat--gold .stat__icon {
+  background: #fff7e6;
+  color: #b45309;
+}
+
+.admin .stat--gold::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  bottom: 0;
+  width: 32px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #f59e0b;
+}
+
+/* ---------- Tables ---------- */
+
+.admin .table {
+  font-size: 0.875rem;
+}
+
+.admin .table th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--ad-line);
+  background: #f9fafb;
+  color: var(--ad-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin .table td {
+  height: 56px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0f1f3;
+  color: var(--ad-text);
+}
+
+.admin .table tbody tr:hover td {
+  background: #fafafa;
+}
+
+.admin .table__strong {
+  color: var(--ad-heading);
+  font-weight: 600;
+}
+
+.admin .table__strong:hover {
+  color: var(--ad-red);
+  text-decoration: none;
+}
+
+.admin .table__sub {
+  color: var(--ad-muted);
+  font-size: 0.75rem;
+}
+
+.admin .table__check input {
+  accent-color: var(--ad-red);
+}
+
+/* The dashboard's recent orders sit in a framed table with a grey header row. */
+.admin .dash-grid .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+}
+
+.admin .dash-grid .panel:not(.panel--flush) .table th:first-child,
+.admin .dash-grid .panel:not(.panel--flush) .table td:first-child {
+  padding-left: 14px;
+}
+
+/* ---------- Order status badges: soft, meaningful colours ---------- */
+
+.admin .status {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin .status--placed { background: #f3f4f6; color: #374151; border-color: #e5e7eb; }
+.admin .status--confirmed { background: #eff6ff; color: #1d4ed8; border-color: #dbeafe; }
+.admin .status--packed { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.admin .status--shipped { background: #f5f3ff; color: #6d28d9; border-color: #ede9fe; }
+.admin .status--out_for_delivery { background: #ecfeff; color: #0e7490; border-color: #cffafe; }
+.admin .status--delivered { background: #f0fdf4; color: #15803d; border-color: #dcfce7; }
+.admin .status--cancelled { background: #fef2f2; color: #b91c1c; border-color: #fee2e2; }
+.admin .status--returned { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+.admin .status--payment_pending { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; }
+
+/* ---------- Orders by status ---------- */
+
+.admin .status-bars {
+  gap: 2px;
+}
+
+.admin .status-bars__row {
+  grid-template-columns: 128px minmax(0, 1fr) 40px;
+  min-height: 38px;
+  padding: 6px 10px;
+  color: var(--ad-text);
+  transition: background-color var(--ad-ease);
+}
+
+.admin .status-bars__row:hover {
+  background: var(--ad-surface-2);
+}
+
+.admin .status-bars__label {
+  color: var(--ad-text);
+  font-size: 0.8125rem;
+}
+
+.admin .status-bars__track {
+  height: 8px;
+  background: #eef0f3;
+}
+
+.admin .status-bars__fill { background: #9ca3af; }
+.admin .status-bars__fill--placed { background: #6b7280; }
+.admin .status-bars__fill--confirmed { background: #3b82f6; }
+.admin .status-bars__fill--packed { background: #f59e0b; }
+.admin .status-bars__fill--shipped { background: #8b5cf6; }
+.admin .status-bars__fill--out_for_delivery { background: #06b6d4; }
+.admin .status-bars__fill--delivered { background: #22c55e; }
+.admin .status-bars__fill--cancelled { background: #ef4444; }
+.admin .status-bars__fill--returned { background: #f97316; }
+
+.admin .status-bars__count {
+  color: var(--ad-heading);
+  font-size: 0.875rem;
+}
+
+/* ---------- Low stock ---------- */
+
+.admin .dashboard-stock-row__details:hover .dashboard-stock-row__name {
+  color: var(--ad-red);
+}
+
+.admin .dashboard-stock-row__name {
+  color: var(--ad-heading);
+  font-size: 0.875rem;
+}
+
+.dashboard-stock-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #dcfce7;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.dashboard-stock-ok svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.dashboard-stock-ok small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ad-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* ---------- Forms ---------- */
+
+.admin .admin-label {
+  color: var(--ad-heading);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.admin .admin-input {
+  min-height: 42px;
+  border: 1px solid var(--ad-line-strong);
+  border-radius: 8px;
+  color: var(--ad-text);
+  font-size: 0.875rem;
+  transition: border-color var(--ad-ease), box-shadow var(--ad-ease);
+}
+
+.admin textarea.admin-input {
+  min-height: 0;
+}
+
+.admin .admin-input:hover:not(:disabled):not(:focus) {
+  border-color: #9ca3af;
+}
+
+.admin .admin-input:focus {
+  border-color: var(--ad-red);
+  box-shadow: 0 0 0 3px rgb(229 30 37 / 0.12);
+}
+
+.admin .admin-input:disabled {
+  background-color: var(--ad-surface-2);
+}
+
+.admin select.admin-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.admin .admin-hint {
+  color: var(--ad-muted);
+}
+
+/* Switches: red when on. */
+.admin .switch {
+  background: #d1d5db;
+}
+
+.admin .switch[aria-checked='true'] {
+  background: var(--ad-red);
+}
+
+.admin .switch:focus-visible {
+  outline: 2px solid var(--ad-red);
+  outline-offset: 2px;
+}
+
+/* Radio cards: a thin red border and a light red tint when picked. */
+.admin .choice {
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: #ffffff;
+  transition: border-color var(--ad-ease), background-color var(--ad-ease);
+}
+
+.admin .choice:hover {
+  border-color: var(--ad-line-strong);
+}
+
+.admin .choice.is-on {
+  border-color: var(--ad-red);
+  background: var(--ad-red-soft);
+  box-shadow: inset 0 0 0 1px var(--ad-red);
+}
+
+.admin .choice:has(input:focus-visible) {
+  outline: 2px solid var(--ad-red);
+}
+
+.admin input[type='checkbox'],
+.admin input[type='radio'] {
+  accent-color: var(--ad-red);
+}
+
+/* Tabs: dark text, red underline on the open one. */
+.admin .tabs {
+  border-bottom-color: var(--ad-line);
+}
+
+.admin .tabs__tab {
+  color: var(--ad-muted);
+  font-size: 0.875rem;
+  transition: color var(--ad-ease), box-shadow var(--ad-ease);
+}
+
+.admin .tabs__tab:hover {
+  color: var(--ad-heading);
+}
+
+.admin .tabs__tab[aria-selected='true'] {
+  color: var(--ad-heading);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--ad-red);
+}
+
+.admin .segmented {
+  border-color: var(--ad-line);
+  border-radius: 10px;
+  background: var(--ad-surface-2);
+}
+
+.admin .segmented button {
+  color: var(--ad-muted);
+}
+
+.admin .segmented button[aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--ad-heading);
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.08);
+}
+
+/* Toasts: charcoal. */
+.admin .toast {
+  border-radius: 10px;
+  background: var(--ad-black);
+  color: #ffffff;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  .admin .admin-topbar {
+    min-height: 60px;
+  }
+
+  .admin .admin-sidebar {
+    width: min(280px, 86vw);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-account__text,
+  .admin-account__chevron {
+    display: none;
+  }
+
+  .admin-account__button {
+    padding: 4px;
+  }
+
+  .admin .admin-content {
+    padding: 20px 16px 56px;
+  }
+
+  .admin .stat,
+  .admin .stat--forest,
+  .admin .stat--gold {
+    min-height: 0;
+    padding: 16px;
+  }
+
+  .admin .stat__icon {
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .admin .stat__value,
+  .admin .stat--forest .stat__value,
+  .admin .stat--gold .stat__value {
+    font-size: 1.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin *,
+  .admin *::before,
+  .admin *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

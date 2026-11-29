@@ -24,6 +24,9 @@ export function HomePage() {
   const entries = homeCategories(categories)
   const catalogue = useFetch((signal) => getProducts({ sort: 'newest', limit: 8 }, signal), 'home-new-arrivals')
   const newArrivals = (catalogue.data?.products ?? []).filter(isShownInStore)
+  // The products the admin marked as best sellers, always right below New Arrivals.
+  const bestSellerList = useFetch((signal) => getProducts({ best_seller: true, sort: 'newest', limit: 12 }, signal), 'home-best-sellers')
+  const bestSellers = (bestSellerList.data?.products ?? []).filter((p) => isShownInStore(p) && p.best_seller !== false)
 
   const [collectionsNear, collectionsRef] = useNearViewport()
   const collectionKey = collectionsNear ? entries.map(({ category }) => category.category_id).join('|') : ''
@@ -54,6 +57,13 @@ export function HomePage() {
           : !newArrivals.length ? <EmptyState title="The pantry is being stocked"><p>Check back soon for the latest products.</p></EmptyState>
           : undefined}
       </ProductSection>
+
+      {/* Only once there's at least one best seller: no empty row while the admin hasn't picked any. */}
+      {bestSellers.length > 0 && (
+        <div className="home-bestsellers">
+          <ProductSection id="best-sellers" title="Best Sellers" products={bestSellers} rail />
+        </div>
+      )}
 
       <div ref={collectionsRef} className="home-deferred">
         {collectionsNear && (!collectionKey || collections.data) && featured.products.length > 0 && (

@@ -29,9 +29,9 @@ import type {
   ShopOffer,
 } from './types'
 
-// "/api" goes through Vite's proxy in development. For production set VITE_API_URL
-// to the backend's address, e.g. https://api.swahasree.com
-const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api'
+// The backend's base address, set in vite.config.ts (API_BASE_URL): "/api" by default, which
+// Vite's proxy (development) and nginx (production) forward to the backend.
+const BASE_URL = __API_BASE_URL__
 
 export class ApiError extends Error {
   status: number
@@ -135,7 +135,8 @@ export const getBanners = (signal?: AbortSignal) =>
   request<{ banners: Banner[]; animation: HeroAnimation }>('/public/banners', { signal })
 
 // static: the text stays still (several lines take turns); the others scroll across the bar.
-export type AnnouncementScroll = 'static' | 'left_to_right' | 'right_to_left'
+// slide: each line comes in fast to the middle, stays scroll_seconds, then goes out fast to the left.
+export type AnnouncementScroll = 'static' | 'left_to_right' | 'right_to_left' | 'slide'
 
 // One line of the announcement bar. A coupon code adds a copy button; a link opens a store page
 // or a full https:// address when the line is tapped. Older bars stored plain strings, so the
@@ -188,6 +189,44 @@ export const postReview = (productId: string, form: FormData) =>
 
 export const validateCoupon = (code: string, items: CartLine[], token?: string) =>
   request<CouponQuote>('/coupons/validate', { method: 'POST', body: { code, items }, token })
+
+// POST /coupons/available: a coupon anyone can use, checked against the cart. eligible: it works now and
+// takes off discount. Otherwise message says why ("Add items worth ₹120.00 more to use this coupon").
+export type AvailableCoupon = {
+  code: string
+  description: string | null
+  discount_type: 'fixed_amount' | 'percentage'
+  discount_value: number
+  max_discount_amount: number | null
+  min_subtotal: number | null
+  min_quantity: number | null
+  eligible: boolean
+  discount: number
+  amount_short: number
+  quantity_short: number
+  message: string | null
+}
+
+export const getAvailableCoupons = (items: CartLine[], signal?: AbortSignal) =>
+  request<{ subtotal: number; coupons: AvailableCoupon[] }>('/coupons/available', { method: 'POST', body: { items }, signal })
+
+// The cart page's free delivery line and first-order discount, before there's a PIN code.
+// first_order never carries the code: it's null when there's none or the customer has ordered before.
+export type CartPerks = {
+  subtotal: number
+  free_shipping_threshold: number | null
+  amount_left_for_free_shipping: number | null
+  first_order: {
+    description: string | null
+    discount_type: 'fixed_amount' | 'percentage'
+    discount_value: number
+    max_discount_amount: number | null
+    min_subtotal: number | null
+  } | null
+}
+
+export const getCartPerks = (items: CartLine[], signal?: AbortSignal, token?: string) =>
+  request<CartPerks>('/shipping/cart-perks', { method: 'POST', body: { items }, signal, token })
 
 export type PlaceOrderInput = {
   customer: OrderCustomer

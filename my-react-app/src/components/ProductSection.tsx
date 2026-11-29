@@ -33,7 +33,7 @@ export function ProductSection({ id, eyebrow, title, intro, more, products, cont
   eyebrow?: string
   title: string
   intro?: ReactNode
-  more: { to: string; label: string }
+  more?: { to: string; label: string }
   products?: Product[]
   // false: inside a page that already has its own .container (the product page).
   contained?: boolean

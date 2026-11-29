@@ -33,6 +33,8 @@ export type Product = {
   // Average of the product's reviews (1 decimal), null until the first review.
   rating_average: number | null
   rating_count: number
+  // Marked by the admin: a Best seller tag on its cards, and a place in the home page's Best Sellers.
+  best_seller?: boolean
 }
 
 // A shopper's review (GET /reviews/...). The reviewer's email is never sent to the storefront.
@@ -118,6 +120,8 @@ export type ListingQuery = {
   sort?: SortOption
   skip?: number
   limit?: number
+  // true: only the products the admin marked as best sellers.
+  best_seller?: boolean
 }
 
 export type OrderStatus =

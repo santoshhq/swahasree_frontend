@@ -1,23 +1,48 @@
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    react(),
-    babel({ presets: [reactCompilerPreset()] })
-  ],
-  server: {
-    // In development the site calls /api/... and Vite forwards it to the FastAPI backend,
-    // so the browser sees one origin and no CORS setup is needed.
-    proxy: {
-      '/api': {
-        // Override with API_PROXY_TARGET=http://host:port if the backend runs elsewhere.
-        target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:6767',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
+export default defineConfig(({ mode }) => {
+  // Reads .env, .env.local, .env.[mode] as well as the real environment.
+  const env = loadEnv(mode, process.cwd(), '')
+
+  // ---------------------------------------------------------------------------
+  // Backend API addresses: the one place to change them.
+  //
+  // BACKEND_URL: where the FastAPI backend runs. In development, Vite forwards the site's
+  //   /api/... calls here. Override with BACKEND_URL=http://host:port (API_PROXY_TARGET also works).
+  // API_BASE_URL: what the browser calls for every API request and uploaded picture.
+  //   "/api" (the default) goes through Vite's proxy in development and nginx in production
+  //   (nginx.conf forwards /api/ to the backend). Set a full address, e.g.
+  //   API_BASE_URL=https://api.swahasree.com, only when the site calls the backend directly
+  //   (the backend then has to allow this site in CORS). VITE_API_URL still works too.
+  // ---------------------------------------------------------------------------
+  const BACKEND_URL = env.BACKEND_URL || env.API_PROXY_TARGET || 'https://entangled-latticed-stump.ngrok-free.dev'
+  const API_BASE_URL = (env.API_BASE_URL || env.VITE_API_URL || '/api').replace(/\/+$/, '')
+
+  return {
+    plugins: [
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
+    ],
+    // Baked into the app at build time; src/lib/api.ts reads it.
+    define: {
+      __API_BASE_URL__: JSON.stringify(API_BASE_URL),
+    },
+    server: {
+      // In development the site calls /api/... and Vite forwards it to the backend,
+      // so the browser sees one origin and no CORS setup is needed.
+      proxy: {
+        '/api': {
+          target: BACKEND_URL,
+          changeOrigin: true,
+          // ngrok's free plan answers browser requests with a "You are about to visit" HTML page
+          // instead of the API's JSON unless this header is sent. Other hosts just ignore it.
+          headers: { 'ngrok-skip-browser-warning': 'true' },
+          rewrite: (path) => path.replace(/^\/api/, ''),
+        },
       },
     },
-  },
+  }
 })

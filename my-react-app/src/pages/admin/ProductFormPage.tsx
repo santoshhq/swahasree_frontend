@@ -1,3 +1,4 @@
+import { Award } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type FormEvent, type MouseEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { FlavorLevelOptions } from '../../components/FlavorOptions'
@@ -139,6 +140,7 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
   const [minimum, setMinimum] = useState(String(customization.min_weight_kg ?? ''))
   const hasCustomization = enabledFlavors(customization).length > 0
   const [visible, setVisible] = useState(product?.status ?? true)
+  const [bestSeller, setBestSeller] = useState(product?.best_seller ?? false)
   const [rows, setRows] = useState<VariantRow[]>(() => (product ? rowsFrom(product) : [newRow()]))
   const [keptImages, setKeptImages] = useState<string[]>(product?.product_imgs ?? [])
   const [newImages, setNewImages] = useState<NewImage[]>([])
@@ -159,7 +161,7 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
   const photoCount = keptImages.length + newImages.length
 
   // Unsaved changes: the form as it is now against the form as it opened.
-  const snapshot = JSON.stringify([name, categoryId, subCategory, description, levels, customization, minimum, visible, rows, keptImages, newImages.map((i) => i.key)])
+  const snapshot = JSON.stringify([name, categoryId, subCategory, description, levels, customization, minimum, visible, bestSeller, rows, keptImages, newImages.map((i) => i.key)])
   const [initialSnapshot] = useState(snapshot)
   const dirty = snapshot !== initialSnapshot
 
@@ -285,6 +287,7 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
     }
     form.set('customization', JSON.stringify({ ...customization, min_weight_kg: hasCustomization ? Number(minimum) : null }))
     form.set('status', String(visible))
+    form.set('best_seller', String(bestSeller))
     newImages.forEach((img) => form.append(editing ? 'new_images' : 'images', img.file))
 
     if (!editing) {
@@ -595,6 +598,15 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
                 <p className="pf-visibility__hint">{needsApproval ? 'This visibility applies after admin approval.' : visible ? 'Shoppers can find and buy it.' : 'Only the admin panel shows it until you turn this on.'}</p>
               </div>
               <Switch checked={visible} onChange={setVisible} label="Show in the store" />
+            </div>
+            {/* Best sellers get a Best seller tag and a place in the home page's Best Sellers row. */}
+            <div className={`pf-visibility pf-bestseller${bestSeller ? ' is-on' : ''}`}>
+              <span className="pf-visibility__icon" aria-hidden><Award size={20} /></span>
+              <div className="pf-visibility__text">
+                <p className="pf-visibility__state">{bestSeller ? 'Best seller' : 'Not a best seller'}</p>
+                <p className="pf-visibility__hint">{bestSeller ? 'Shown in Best Sellers on the home page, with a Best seller tag.' : 'Turn on to feature it in Best Sellers on the home page.'}</p>
+              </div>
+              <Switch checked={bestSeller} onChange={setBestSeller} label="Best seller" />
             </div>
           </Panel>
 

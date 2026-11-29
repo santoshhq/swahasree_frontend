@@ -22,7 +22,10 @@ const SCROLL_STYLES: { id: AnnouncementScroll; name: string; description: string
   { id: 'static', name: 'Standard', description: 'Stays still in the middle. Several lines take turns.' },
   { id: 'right_to_left', name: 'Right to left', description: 'Runs in from the right and out to the left.' },
   { id: 'left_to_right', name: 'Left to right', description: 'Runs in from the left and out to the right.' },
+  { id: 'slide', name: 'Slide in & out', description: 'Each line comes in fast to the middle, waits, then goes out fast to the left. Needs at least 2 lines.' },
 ]
+// Same as the backend: sliding needs a next line to slide to.
+const MIN_SLIDE_LINES = 2
 const scrollName = (id: AnnouncementScroll) => SCROLL_STYLES.find((s) => s.id === id)?.name ?? 'Standard'
 const DEFAULT_INPUT: AnnouncementInput = {
   content: [{ text: '', coupon_code: null, link: null }],
@@ -253,12 +256,17 @@ function AnnouncementPopup({ announcement, otherIsLive, onClose, onSaved, onErro
       .filter((line) => line.text)
     const height = Number(heightText)
     if (!content.length) return setProblem('Write the announcement text')
+    if (form.scroll_style === 'slide' && content.length < MIN_SLIDE_LINES) {
+      return setProblem(`Slide in & out needs at least ${MIN_SLIDE_LINES} lines. Add another line or pick a different movement.`)
+    }
     if (!Number.isInteger(height) || height < MIN_HEIGHT || height > MAX_HEIGHT) {
       return setProblem(`Height must be a whole number from ${MIN_HEIGHT} to ${MAX_HEIGHT} px`)
     }
     const seconds = Number(secondsText)
     if (form.scroll_style !== 'static' && (!Number.isInteger(seconds) || seconds < MIN_SECONDS || seconds > MAX_SECONDS)) {
-      return setProblem(`Speed must be a whole number from ${MIN_SECONDS} to ${MAX_SECONDS} seconds`)
+      return setProblem(form.scroll_style === 'slide'
+        ? `Wait time must be a whole number from ${MIN_SECONDS} to ${MAX_SECONDS} seconds`
+        : `Speed must be a whole number from ${MIN_SECONDS} to ${MAX_SECONDS} seconds`)
     }
     if (!HEX.test(form.background_color) || !HEX.test(form.text_color)) return setProblem(`Use hex colours such as ${BRAND_RED}.`)
     // A standard bar keeps its last speed, in case it's set to scroll again later.
@@ -277,6 +285,8 @@ function AnnouncementPopup({ announcement, otherIsLive, onClose, onSaved, onErro
   }
 
   const previewHeight = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, Number(heightText) || MIN_HEIGHT))
+  const filledLines = form.content.filter((line) => line.text.trim()).length
+  const sliding = form.scroll_style === 'slide'
   const previewSeconds = Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, Number(secondsText) || MIN_SECONDS))
   const hasText = form.content.some((l) => l.text.trim())
 
@@ -376,19 +386,23 @@ function AnnouncementPopup({ announcement, otherIsLive, onClose, onSaved, onErro
         <fieldset className="announce-form__motion">
           <legend className="admin-label">Text movement</legend>
           <div className="choice-stack" role="radiogroup" aria-label="Text movement">
-            {SCROLL_STYLES.map((m) => (
-              <label key={m.id} className={`choice${form.scroll_style === m.id ? ' is-on' : ''}`}>
-                <input type="radio" name="announce-scroll" value={m.id} checked={form.scroll_style === m.id} onChange={() => change({ scroll_style: m.id })} />
+            {SCROLL_STYLES.map((m) => {
+              // Slide in & out can only be picked once there are two lines to take turns.
+              const locked = m.id === 'slide' && filledLines < MIN_SLIDE_LINES && form.scroll_style !== 'slide'
+              return (
+              <label key={m.id} className={`choice${form.scroll_style === m.id ? ' is-on' : ''}${locked ? ' is-disabled' : ''}`} aria-disabled={locked || undefined}>
+                <input type="radio" name="announce-scroll" value={m.id} checked={form.scroll_style === m.id} disabled={locked} onChange={() => change({ scroll_style: m.id })} />
                 <strong>{m.name}</strong>
                 <span>{m.description}</span>
               </label>
-            ))}
+              )
+            })}
           </div>
           {form.scroll_style !== 'static' && (
             <div className="admin-field">
-              <label htmlFor="an-seconds" className="admin-label">Speed (seconds for one pass)</label>
+              <label htmlFor="an-seconds" className="admin-label">{sliding ? 'Wait in the middle (seconds per line)' : 'Speed (seconds for one pass)'}</label>
               <div className="announce-form__height">
-                <input type="range" min={MIN_SECONDS} max={60} step={1} value={Math.min(60, previewSeconds)} aria-label="Seconds for one pass"
+                <input type="range" min={MIN_SECONDS} max={60} step={1} value={Math.min(60, previewSeconds)} aria-label={sliding ? 'Seconds each line waits' : 'Seconds for one pass'}
                   onChange={(e) => { change({ scroll_seconds: Number(e.target.value) }); setSecondsText(e.target.value) }} />
                 <input id="an-seconds" className="admin-input" inputMode="numeric" maxLength={3} value={secondsText}
                   onChange={(e) => {
@@ -398,7 +412,11 @@ function AnnouncementPopup({ announcement, otherIsLive, onClose, onSaved, onErro
                     if (text) setForm((f) => ({ ...f, scroll_seconds: Number(text) }))
                   }} />
               </div>
-              <p className="admin-hint admin-hint--tight">Fewer seconds is faster. From {MIN_SECONDS} to {MAX_SECONDS}; 12–20 reads comfortably.</p>
+              <p className="admin-hint admin-hint--tight">
+                {sliding
+                  ? <>How long each line stays before it slides out. From {MIN_SECONDS} to {MAX_SECONDS}; 3–5 suits short lines.</>
+                  : <>Fewer seconds is faster. From {MIN_SECONDS} to {MAX_SECONDS}; 12–20 reads comfortably.</>}
+              </p>
             </div>
           )}
         </fieldset>

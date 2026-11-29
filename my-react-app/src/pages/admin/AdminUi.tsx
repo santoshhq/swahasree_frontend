@@ -234,9 +234,10 @@ export function Modal({ open, title, subtitle, onClose, children, footer, wide =
   )
 }
 
-export function StatTile({ label, value, detail, tone = 'plain' }: { label: string; value: ReactNode; detail?: ReactNode; tone?: 'plain' | 'forest' | 'gold' }) {
+export function StatTile({ label, value, detail, tone = 'plain', icon }: { label: string; value: ReactNode; detail?: ReactNode; tone?: 'plain' | 'forest' | 'gold'; icon?: ReactNode }) {
   return (
     <div className={`stat stat--${tone}`}>
+      {icon && <span className="stat__icon" aria-hidden>{icon}</span>}
       <p className="stat__label">{label}</p>
       <p className="stat__value">{value}</p>
       {detail && <p className="stat__detail">{detail}</p>}

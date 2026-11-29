@@ -1,3 +1,4 @@
+import { Banknote, CircleCheck, Package, ShoppingBag, TrendingUp } from 'lucide-react'
 import { Link } from 'react-router'
 import { StatusPill } from '../../components/StatusPill'
 import { ErrorState, Loading, ProductImage } from '../../components/ui'
@@ -25,16 +26,16 @@ export function DashboardPage() {
   return (
     <>
       <AdminPageHead
-        title={`Welcome to ${storeName || 'your store'}`}
+        title={`Welcome to ${storeName || 'Swahasree Foods'}`}
         subtitle={toConfirm ? <><strong>{toConfirm}</strong> new {toConfirm === 1 ? 'order is' : 'orders are'} waiting to be confirmed.</> : 'No new orders are waiting for you.'}
         actions={toConfirm ? <Link to={panel('/admin/orders?status=placed')} className="admin-button">Review new orders</Link> : undefined}
       />
 
       <div className="stats">
-        <StatTile tone="forest" label="Orders today" value={d.today.count} detail={`${money(d.today.total)} in order value`} />
-        <StatTile tone="gold" label="Cash to collect (COD)" value={money(d.to_collect.total)} detail={`from ${d.to_collect.count} open ${d.to_collect.count === 1 ? 'order' : 'orders'}`} />
-        <StatTile label="Collected this month" value={money(d.collected_this_month.total)} detail={plural(d.collected_this_month.count, 'order')} />
-        <StatTile label="Products for sale" value={`${d.products.active} / ${d.products.total}`} detail={`${d.categories} categories, ${d.active_coupons} live coupons`} />
+        <StatTile tone="forest" icon={<ShoppingBag size={18} />} label="Orders today" value={d.today.count} detail={`${money(d.today.total)} in order value`} />
+        <StatTile tone="gold" icon={<Banknote size={18} />} label="Cash to collect (COD)" value={money(d.to_collect.total)} detail={`from ${d.to_collect.count} open ${d.to_collect.count === 1 ? 'order' : 'orders'}`} />
+        <StatTile icon={<TrendingUp size={18} />} label="Collected this month" value={money(d.collected_this_month.total)} detail={plural(d.collected_this_month.count, 'order')} />
+        <StatTile icon={<Package size={18} />} label="Products for sale" value={`${d.products.active} / ${d.products.total}`} detail={`${d.categories} categories, ${d.active_coupons} live coupons`} />
       </div>
 
       <div className="dash-grid">
@@ -105,7 +106,10 @@ export function DashboardPage() {
               })}
             </ul>
           ) : (
-            <p className="panel__empty">Every product has more than {d.low_stock_threshold} in stock.</p>
+            <p className="dashboard-stock-ok">
+              <CircleCheck size={18} aria-hidden />
+              <span>All products have sufficient stock.<small>Every product has more than {d.low_stock_threshold} in stock.</small></span>
+            </p>
           )}
         </Panel>
       </div>

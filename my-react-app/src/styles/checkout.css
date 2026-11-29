@@ -1,0 +1,993 @@
+/* ============================================================
+   Checkout: clean white premium look. Loaded after App.css, so these rules win over the older
+   checkout styles there. Only looks are changed here; the page's behaviour lives in CheckoutPage.tsx.
+   ============================================================ */
+
+.checkout {
+  --co-red: #e51e25;
+  --co-red-dark: #c8161c;
+  --co-bg: #fafafa;
+  --co-card: #ffffff;
+  --co-ink: #171717;
+  --co-muted: #666666;
+  --co-line: #eaeaea;
+  --co-selected: #fff5f5;
+  --co-success: #16803c;
+  --co-radius: 12px;
+  --co-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 1px 8px rgb(0 0 0 / 0.025);
+  color: var(--co-ink);
+}
+
+/* The whole page area behind the checkout is a soft off-white, so the white cards stand out. */
+main:has(> .checkout),
+body:has(.checkout) {
+  background: #fafafa;
+}
+
+.checkout.page {
+  max-width: 1280px;
+  padding-top: 20px;
+}
+
+/* ---------- Layout: 64 / 36 ---------- */
+
+.checkout .checkout-layout {
+  grid-template-columns: minmax(0, 64fr) minmax(340px, 36fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.checkout .checkout-form {
+  gap: 16px;
+}
+
+/* ---------- Heading ---------- */
+
+.checkout .checkout__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.checkout .checkout__head h1 {
+  margin: 0 0 4px;
+  color: var(--co-ink);
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.checkout .checkout__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  color: var(--co-muted);
+  font-size: 0.875rem;
+}
+
+.checkout .checkout__chip,
+.checkout .checkout__meta-note {
+  display: inline;
+  flex-basis: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--co-muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.checkout .checkout__chip strong {
+  color: var(--co-ink);
+  font-weight: 600;
+}
+
+/* "7 items • Subtotal ₹5,338 • Delivery calculated by PIN code" */
+.checkout .checkout__meta > * + *::before {
+  content: '•';
+  margin-inline: 8px;
+  color: #b5b5b5;
+}
+
+.checkout .checkout__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--co-line);
+  border-radius: 8px;
+  background: var(--co-card);
+  color: var(--co-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.checkout .checkout__back:hover {
+  border-color: var(--co-red);
+  color: var(--co-red);
+}
+
+/* ---------- Progress tracker: small circles, thin lines ---------- */
+
+.checkout .checkout-steps {
+  --dot: 30px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 14px 8px 12px;
+  border: 1px solid var(--co-line);
+  border-radius: var(--co-radius);
+  background: var(--co-card);
+  box-shadow: var(--co-shadow);
+}
+
+.checkout .checkout-steps__step {
+  gap: 6px;
+  padding: 0;
+  min-height: 0;
+}
+
+.checkout .checkout-steps__step:not(:last-child)::after {
+  top: calc(var(--dot) / 2);
+  left: calc(50% + var(--dot) / 2 + 6px);
+  right: calc(-50% + var(--dot) / 2 + 6px);
+  height: 1px;
+  background: var(--co-line);
+}
+
+.checkout .checkout-steps__step.is-done::after {
+  background: var(--co-red);
+}
+
+.checkout .pantry-checkout-steps__icon {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  min-height: 0;
+  margin: 0 auto;
+  border: 1px solid var(--co-line);
+  border-radius: 50%;
+  background: var(--co-card);
+  color: #9a9a9a;
+}
+
+.checkout .pantry-checkout-steps__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.checkout .is-done > .pantry-checkout-steps__icon {
+  border-color: var(--co-red);
+  background: var(--co-red);
+  color: #fff;
+}
+
+.checkout .is-current > .pantry-checkout-steps__icon {
+  border-color: var(--co-red);
+  background: var(--co-selected);
+  color: var(--co-red);
+  box-shadow: 0 0 0 3px rgb(229 30 37 / 0.12);
+}
+
+.checkout .checkout-steps__label {
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.checkout .checkout-steps__step.is-current .checkout-steps__label {
+  color: var(--co-ink);
+  font-weight: 600;
+}
+
+.checkout .checkout-steps__step.is-done .checkout-steps__label {
+  color: var(--co-ink);
+  font-weight: 500;
+}
+
+/* ---------- Cards ---------- */
+
+.checkout .form-section,
+.checkout .checkout-signin,
+.checkout .checkout__account {
+  border: 1px solid var(--co-line);
+  border-radius: var(--co-radius);
+  background: var(--co-card);
+  box-shadow: var(--co-shadow);
+}
+
+.checkout .form-section {
+  gap: 12px;
+  padding: 20px;
+}
+
+.checkout .form-section legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  float: left;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 0;
+  color: var(--co-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.checkout .form-section legend + * {
+  clear: both;
+}
+
+.checkout .checkout__section-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--co-selected);
+  color: var(--co-red);
+}
+
+.checkout .checkout__section-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.checkout .form-section__hint {
+  margin: 0;
+  color: var(--co-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- Customer card ---------- */
+
+.checkout .checkout__account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+}
+
+.checkout .checkout__avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.checkout .checkout__avatar--initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--co-selected);
+  color: var(--co-red);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.checkout .checkout__account-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--co-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.checkout .checkout__account-text strong {
+  display: inline;
+  color: var(--co-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.checkout .checkout__account-text small {
+  display: block;
+  overflow: hidden;
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkout .checkout__account .text-button {
+  flex: none;
+  padding: 4px 0;
+  color: var(--co-red);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* ---------- Addresses ---------- */
+
+.checkout .address-list {
+  display: grid;
+  gap: 10px;
+}
+
+.checkout .address-card {
+  border: 1px solid var(--co-line);
+  border-radius: 10px;
+  background: var(--co-card);
+  box-shadow: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.checkout .address-card:hover {
+  border-color: #d6d6d6;
+}
+
+.checkout .address-card.is-on {
+  border-color: var(--co-red);
+  background: var(--co-selected);
+  box-shadow: none;
+}
+
+.checkout .address-card__choose {
+  padding: 12px 14px;
+}
+
+.checkout .address-card__choose input,
+.checkout .payment-option input {
+  accent-color: var(--co-red);
+}
+
+.checkout .address-card__head {
+  gap: 6px;
+  color: var(--co-ink);
+  font-size: 0.875rem;
+}
+
+.checkout .address-card__head svg {
+  color: var(--co-muted);
+}
+
+.checkout .address-card__badge {
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f1f1;
+  color: var(--co-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.checkout .address-card.is-on .address-card__badge {
+  background: #fff;
+  color: var(--co-red);
+}
+
+.checkout .address-card__name {
+  color: var(--co-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.checkout .address-card__lines {
+  color: var(--co-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.checkout .address-card__edit {
+  color: var(--co-red);
+  font-size: 0.8125rem;
+}
+
+.checkout .address-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px dashed #d4d4d4;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--co-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.checkout .address-add:hover {
+  border-color: var(--co-red);
+  background: var(--co-selected);
+  color: var(--co-red);
+}
+
+/* Delivery to the chosen PIN code: a quiet neutral strip. */
+.checkout .delivery-check {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--co-line);
+  border-radius: 10px;
+  background: #f7f7f7;
+  color: var(--co-ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.checkout .delivery-check svg {
+  flex: none;
+  color: var(--co-success);
+}
+
+.checkout .delivery-check strong {
+  color: var(--co-ink);
+  font-weight: 600;
+}
+
+.checkout .delivery-check--error {
+  border-color: #f3c9cb;
+  background: var(--co-selected);
+}
+
+.checkout .delivery-check--error svg {
+  color: var(--co-red);
+}
+
+.checkout .field label {
+  color: var(--co-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.checkout .field textarea {
+  min-height: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--co-line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.875rem;
+  resize: vertical;
+}
+
+.checkout .field textarea:hover {
+  border-color: #d4d4d4;
+}
+
+.checkout .field textarea:focus {
+  border-color: var(--co-red);
+  box-shadow: 0 0 0 3px rgb(229 30 37 / 0.12);
+}
+
+/* ---------- Order summary ---------- */
+
+.checkout .summary {
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--co-line);
+  border-radius: var(--co-radius);
+  background: var(--co-card);
+  box-shadow: var(--co-shadow);
+}
+
+/* The summary is as long as its content and moves with the page: no inner scrolling, not pinned. */
+.checkout .summary {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+.checkout .summary h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--co-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.checkout .summary h2 svg {
+  color: var(--co-ink);
+}
+
+.checkout .summary__count {
+  margin-inline-start: auto;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f1f1;
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.checkout .summary__items {
+  display: grid;
+  gap: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+}
+
+.checkout .summary__items li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--co-line);
+}
+
+.checkout .summary__items li:first-child {
+  padding-top: 0;
+}
+
+.checkout .summary__items li > .flavor-editor {
+  grid-column: 1 / -1;
+}
+
+.checkout .summary__thumb-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.checkout .summary__thumb {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--co-line);
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f7f7f7;
+}
+
+.checkout .summary__qty {
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border: 2px solid #fff;
+  background: var(--co-ink);
+  color: #fff;
+  font-size: 0.625rem;
+  line-height: 14px;
+}
+
+.checkout .summary__item-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--co-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.checkout .summary__item-name small {
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.checkout .summary__item-price {
+  color: var(--co-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Coupon ---------- */
+
+.checkout .coupon {
+  display: grid;
+  gap: 8px;
+}
+
+.checkout .coupon__form {
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--co-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.checkout .coupon__form:focus-within {
+  border-color: var(--co-red);
+  box-shadow: 0 0 0 3px rgb(229 30 37 / 0.1);
+}
+
+.checkout .coupon__form input {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+}
+
+.checkout .coupon__form input::placeholder {
+  text-transform: none;
+}
+
+.checkout .coupon__form .text-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--co-ink);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.checkout .coupon__form .text-button:disabled {
+  background: #ececec;
+  color: #9a9a9a;
+}
+
+.checkout .coupon__applied,
+.checkout .coupon__applied--win {
+  border: 1px solid #cfe8d7;
+  border-left-width: 1px;
+  border-radius: 8px;
+  background: #f3faf5;
+}
+
+.checkout .coupon__badge {
+  width: 32px;
+  height: 32px;
+  background: var(--co-success);
+  color: #fff;
+}
+
+.checkout .coupon__win strong {
+  color: var(--co-ink);
+}
+
+.checkout .coupon__win b {
+  color: var(--co-success);
+}
+
+/* "See offers": a quiet outlined control. Its pulse (a usable coupon is waiting) stays. */
+.checkout .see-offers {
+  margin-top: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--co-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--co-ink);
+  font-weight: 500;
+}
+
+.checkout .see-offers svg {
+  color: var(--co-red);
+}
+
+.checkout .see-offers:hover {
+  border-color: var(--co-red);
+  background: var(--co-selected);
+  color: var(--co-red);
+}
+
+.checkout .see-offers__count {
+  background: var(--co-red);
+}
+
+/* ---------- Price breakdown ---------- */
+
+.checkout .summary__rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--co-line);
+}
+
+.checkout .summary__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--co-muted);
+  font-size: 0.875rem;
+}
+
+.checkout .summary__rows dd {
+  margin: 0;
+  color: var(--co-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout .summary__discount dd {
+  color: var(--co-success);
+}
+
+.checkout .summary__total {
+  align-items: baseline;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--co-line);
+}
+
+.checkout .summary__total dt {
+  color: var(--co-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.checkout .summary__total dd {
+  color: var(--co-red);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.checkout .summary__tax {
+  margin: -8px 0 0;
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.checkout .free-delivery-nudge {
+  padding: 8px 12px;
+  border: 1px dashed #d4d4d4;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--co-ink);
+  font-size: 0.8125rem;
+}
+
+.checkout .free-delivery-nudge svg {
+  color: var(--co-success);
+}
+
+/* ---------- Payment methods ---------- */
+
+.checkout .summary__payment legend {
+  float: none;
+  margin-bottom: 10px;
+  color: var(--co-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.checkout .summary__payment legend svg {
+  color: var(--co-ink);
+}
+
+.checkout .summary__payment .payment-options {
+  gap: 8px;
+}
+
+.checkout .summary__payment .payment-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px solid var(--co-line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.checkout .summary__payment .payment-option:hover {
+  border-color: #d4d4d4;
+}
+
+.checkout .summary__payment .payment-option.is-on {
+  border-color: var(--co-red);
+  background: var(--co-selected);
+  box-shadow: none;
+}
+
+.checkout .summary__payment .payment-option:has(input:focus-visible) {
+  outline: 2px solid var(--co-red);
+  outline-offset: 2px;
+}
+
+.checkout .summary__payment .payment-option svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 7px;
+  border-radius: 8px;
+  background: #f4f4f4;
+  color: var(--co-ink);
+}
+
+.checkout .summary__payment .payment-option.is-on svg {
+  background: #fff;
+  color: var(--co-red);
+}
+
+.checkout .summary__payment .payment-option strong {
+  color: var(--co-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.checkout .summary__payment .payment-option p {
+  margin: 2px 0 0;
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* Partial COD: what's paid now and what's left for delivery. */
+.checkout .payment-split {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--co-line);
+  border-radius: 10px;
+  background: #fafafa;
+  font-size: 0.8125rem;
+}
+
+.checkout .payment-split > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--co-muted);
+}
+
+.checkout .payment-split dd {
+  margin: 0;
+  color: var(--co-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout .payment-split__now {
+  padding-block: 6px;
+  border-block: 1px dashed var(--co-line);
+}
+
+.checkout .payment-split__now dt,
+.checkout .payment-split__now dd {
+  color: var(--co-red);
+  font-weight: 700;
+}
+
+/* ---------- Pay button ---------- */
+
+.checkout .summary__cta,
+.checkout .summary .brand-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--co-red);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.checkout .summary .brand-button:hover:not(:disabled) {
+  background: var(--co-red-dark);
+}
+
+.checkout .summary .brand-button:focus-visible {
+  outline: 2px solid var(--co-red);
+  outline-offset: 3px;
+}
+
+.checkout .summary .brand-button:disabled {
+  background: #f0b4b6;
+  cursor: not-allowed;
+}
+
+.checkout .summary .brand-button__dot {
+  display: inline-grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+.checkout .summary__note {
+  margin: -4px 0 0;
+  color: var(--co-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.checkout .summary__note a {
+  color: var(--co-red);
+}
+
+.checkout .checkout__secure {
+  justify-content: center;
+  margin: -8px 0 0;
+  color: var(--co-muted);
+  font-size: 0.75rem;
+}
+
+.checkout .checkout__secure svg {
+  color: var(--co-success);
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1100px) {
+  .checkout .checkout-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+    gap: 20px;
+  }
+}
+
+/* ---------- Phones and small tablets: one column, address first ---------- */
+
+@media (max-width: 920px) {
+  .checkout .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout .summary {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .checkout.page {
+    padding-top: 12px;
+  }
+
+  .checkout .checkout__head {
+    align-items: flex-start;
+  }
+
+  .checkout .checkout__meta {
+    font-size: 0.8125rem;
+  }
+
+  .checkout .checkout-steps {
+    --dot: 26px;
+    padding: 12px 2px 10px;
+  }
+
+  .checkout .checkout-steps__label {
+    font-size: 0.6875rem;
+  }
+
+  .checkout .form-section,
+  .checkout .summary {
+    padding: 16px 14px;
+  }
+
+  .checkout .summary__payment .payment-option {
+    min-height: 60px;
+    padding: 12px;
+  }
+
+  /* 16px stops phones zooming into the field. */
+  .checkout .coupon__form input,
+  .checkout .field textarea {
+    font-size: 1rem;
+  }
+}

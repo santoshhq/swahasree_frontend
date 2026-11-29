@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { FlavorPanel } from '../components/FlavorOptions'
 import { CartIcon, CardIcon, CashIcon, CheckIcon } from '../components/Icons'
+import { BestSellerTag } from '../components/BestSellerTag'
 import { NotifyButton } from '../components/NotifyButton'
 import { OfferBox } from '../components/Offers'
 import { ProductDescription } from '../components/ProductDescription'
@@ -123,6 +124,7 @@ function ProductDetail({ product }: { product: Product }) {
 
         <div className="product-info">
           <Link to={`/category/${product.category_id}`} className="product-info__category">{product.sub_category || product.category_name}</Link>
+          {product.best_seller && <BestSellerTag size="lg" className="product-info__bestseller" />}
           <h1 className="product-info__title">{product.product_name}</h1>
           <a href="#reviews" className="product-info__rating">
             {rating.count > 0
