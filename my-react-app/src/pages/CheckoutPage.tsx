@@ -9,7 +9,8 @@ import { CartIcon, CardIcon, CashIcon, EditIcon, GiftIcon, LockIcon, PinIcon, Pl
 import { BrandButton, ProductImage } from '../components/ui'
 import { ApiError, getMyAddresses, getPaymentOptions, getShippingQuote, placeOrder, validateCoupon, verifyPayment } from '../lib/api'
 import { ADDRESS_TYPES } from '../lib/addresses'
-import { flavorSummary } from '../lib/flavor'
+import { CustomizedControls, FlavorEditor } from '../components/FlavorOptions'
+import { editorId, lineKey } from '../lib/flavor'
 import { useOfferPreview } from '../lib/offers'
 import { money, plural, taxIncluded } from '../lib/format'
 import { payWithRazorpay } from '../lib/razorpay'
@@ -66,11 +67,14 @@ function CheckoutHead({ itemCount, subtotal }: { itemCount: number; subtotal: nu
 }
 
 // The cart's lines in the summary: a quantity badge on the photo, then the size, count and unit price.
+// A customized item shows a tag; "Edit" opens its levels just below it.
 function SummaryItems({ items, freeItems }: { items: CartItem[]; freeItems: OrderItem[] }) {
+  const { setFlavor, clearFlavor } = useCart()
+  const [editing, setEditing] = useState<string | null>(null)
   return (
     <ul className="summary__items">
       {items.map((i) => (
-        <li key={`${i.product_id}|${i.variant_name}`}>
+        <li key={lineKey(i)}>
           <span className="summary__thumb-wrap">
             <ProductImage src={i.image} alt="" className="summary__thumb" />
             <span className="summary__qty" aria-hidden>{i.quantity}</span>
@@ -78,9 +82,17 @@ function SummaryItems({ items, freeItems }: { items: CartItem[]; freeItems: Orde
           <span className="summary__item-name">
             {i.product_name}
             <small>{i.variant_name} · Qty {i.quantity}{i.quantity > 1 && <> × {money(i.price)}</>}</small>
-            {i.customization && <small>{flavorSummary(i.customization)}</small>}
+            {i.customization && (
+              <CustomizedControls selection={i.customization} open={editing === lineKey(i)} editorId={editorId(i)}
+                onToggle={() => setEditing(editing === lineKey(i) ? null : lineKey(i))} />
+            )}
           </span>
           <span className="summary__item-price">{money(i.price * i.quantity)}</span>
+          {editing === lineKey(i) && i.customization && (
+            <FlavorEditor id={editorId(i)} settings={i.customization_settings} selection={i.customization}
+              onChange={(field, level) => setFlavor(i.product_id, field, level)}
+              onClear={() => { clearFlavor(i.product_id); setEditing(null) }} />
+          )}
         </li>
       ))}
       {freeItems.map((i) => (

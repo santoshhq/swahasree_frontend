@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { ActionBar } from '../components/ActionBar'
-import { FlavorPanel } from '../components/FlavorOptions'
+import { CustomizedControls, FlavorEditor } from '../components/FlavorOptions'
+import { editorId, lineKey } from '../lib/flavor'
 import { TrashIcon } from '../components/Icons'
 import { FreeCartLines, OfferNudges } from '../components/Offers'
 import { QuantityStepper } from '../components/QuantityStepper'
@@ -11,14 +12,16 @@ import { money, plural } from '../lib/format'
 import { useOfferPreview } from '../lib/offers'
 import type { Product } from '../lib/types'
 import { useAuth } from '../state/auth'
-import { cartFlavors, useCart, type CartItem } from '../state/cart'
+import { normalizeFlavors, useCart, type CartItem } from '../state/cart'
 import { useSignIn } from '../state/signIn'
 import { usePageMeta } from '../lib/seo'
 
 export function CartPage() {
   usePageMeta({ title: 'Your cart', noindex: true })
-  const { items, count, subtotal, setQuantity, setFlavor, remove, replace } = useCart()
+  const { items, count, subtotal, setQuantity, setFlavor, clearFlavor, remove, replace } = useCart()
   const [checking, setChecking] = useState(false)
+  // The line whose customization is open for editing, if any.
+  const [editing, setEditing] = useState<string | null>(null)
   const checkoutButton = useRef<HTMLAnchorElement>(null)
   const { session } = useAuth()
   const { openSignIn } = useSignIn()
@@ -90,7 +93,8 @@ export function CartPage() {
   }
 
   const unavailable = items.filter((i) => i.unavailable)
-  const flavours = cartFlavors(items)
+  // Levels only count once the product's minimum weight is in the cart, as at checkout.
+  const customized = new Map(normalizeFlavors(items).map((i) => [i.product_id, i.customization]))
 
   return (
     <div className="container page">
@@ -120,6 +124,11 @@ export function CartPage() {
                   ) : (
                     <span className="cart-line__unit">{money(item.price)} each</span>
                   )}
+                  {/* Only a tag; "Edit" opens the levels under this item. */}
+                  {!item.unavailable && customized.get(item.product_id) && (
+                    <CustomizedControls selection={customized.get(item.product_id)} open={editing === lineKey(item)}
+                      editorId={editorId(item)} onToggle={() => setEditing(editing === lineKey(item) ? null : lineKey(item))} />
+                  )}
                 </div>
                 <div className="cart-line__actions">
                   {!item.unavailable && (
@@ -130,13 +139,15 @@ export function CartPage() {
                   </button>
                 </div>
                 <p className="cart-line__total price">{item.unavailable ? '' : money(item.price * item.quantity)}</p>
+                {editing === lineKey(item) && !item.unavailable && customized.get(item.product_id) && (
+                  <FlavorEditor id={editorId(item)} settings={item.customization_settings} selection={customized.get(item.product_id)}
+                    onChange={(field, level) => setFlavor(item.product_id, field, level)}
+                    onClear={() => { clearFlavor(item.product_id); setEditing(null) }} />
+                )}
               </li>
             ))}
             <FreeCartLines items={freeItems} />
           </ul>
-          {[...flavours].map(([id, group]) => group.grams > 0 && (
-            <FlavorPanel key={id} {...group} onChange={(field, level) => setFlavor(id, field, level)} />
-          ))}
           <OfferNudges nudges={offers?.nudges ?? []} />
         </section>
 

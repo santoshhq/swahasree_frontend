@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
-import { BulkIcon, CalendarIcon, CheckIcon, HandshakeIcon, LockIcon, MailIcon, PhoneIcon, WhatsAppIcon } from '../components/Icons'
+import { ArrowIcon, BulkIcon, CalendarIcon, CheckIcon, EditIcon, HandshakeIcon, MailIcon, PhoneIcon, TruckIcon, WhatsAppIcon } from '../components/Icons'
 import { BrandButton } from '../components/ui'
 import { PasteCodeButton } from '../components/PasteCodeButton'
 import { sendEnquiry, sendEnquiryCode, verifyEnquiryEmail } from '../lib/api'
@@ -13,9 +13,16 @@ type Field = keyof Draft
 const EMPTY_DRAFT: Draft = { name: '', email: '', mobile: '', comments: '' }
 
 const BENEFITS = [
-  { icon: <BulkIcon size={22} />, title: 'Bulk quantities', text: 'Order in the quantities your business needs.' },
-  { icon: <HandshakeIcon size={22} />, title: 'Business order support', text: 'Our team helps you pick products and pricing.' },
-  { icon: <CalendarIcon size={22} />, title: 'Delivery planning', text: 'Tell us your city and dates, and we plan around them.' },
+  { icon: <BulkIcon size={22} />, title: 'Flexible quantities', text: 'Choose pack sizes and quantities that suit your business or event.' },
+  { icon: <HandshakeIcon />, title: 'Dedicated order support', text: 'Get help selecting products and planning your order.' },
+  { icon: <CalendarIcon />, title: 'Delivery planning', text: 'Confirm delivery options for your city and schedule.' },
+  { icon: <TruckIcon size={22} />, title: 'Repeat orders', text: 'Arrange regular supply for your kitchen or retail shelves.' },
+]
+
+const STEPS = [
+  { icon: <MailIcon size={20} />, title: 'Verify Your Email', text: 'Enter the six-digit code we send to your inbox.' },
+  { icon: <EditIcon size={20} />, title: 'Share Requirements', text: 'List your products, quantities, delivery city and date.' },
+  { icon: <CheckIcon size={20} />, title: 'Receive Your Quote', text: 'Our team emails pricing and delivery options.' },
 ]
 
 // idle: not checked yet; sent: a code is on its way; verified: the code matched this email.
@@ -66,6 +73,12 @@ export function BulkOrdersPage() {
     const timer = setTimeout(() => setCooldown((s) => s - 1), 1000)
     return () => clearTimeout(timer)
   }, [cooldown])
+
+  useEffect(() => {
+    if (!sent) return
+    cardRef.current?.scrollIntoView({ block: 'start' })
+    doneRef.current?.focus({ preventScroll: true })
+  }, [sent])
 
   const set = (field: Field, value: string) => {
     setDraft((d) => ({ ...d, [field]: value }))
@@ -130,10 +143,14 @@ export function BulkOrdersPage() {
 
   // Enter in the email or code box runs that step, not the whole form.
   const onEmailKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') { e.preventDefault(); if (!verified) requestCode() }
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    if (check === 'idle' && !sendingCode) void requestCode()
   }
   const onCodeKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') { e.preventDefault(); confirmCode() }
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    if (!verifying) void confirmCode()
   }
 
   const submit = async (e: FormEvent) => {
@@ -156,11 +173,6 @@ export function BulkOrdersPage() {
         comments: draft.comments.trim() || null,
       })
       setSent(true)
-      // The thank-you takes the form's place: brought into view and read out.
-      requestAnimationFrame(() => {
-        cardRef.current?.scrollIntoView({ block: 'start' })
-        doneRef.current?.focus({ preventScroll: true })
-      })
     } catch (err) {
       setSubmitError((err as Error).message)
     } finally {
@@ -172,6 +184,7 @@ export function BulkOrdersPage() {
     setDraft(EMPTY_DRAFT)
     resetCheck()
     setSent(false)
+    requestAnimationFrame(() => cardRef.current?.focus())
   }
 
   const field = (name: Field, label: string, props: Record<string, unknown> = {}) => (
@@ -179,6 +192,7 @@ export function BulkOrdersPage() {
       <label htmlFor={`enquiry-${name}`}>{label}</label>
       <input
         id={`enquiry-${name}`}
+        required
         value={draft[name]}
         onChange={(e) => set(name, e.target.value)}
         aria-invalid={!!errors[name]}
@@ -192,12 +206,12 @@ export function BulkOrdersPage() {
   const form = (
     <form className="enquiry-form" onSubmit={submit} noValidate aria-labelledby="enquiry-title">
       <div className="enquiry-form__head">
-        <h2 id="enquiry-title">Send a bulk enquiry</h2>
-        <p>Share a few details and our team will reply by email.</p>
+        <h1 id="enquiry-title">Request a bulk quote</h1>
+        <p>Tell us what you need and our team will reply with pricing and delivery options.</p>
       </div>
 
       <fieldset className="enquiry-form__group">
-        <legend><span aria-hidden>1</span> Your details</legend>
+        <legend>Your details</legend>
         <div className="field-row">
           {field('name', 'Your name', { autoComplete: 'name' })}
           {field('mobile', 'Mobile number', {
@@ -218,6 +232,7 @@ export function BulkOrdersPage() {
               type="email"
               autoComplete="email"
               placeholder="you@business.com"
+              required
               value={draft.email}
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={onEmailKey}
@@ -236,7 +251,7 @@ export function BulkOrdersPage() {
                 onClick={requestCode}
                 disabled={sendingCode || check === 'sent'}
               >
-                {sendingCode ? 'Sending…' : check === 'sent' ? 'Code sent' : 'Verify'}
+                {sendingCode ? 'Sending…' : check === 'sent' ? 'Code sent' : 'Send code'}
               </button>
             )}
           </div>
@@ -254,7 +269,7 @@ export function BulkOrdersPage() {
 
         {check === 'sent' && (
           <div className="code-panel" role="group" aria-labelledby="enquiry-code-label">
-            <p className="code-panel__note">
+            <p className="code-panel__note" role="status">
               <MailIcon size={18} />
               <span>{codeNote}</span>
             </p>
@@ -290,14 +305,15 @@ export function BulkOrdersPage() {
       </fieldset>
 
       <fieldset className="enquiry-form__group">
-        <legend><span aria-hidden>2</span> Your requirement</legend>
+        <legend>Order requirements</legend>
 
         <div className={`field${errors.comments ? ' field--error' : ''}`}>
-          <label htmlFor="enquiry-comments">What do you need?</label>
+          <label htmlFor="enquiry-comments">Products and quantities</label>
           <textarea
             id="enquiry-comments"
-            rows={5}
-            placeholder="For example: 50 kg rice and 20 L cold-pressed oil every month, delivered to Hyderabad"
+            required
+            rows={4}
+            placeholder="E.g. 20 kg of mango pickle for delivery to Hyderabad by 20 December"
             value={draft.comments}
             onChange={(e) => set('comments', e.target.value)}
             aria-invalid={!!errors.comments}
@@ -316,8 +332,7 @@ export function BulkOrdersPage() {
       <div className="enquiry-form__actions">
         <BrandButton type="submit" disabled={!verified || submitting} busy={submitting}>Send enquiry</BrandButton>
         <p className="enquiry-form__hint">
-          <LockIcon size={14} />
-          {verified ? 'Your email is verified. We only use it to reply to this enquiry.' : 'Verify your email to send your enquiry.'}
+          {verified ? 'We’ll reply to your verified email address.' : 'Verify your email to send your enquiry.'}
         </p>
       </div>
     </form>
@@ -326,7 +341,7 @@ export function BulkOrdersPage() {
   const done = (
     <div className="enquiry-done" role="status">
       <span className="enquiry-done__icon"><CheckIcon size={28} /></span>
-      <h2 ref={doneRef} tabIndex={-1}>Thanks, we've got your enquiry</h2>
+      <h1 id="enquiry-title" ref={doneRef} tabIndex={-1}>Thanks, we’ve got your enquiry</h1>
       <p>Our team will reply to <strong>{draft.email.trim()}</strong> with prices and delivery details.</p>
       <div className="enquiry-done__links">
         <Link to="/shop" className="text-button">Continue shopping</Link>
@@ -336,54 +351,111 @@ export function BulkOrdersPage() {
   )
 
   return (
-    <section className="bulk-hero" aria-labelledby="bulk-title">
-      <div className="container bulk-hero__grid">
-        <div className="bulk-hero__intro">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <span aria-hidden>/</span>
-            <span aria-current="page">Bulk orders</span>
-          </nav>
-          <h1 id="bulk-title" className="bulk-hero__title">Stock Up on Goodness.</h1>
-          <p className="bulk-hero__lead">Request a quote for restaurants, caterers, retailers and events.</p>
-          <p className="bulk-hero__text">
-            Tell us what your business needs, and our team will help you find the right products, quantities,
-            pricing, and delivery options.
-          </p>
-        </div>
-
-        <div ref={cardRef} className="bulk-hero__form">
-          {sent ? done : form}
-        </div>
-
-        {/* Below the introduction on wide screens; after the form on phones. */}
-        <div className="bulk-hero__more">
-          <ul className="bulk-benefits">
-            {BENEFITS.map((b) => (
-              <li key={b.title}>
-                <span className="bulk-benefits__icon">{b.icon}</span>
-                <span>
-                  <strong>{b.title}</strong>
-                  {b.text}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="bulk-contact">
-            <p className="bulk-contact__title">Prefer to talk?</p>
-            <p className="bulk-contact__text">Contact us about packs, quantities and delivery.</p>
-            <div className="bulk-contact__links">
-              {SUPPORT_PHONE && <a href={`tel:${SUPPORT_PHONE}`} className="bulk-contact__link"><PhoneIcon size={18} /> {SUPPORT_PHONE_DISPLAY}</a>}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="bulk-contact__link"><MailIcon size={18} /> {SUPPORT_EMAIL}</a>
-              {WHATSAPP_URL && <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="bulk-contact__link">
-                <WhatsAppIcon size={18} /> {WHATSAPP_DISPLAY}
-              </a>}
+    <div className="bulk">
+      <section className="bulk-body" aria-labelledby="enquiry-title">
+        <div className="container">
+          <div className="bulk-body__inner">
+            <nav className="breadcrumbs bulk-body__crumbs" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden>/</span>
+              <span aria-current="page">Bulk orders</span>
+            </nav>
+            <div id="bulk-enquiry" ref={cardRef} className="bulk-card" tabIndex={-1}>
+              {sent ? done : form}
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="bulk-hero" aria-labelledby="bulk-title">
+        <div className="container">
+          <div className="bulk-hero__grid">
+            <div className="bulk-hero__intro">
+              <p className="bulk-hero__eyebrow">Swahasree Foods <span aria-hidden>•</span> Business &amp; Bulk Orders</p>
+              <h2 id="bulk-title" className="bulk-hero__title">Quality Andhra Flavours. Better Together in Bulk.</h2>
+              <p className="bulk-hero__lead">
+                From restaurants and retailers to corporate gifting and special events, explore authentic Swahasree Foods products with flexible quantities, personalised quotations, and dependable order support.
+              </p>
+              <div className="bulk-hero__actions">
+                <a href="#bulk-enquiry" className="bulk-hero__cta">Request a Bulk Quote <ArrowIcon size={17} /></a>
+                {WHATSAPP_URL && (
+                  <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="bulk-hero__alt">
+                    <WhatsAppIcon size={18} /> Chat on WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <figure className="bulk-hero__showcase">
+              <div className="bulk-hero__photos">
+                <img className="bulk-hero__feature" src="/brand/avakaya-mango.webp" alt="Andhra mango avakaya pickle in a glass jar" width={720} height={720} loading="lazy" decoding="async" />
+                <img className="bulk-hero__podi" src="/brand/pantry-podis.webp" alt="Andhra podi spice powder" width={550} height={550} loading="lazy" decoding="async" />
+                <img src="/brand/pantry-sweets.webp" alt="Traditional dry fruit laddus" width={550} height={458} loading="lazy" decoding="async" />
+                <img src="/brand/pantry-snacks.webp" alt="Crisp savoury ribbon pakodi" width={550} height={550} loading="lazy" decoding="async" />
+              </div>
+              <figcaption>Bulk packs and gift assortments by enquiry</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="container bulk-steps" aria-labelledby="bulk-steps-title">
+        <h2 id="bulk-steps-title" className="bulk__heading">How bulk ordering works</h2>
+        <ol className="bulk-steps__list" role="list">
+          {STEPS.map(({ icon, title, text }) => (
+            <li key={title}>
+              <span className="bulk-steps__icon">{icon}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="container bulk-benefits" aria-labelledby="bulk-benefits-title">
+        <h2 id="bulk-benefits-title" className="bulk__heading">Why businesses choose us</h2>
+        <ul className="bulk-benefits__list" role="list">
+          {BENEFITS.map(({ icon, title, text }) => (
+            <li key={title}>
+              {icon}
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="container bulk-contact" aria-labelledby="bulk-contact-title">
+        <div className="bulk-contact__panel">
+          <div className="bulk-contact__intro">
+            <h2 id="bulk-contact-title">Talk to our bulk orders team</h2>
+            <p>Ask about pack sizes, corporate gifting or delivery.</p>
+          </div>
+          <ul className="bulk-contact__links" role="list">
+            {WHATSAPP_URL && (
+              <li>
+                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="bulk-contact__link">
+                  <WhatsAppIcon size={20} /> <span><strong>WhatsApp</strong>{WHATSAPP_DISPLAY}</span>
+                </a>
+              </li>
+            )}
+            <li>
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="bulk-contact__link">
+                <MailIcon size={20} /> <span><strong>Email</strong>{SUPPORT_EMAIL}</span>
+              </a>
+            </li>
+            {SUPPORT_PHONE && (
+              <li>
+                <a href={`tel:${SUPPORT_PHONE}`} className="bulk-contact__link">
+                  <PhoneIcon size={20} /> <span><strong>Phone</strong>{SUPPORT_PHONE_DISPLAY}</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </section>
+    </div>
   )
 }
-

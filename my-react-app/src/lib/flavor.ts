@@ -10,6 +10,11 @@ export function flavorLevelOrDefault(level?: string | null): FlavorLevel {
   return FLAVOR_LEVELS.find((allowed) => allowed === level) ?? 'Medium'
 }
 
+// A cart line's key, and the id of the level choices opened under it (FlavorEditor).
+export const lineKey = (item: { product_id: string; variant_name: string }) => `${item.product_id}|${item.variant_name}`
+export const editorId = (item: { product_id: string; variant_name: string }) =>
+  `flavors-${lineKey(item).replace(/[^A-Za-z0-9_-]/g, '-')}`
+
 export function flavorSummary(selection?: FlavorSelection) {
   return FLAVOR_FIELDS.flatMap((field) => selection?.[field] ? [`${FLAVOR_LABELS[field]}: ${selection[field]}`] : []).join(', ')
 }

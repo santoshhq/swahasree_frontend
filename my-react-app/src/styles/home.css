@@ -35,43 +35,136 @@
   text-underline-offset: 4px;
 }
 
-.pantry-home .home-categories { margin-top: clamp(34px, 4.8vw, 64px); }
+/* Shop by Category (CategoryCircles.tsx): a full-width band in deep brand red with a faint dotted
+   texture, a bold white heading, and large photo cards with a white caption. */
+.pantry-home .home-categories {
+  margin-top: 0;
+  padding-block: clamp(40px, 5.5vw, 72px);
+  background:
+    radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    linear-gradient(135deg, color-mix(in srgb, var(--brand-red) 85%, black) 0%, color-mix(in srgb, var(--brand-red) 65%, black) 55%, color-mix(in srgb, var(--brand-red) 50%, black) 100%);
+  color: var(--white);
+}
+.home-categories__title {
+  margin: 0 0 clamp(22px, 3vw, 36px);
+  color: var(--white);
+  font: 700 clamp(1.75rem, 1.2rem + 2.4vw, 3rem)/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.home-categories__rail { position: relative; }
+/* Banner, trust strip and category band sit flush, with no white gaps between them. */
+.pantry-home .home-trust-strip:has(+ .home-categories) { margin-top: 0; border-top: 0; border-bottom: 0; }
+
+/* Four across on a laptop; on smaller screens a sideways row showing a peek of the next card. */
 .home-categories__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px var(--home-gap);
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--cat-gap)) / 4);
+  --cat-gap: clamp(12px, 1.8vw, 22px);
+  gap: var(--cat-gap);
+  margin: 0;
+  padding: 4px 2px 10px;
   list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
-.home-circle {
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  width: 100%;
-  max-width: 168px;
-  margin: auto;
-  padding: 3px;
-  border-radius: var(--radius-field);
+.home-categories__grid::-webkit-scrollbar { display: none; }
+.home-category-card { scroll-snap-align: start; }
+
+.home-category-card a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--white);
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  text-align: center;
   text-decoration: none;
+  box-shadow: 0 18px 34px -22px rgb(0 0 0 / 0.65);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
-.home-circle__image {
-  width: min(100%, clamp(98px, 15vw, 152px));
+.home-category-card__media {
+  display: block;
   aspect-ratio: 1;
-  border: 3px solid var(--white);
-  border-radius: 50%;
-  outline: 1px solid var(--line-strong);
+  overflow: hidden;
   background: var(--sand);
-  object-fit: cover;
 }
-.home-circle:hover { color: var(--forest-deep); }
-.home-circle:hover .home-circle__image { outline-color: var(--gold-deep); }
+.home-category-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+.home-category-card__caption {
+  display: grid;
+  gap: 2px;
+  padding: clamp(12px, 1.6vw, 18px) 12px;
+  text-align: center;
+}
+.home-category-card__name {
+  color: var(--ink);
+  font: 700 clamp(1rem, 0.85rem + 0.7vw, 1.375rem)/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.home-category-card__tagline {
+  color: var(--ink-soft);
+  font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.9375rem);
+  line-height: 1.35;
+}
+.home-category-card a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+@media (hover: hover) {
+  .home-category-card a:hover { transform: translateY(-6px); box-shadow: 0 26px 40px -22px rgb(0 0 0 / 0.75); }
+  .home-category-card a:hover .home-category-card__image { transform: scale(1.06); }
+  .home-category-card a:hover .home-category-card__name { color: var(--brand-red); }
+}
+
+/* Round white arrows over the sides, only when the row overflows and there's a mouse. */
+.home-categories__arrow {
+  position: absolute;
+  z-index: 2;
+  top: 40%;
+  left: -14px;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.home-categories__arrow:not(.home-categories__arrow--back) { right: -14px; left: auto; }
+.home-categories__arrow--back svg { transform: scaleX(-1); }
+.home-categories__arrow:hover:not(:disabled) { background: var(--gold-soft); }
+.home-categories__arrow:disabled { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (width > 760px) {
+  .home-categories__arrow { display: grid; }
+}
+
+@media (width < 1024px) {
+  .home-categories__grid { grid-auto-columns: calc((100% - 2 * var(--cat-gap)) / 2.6); }
+}
+@media (width < 640px) {
+  .home-categories__grid { grid-auto-columns: 62%; }
+  .home-category-card a { border-radius: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-category-card a,
+  .home-category-card__image { transition: none; }
+  .home-category-card a:hover,
+  .home-category-card a:hover .home-category-card__image { transform: none; }
+}
 
 .home-trust-strip { margin-top: clamp(24px, 3vw, 36px); border-block: 1px solid var(--line); background: var(--cream); }
 .home-trust-strip ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 14px; list-style: none; }
@@ -95,7 +188,10 @@
   grid-auto-columns: calc((100% - var(--rail-gap)) / 2);
 }
 .pantry-home .product-rail__track--loading { overflow: hidden; }
-.pantry-home .product-rail__arrows { justify-content: end; gap: 8px; }
+/* A card's share of the rail's width, so the arrows line up with the middle of the photos. */
+.pantry-home .product-rail { --rail-card: 49%; }
+@media (width >= 1024px) { .pantry-home .product-rail { --rail-card: 32%; } }
+@media (width >= 1280px) { .pantry-home .product-rail { --rail-card: 24%; } }
 .pantry-home .product-card { border-radius: var(--radius-field); }
 .home-deferred { display: flow-root; min-height: 1px; }
 .home-featured {
@@ -268,7 +364,7 @@
   --trust-line: #ead9bf;
   --trust-gold: #f2a900;
   --trust-green: #2f6b3a;
-  --trust-red: #a91a22;
+  --trust-red: color-mix(in srgb, var(--brand-red) 78%, black);
   padding-block: clamp(44px, 5vw, 72px);
   border-block: 1px solid var(--trust-line);
   background: var(--trust-cream);
@@ -284,9 +380,23 @@
   text-align: center;
 }
 
+/* Same face, size and colour as every other section heading on the page. */
 .home-reassurance__head h2 {
-  color: var(--trust-brown);
-  font: 600 clamp(36px, 4vw, 44px)/1.12 'Fraunces', Georgia, serif;
+  color: var(--forest-ink);
+  font: 600 clamp(1.4rem, 2.6vw, 2.125rem)/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* No customer reviews between "Why Swahasree" and "Payment and delivery": one cream band instead of
+   two with a white strip between them. */
+.pantry-home .home-why + .home-deferred:empty + .home-assurance {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.pantry-home .home-why:has(+ .home-deferred:empty + .home-assurance) {
+  border-bottom: 0;
 }
 
 .home-reassurance__head p {
@@ -317,6 +427,9 @@
   grid-auto-rows: 1fr;
   gap: var(--home-gap);
 }
+
+/* The pay and delivery panels may differ in height; each keeps its own. */
+.home-assurance__grid { grid-auto-rows: auto; }
 
 .home-values {
   margin: 0;
@@ -405,62 +518,214 @@
   order: -1;
   margin: 0 0 2px;
   color: var(--trust-brown);
-  font: 600 clamp(1.375rem, 3vw, 1.75rem)/1.15 'Fraunces', Georgia, serif;
+  font: 600 clamp(1.375rem, 3vw, 1.75rem)/1.15 var(--font-display);
   overflow-wrap: anywhere;
 }
 
 .pantry-home .home-reviews__head { margin-bottom: clamp(20px, 2vw, 28px); }
 
-.home-assurance__content { min-width: 0; }
-.home-assurance__methods {
+/* ----- Payment and delivery (PaymentAssurance in HomeEditorial.tsx) ----- */
+
+/* Four numbered steps joined by a dotted line: one column on phones, a row of four on laptops. */
+.home-steps {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  margin: 0 0 clamp(28px, 4vw, 44px);
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.home-steps__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 16px;
+  align-items: start;
+  /* Spare height stays below the text, so every step's title lines up. */
+  align-content: start;
+}
+.home-steps__badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: linear-gradient(140deg, #fff1d1, #fae0d6);
+  color: var(--trust-red);
+  box-shadow: 0 0 0 1px var(--trust-line), 0 10px 22px -14px rgb(98 55 27 / 0.5);
+}
+.home-steps__number {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--brand-red);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.home-steps__item h3 {
+  margin: 8px 0 4px;
+  color: var(--trust-brown);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.home-steps__item p {
+  margin: 0;
+  color: var(--trust-copy);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+/* The dotted line between the badges: down the left on phones, across the top on laptops. */
+.home-steps__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 70px;
+  bottom: -14px;
+  left: 31px;
+  border-left: 2px dashed #e3c79a;
+}
+
+@media (width >= 900px) {
+  .home-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
+  .home-steps__item {
+    grid-template-columns: none;
+    grid-template-rows: auto;
+    justify-items: center;
+    text-align: center;
+  }
+  .home-steps__badge { grid-row: auto; width: 72px; height: 72px; margin-bottom: 10px; }
+  .home-steps__item p { max-width: 24ch; }
+  .home-steps__item:not(:last-child)::after {
+    top: 36px;
+    right: calc(-50% + 36px);
+    bottom: auto;
+    left: calc(50% + 46px);
+    border-left: 0;
+    border-top: 2px dashed #e3c79a;
+  }
+}
+
+/* The two panels: paying, and delivery with its photo. */
+.home-assurance__panel {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 14px 0 0;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--trust-line);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 10px 30px -18px rgb(98 55 27 / 0.32);
+}
+.home-assurance__panel--pay { padding: clamp(22px, 2.4vw, 32px); }
+.home-assurance__panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(20px, 2.2vw, 28px);
+}
+.home-assurance__panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.home-assurance__panel-head .home-reassurance__icon { width: 52px; height: 52px; margin: 0; }
+.home-assurance__panel--delivery .home-reassurance__icon { border-color: #f1ddab; background: #fff1d1; color: #795018; }
+.home-assurance__panel h3 {
+  margin: 4px 0 6px;
+  color: var(--trust-brown);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.28;
+}
+.home-assurance__panel p {
+  margin: 0;
+  color: var(--trust-copy);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* The drawn delivery map (DeliveryMap in HomeEditorial.tsx) across the top of the panel. */
+.home-assurance__map {
+  aspect-ratio: 16 / 6;
+  min-height: 170px;
+  border-bottom: 1px solid var(--trust-line);
+  background: #fbeee0;
+}
+.home-assurance__map svg { display: block; width: 100%; height: 100%; font-family: var(--font); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-assurance__route { animation: home-route 1.6s linear infinite; }
+}
+@keyframes home-route { to { stroke-dashoffset: -28; } }
+
+/* Payment methods: a grid of tidy chips with an icon each. */
+.home-assurance__methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0 20px;
   padding: 0;
   list-style: none;
 }
-
 .home-assurance__methods li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #edf4e8;
-  color: var(--trust-green);
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--trust-line);
+  border-radius: 10px;
+  background: var(--trust-cream);
+  color: var(--trust-brown);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.3;
 }
+.home-assurance__methods svg { flex: none; color: var(--trust-red); }
 
-.home-reassurance__card .home-assurance__note {
+/* Sits on the panel's bottom edge as a footer line, so the pay panel matches the delivery one. */
+.home-assurance__panel .home-assurance__note {
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px dashed var(--trust-line);
   color: var(--trust-green);
   font-size: 0.875rem;
   font-weight: 500;
 }
-
 .home-assurance__note svg { flex: none; margin-top: 3px; }
+
 .home-assurance__track {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  margin-top: 16px;
-  padding: 0 14px;
-  border: 1px solid #ecc8c5;
-  border-radius: 8px;
-  background: #fff3ef;
-  color: var(--trust-red);
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: auto;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--brand-red);
+  color: var(--white);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
-
-.home-assurance__track:hover { border-color: var(--trust-red); }
+.home-assurance__panel-head + .home-assurance__track { margin-top: 20px; }
+.home-assurance__track:hover { background: var(--forest-deep); transform: translateX(2px); }
 .home-assurance__track:focus-visible,
 .home-assurance__faq summary:focus-visible { outline: 2px solid var(--trust-red); outline-offset: 3px; }
 
@@ -498,10 +763,6 @@
   .home-assurance__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (width >= 900px) {
-  .home-assurance__grid .home-reassurance__card { flex-direction: row; gap: 18px; }
-  .home-assurance__grid .home-reassurance__icon { margin: 0; }
-}
 
 @media (width >= 1024px) {
   .home-values { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -540,9 +801,6 @@
 }
 @media (width < 350px) {
   .pantry-home .product-rail__track { grid-auto-columns: 100%; }
-}
-@media (width >= 640px) {
-  .home-categories__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (width >= 1024px) {
   .home-about__layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); }

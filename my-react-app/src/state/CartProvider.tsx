@@ -84,6 +84,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       } : item)
     })
 
+  const clearFlavor: CartState['clearFlavor'] = (productId) =>
+    replace((current) => current.map((item) => item.product_id === productId ? { ...item, customization: undefined } : item))
+
   const remove = (productId: string, variantName: string) =>
     replace((current) => current.filter((i) => !same(i, productId, variantName)))
 
@@ -98,6 +101,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         add,
         setQuantity,
         setFlavor,
+        clearFlavor,
         remove,
         replace,
         clear: () => setItems([]),

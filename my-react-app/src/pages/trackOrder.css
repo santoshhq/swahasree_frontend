@@ -1,7 +1,7 @@
 .track-order {
   --tracking-brown: #2b1810;
   --tracking-copy: #61483a;
-  --tracking-red: #a91a22;
+  --tracking-red: color-mix(in srgb, var(--brand-red) 78%, black);
   --tracking-line: #ead9bf;
   min-height: 65vh;
   padding-block: clamp(36px, 6vw, 80px);

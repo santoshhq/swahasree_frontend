@@ -1,18 +1,14 @@
 import { useEffect, useId, useRef, type MouseEvent } from 'react'
 import { Link } from 'react-router'
+import { BRAND_LOGO, BRAND_LOGO_SIZE, BRAND_NAME } from '../lib/brand'
 import { money, plural } from '../lib/format'
 import { useAuth } from '../state/auth'
 import { useCart } from '../state/cart'
 import type { SignInOptions } from '../state/signIn'
 import { GoogleSignInButton } from './GoogleSignInButton'
-import { CartIcon, CloseIcon, LockIcon } from './Icons'
+import { CartIcon, CloseIcon, GiftIcon, PinIcon, TruckIcon } from './Icons'
 
-/**
- * The sign-in popup (opened with useSignIn().openSignIn()): a modal <dialog>, centred on laptops and
- * tablets and rising from the bottom on phones (see .signin-dialog in App.css). The browser gives it
- * the focus trap, Escape to close and the focus back where it was. No passwords: customers continue
- * with their Google account, and a first sign-in creates the account.
- */
+// The native dialog keeps focus inside the modal and restores it when the shopper closes it.
 export function SignInDialog({ open, purpose, from, onClose }: {
   open: boolean
   purpose?: SignInOptions['purpose']
@@ -43,52 +39,56 @@ export function SignInDialog({ open, purpose, from, onClose }: {
   return (
     <dialog ref={ref} className="signin-dialog" aria-labelledby={titleId} aria-describedby={leadId} onClose={onClose} onClick={onClick}>
       <div className="signin-dialog__panel">
-        <button type="button" className="signin-dialog__close" aria-label="Close sign-in" onClick={onClose}>
-          <CloseIcon size={20} />
-        </button>
+        <header className="signin-dialog__header">
+          <img className="signin-dialog__logo" src={BRAND_LOGO} alt="" {...BRAND_LOGO_SIZE} />
+          <button type="button" className="signin-dialog__close" aria-label="Close sign-in" onClick={onClose}>
+            <CloseIcon size={20} />
+          </button>
+        </header>
 
-        {checkout ? (
-          <>
-            <h2 id={titleId} className="signin-dialog__title">Sign in to resume checkout</h2>
-            <p id={leadId} className="signin-dialog__lead">
-              Your cart is saved. Sign in with Google and you'll go straight on to delivery and payment.
-            </p>
-            {cartCount > 0 && (
-              <p className="signin-dialog__cart">
-                <CartIcon size={16} />
-                <span>{plural(cartCount, 'item')} in your cart</span>
-                <strong>{money(subtotal)}</strong>
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <h2 id={titleId} className="signin-dialog__title">Welcome to Swahasree</h2>
-            <p id={leadId} className="signin-dialog__lead">Sign in or create your account in one step with Google.</p>
-          </>
+        <div className="signin-dialog__intro">
+          <h2 id={titleId} className="signin-dialog__title">
+            {checkout ? 'Sign in to resume checkout' : `Sign in to ${BRAND_NAME}`}
+          </h2>
+          <p id={leadId} className="signin-dialog__lead">
+            {checkout
+              ? 'Your cart is saved. Sign in to choose delivery and payment.'
+              : 'Use Google to sign in or create an account.'}
+          </p>
+        </div>
+
+        {!checkout && (
+          <ul className="signin-dialog__perks" role="list">
+            <li><TruckIcon size={16} /> <span>Track orders</span></li>
+            <li><PinIcon size={16} /> <span>Saved addresses</span></li>
+            <li><GiftIcon size={16} /> <span>Member offers</span></li>
+          </ul>
+        )}
+        {checkout && cartCount > 0 && (
+          <p className="signin-dialog__cart">
+            <CartIcon size={16} />
+            <span>{plural(cartCount, 'item')} in your cart</span>
+            <strong>{money(subtotal)}</strong>
+          </p>
         )}
 
         {expiredEmail && (
           <p className="notice notice--warn signin-dialog__expired" role="status">
-            For your security, sign-ins last a day. Yours (<strong>{expiredEmail}</strong>) has ended, so please continue
-            with Google again.
+            Your session for <strong>{expiredEmail}</strong> has expired. Continue with Google to sign in again.
           </p>
         )}
 
-        <GoogleSignInButton text="continue_with" returnTo={from} />
-
-        <p className="signin-dialog__note">
-          <LockIcon size={14} />
-          We only use your Google name, email and photo.
-        </p>
-
-        {checkout ? (
-          // From the cart or from the checkout page: either way, back to the cart.
-          <Link to="/cart" className="signin-dialog__continue" onClick={onClose}>Back to cart</Link>
-        ) : (
-          // Back to the page the shopper was on.
-          <button type="button" className="signin-dialog__continue" onClick={onClose}>Continue shopping</button>
-        )}
+        <div className="signin-dialog__actions">
+          <GoogleSignInButton text="continue_with" returnTo={from} />
+          <p className="signin-dialog__note">
+            Google handles sign-in. Read our <Link to="/privacy-policy" onClick={onClose}>privacy policy</Link>.
+          </p>
+          {checkout ? (
+            <Link to="/cart" className="signin-dialog__continue" onClick={onClose}>Back to cart</Link>
+          ) : (
+            <button type="button" className="signin-dialog__continue" onClick={onClose}>Continue shopping</button>
+          )}
+        </div>
       </div>
     </dialog>
   )

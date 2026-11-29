@@ -17,8 +17,16 @@ export function Header({ categories }: { categories: Category[] }) {
   const { session } = useAuth()
   const { openSignIn } = useSignIn()
   const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
   // Checkout keeps the shopper on the task: no search or category menu, just the way back to the cart.
-  const checkout = useLocation().pathname === '/checkout'
+  const checkout = pathname === '/checkout'
+  const categoryList = useRef<HTMLUListElement>(null)
+
+  // When the bar scrolls sideways, bring the category you're on into view so it's always visible.
+  useEffect(() => {
+    const active = categoryList.current?.querySelector<HTMLElement>('.category-bar__link.active')
+    active?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [pathname, categories])
 
   return (
     <header className="site-header">
@@ -74,7 +82,7 @@ export function Header({ categories }: { categories: Category[] }) {
       {!checkout && (
         <nav className="category-bar" aria-label="Shop by category">
           <div className="container">
-            <ul className="category-bar__list">
+            <ul className="category-bar__list" ref={categoryList}>
               <li><NavLink to="/shop" end className="category-bar__link">Shop all</NavLink></li>
               {categories.map((c) => (
                 <li key={c.category_id}>

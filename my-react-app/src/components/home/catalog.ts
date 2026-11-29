@@ -2,11 +2,12 @@ import { getCategoryProducts, getRangeTiles, isShownInStore } from '../../lib/ap
 import { titleCase } from '../../lib/display'
 import type { Category, Product } from '../../lib/types'
 
+// tagline: the short line under the name on the home page's category cards.
 const COLLECTIONS = [
-  { names: ['pickles', 'pickle'], title: 'Andhra Pickles', intro: 'Tangy, spicy accompaniments for hot rice and everyday meals.', image: '/brand/avakaya-mango.webp' },
-  { names: ['sweets', 'sweet'], title: 'Traditional Sweets', intro: 'Laddus, halwa and sweet bites worth sharing.', image: '/brand/pantry-sweets.webp' },
-  { names: ['podis', 'podies', 'podulu', 'podi'], title: 'Andhra Podis', intro: 'A spoonful for idli, dosa or a bowl of rice with ghee.', image: '/brand/pantry-podis.webp' },
-  { names: ['snacks', 'snack'], title: 'Crunchy Snacks', intro: 'Savoury favourites to open when the chai is ready.', image: '/brand/pantry-snacks.webp' },
+  { names: ['pickles', 'pickle'], title: 'Andhra Pickles', tagline: 'Tangy & spicy', intro: 'Tangy, spicy accompaniments for hot rice and everyday meals.', image: '/brand/avakaya-mango.webp' },
+  { names: ['sweets', 'sweet'], title: 'Traditional Sweets', tagline: 'Festive favourites', intro: 'Laddus, halwa and sweet bites worth sharing.', image: '/brand/pantry-sweets.webp' },
+  { names: ['podis', 'podies', 'podulu', 'podi'], title: 'Andhra Podis', tagline: 'For idli, dosa & rice', intro: 'A spoonful for idli, dosa or a bowl of rice with ghee.', image: '/brand/pantry-podis.webp' },
+  { names: ['snacks', 'snack'], title: 'Crunchy Snacks', tagline: 'Tea-time crunch', intro: 'Savoury favourites to open when the chai is ready.', image: '/brand/pantry-snacks.webp' },
 ]
 
 export function categoryLink(category: Category) {
@@ -24,6 +25,7 @@ export function homeCategories(categories: Category[]) {
       title: collection?.title ?? titleCase(category.category_name),
       image: collection?.image,
       intro: collection?.intro,
+      tagline: collection?.tagline,
     }
   }).sort((a, b) => a.rank - b.rank).slice(0, COLLECTIONS.length)
 }

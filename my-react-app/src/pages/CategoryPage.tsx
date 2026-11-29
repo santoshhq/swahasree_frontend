@@ -39,27 +39,30 @@ export function CategoryPage() {
   const load = (q: ListingQuery, signal: AbortSignal) =>
     subCategory ? getSubCategoryProducts(categoryId, subCategory, q, signal) : getCategoryProducts(categoryId, q, signal)
 
+  // Written the same way as in the header's category bar.
+  const categoryName = titleCase(category.category_name)
+  const subName = subCategory && titleCase(subCategory)
+
   return (
     <div className="container page">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link>
         <span aria-hidden>/</span>
-        {subCategory ? <Link to={`/category/${categoryId}`}>{category.category_name}</Link> : <span aria-current="page">{category.category_name}</span>}
-        {subCategory && <><span aria-hidden>/</span><span aria-current="page">{subCategory}</span></>}
+        {subName ? <Link to={`/category/${categoryId}`}>{categoryName}</Link> : <span aria-current="page">{categoryName}</span>}
+        {subName && <><span aria-hidden>/</span><span aria-current="page">{subName}</span></>}
       </nav>
       <header className="page-head category-page-head">
-        {category.image_url && !subCategory && <img src={category.image_url} alt="" width={96} height={96} />}
-        <h1>{subCategory ?? category.category_name}</h1>
+        <h1>{subName ?? categoryName}</h1>
       </header>
 
       {category.sub_categories.length > 0 && (
-        <nav className="chips" aria-label={`${category.category_name} sub-categories`}>
+        <nav className="chips" aria-label={`${categoryName} sub-categories`}>
           <NavLink to={`/category/${categoryId}`} end className="chip">
-            All {category.category_name.toLowerCase()} <span className="chip__count">{category.product_count}</span>
+            All {categoryName.toLowerCase()} <span className="chip__count">{category.product_count}</span>
           </NavLink>
           {category.sub_categories.map((s) => (
             <NavLink key={s.name} to={`/category/${categoryId}/${encodeURIComponent(s.name)}`} className="chip">
-              {s.name} <span className="chip__count">{s.product_count}</span>
+              {titleCase(s.name)} <span className="chip__count">{s.product_count}</span>
             </NavLink>
           ))}
         </nav>

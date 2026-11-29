@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Banknote,
   Bell,
+  Boxes,
   Briefcase,
   CalendarClock,
   Check,
@@ -73,7 +74,8 @@ export const WhatsAppIcon = ({ size = 22, className }: IconProps) => (
 )
 
 // The store's own bulk-orders drawing (stacked boxes with a tick), drawn in the text colour like the rest.
-export const BulkIcon = ({ size = 20, className }: IconProps) => <Truck size={size} className={className} aria-hidden />
+// Stacked boxes for "large quantities", so Bulk Orders doesn't share the truck with Track order.
+export const BulkIcon = ({ size = 20, className }: IconProps) => <Boxes size={size} className={className} aria-hidden />
 export const HandshakeIcon = ({ size = 22, className }: IconProps) => <Handshake size={size} className={className} aria-hidden />
 export const CalendarIcon = ({ size = 22, className }: IconProps) => <CalendarClock size={size} className={className} aria-hidden />
 

@@ -1,7 +1,7 @@
 /* Swahasree design tokens. */
 :root {
   /* Brand */
-  --brand-red: #e51e25;
+  --brand-red: #da0203;
   --forest: var(--brand-red);
   --forest-deep: color-mix(in srgb, var(--brand-red) 75%, black);
   --forest-ink: color-mix(in srgb, var(--brand-red) 42%, black);
@@ -106,6 +106,15 @@ h3 {
   line-height: 1.2;
   letter-spacing: -0.015em;
   text-wrap: balance;
+}
+
+/* In the shop, headings are dark ink; red is kept for buttons, links and prices. :where(#main) adds
+   nothing to the weight, so this ties with the rule above and wins only by coming after it: any
+   heading styled by its own class keeps its colour. */
+:where(#main) h1,
+:where(#main) h2,
+:where(#main) h3 {
+  color: var(--ink);
 }
 
 h1 {

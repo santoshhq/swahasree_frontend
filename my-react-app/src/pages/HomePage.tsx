@@ -8,7 +8,7 @@ import { ReelsSection } from '../components/home/ReelsSection'
 import { useNearViewport } from '../components/home/useNearViewport'
 import { ProductSection } from '../components/ProductSection'
 import { EmptyState, ErrorState, ProductGridSkeleton } from '../components/ui'
-import { getPaymentOptions, getProducts, isShownInStore } from '../lib/api'
+import { getProducts, isShownInStore } from '../lib/api'
 import { BRAND_NAME } from '../lib/brand'
 import { titleCase } from '../lib/display'
 import { usePageMeta } from '../lib/seo'
@@ -40,18 +40,13 @@ export function HomePage() {
   const reviewProducts = [...new Map([...rows.flatMap((row) => row.products), ...newArrivals]
     .filter(({ rating_count }) => rating_count > 0).map((product) => [product.product_id, product])).values()]
 
-  const sampleProduct = (newArrivals.find((product) => product.in_stock) ?? newArrivals[0])?.product_id
-  const payment = useFetch(
-    (signal) => sampleProduct ? getPaymentOptions(sampleProduct, signal) : Promise.resolve(null),
-    `home-payment|${sampleProduct ?? ''}`,
-  )
-
   return (
     <div className="pantry-home">
       <h1 className="visually-hidden">{BRAND_NAME} Foods</h1>
       <HeroBanner fallback={heroFallback} />
-      <CategoryCircles entries={entries} productImages={productImages} />
+      {/* The light trust strip separates the red banner from the red category band. */}
       <TrustStrip />
+      <CategoryCircles entries={entries} productImages={productImages} />
 
       <ProductSection id="new-arrivals" title="New Arrivals" more={{ to: '/shop?sort=newest', label: 'View all' }} products={newArrivals} rail>
         {catalogue.loading ? <ProductGridSkeleton count={4} rail />
@@ -79,7 +74,7 @@ export function HomePage() {
       <div ref={reviewsRef} className="home-deferred">
         {reviewsNear && reviewProducts.length > 0 && <Suspense fallback={null}><CustomerReviews products={reviewProducts} /></Suspense>}
       </div>
-      <PaymentAssurance methods={payment.data?.methods} />
+      <PaymentAssurance />
     </div>
   )
 }

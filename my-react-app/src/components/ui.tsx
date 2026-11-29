@@ -37,7 +37,7 @@ export function BrandLink({ to, children, className = '', ref, onClick, hasPopup
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="state state--loading" role="status">
-      <LeafMark size={36} className="state__leaf" />
+      <span className="state__spinner" aria-hidden />
       <span>{label}</span>
     </div>
   )

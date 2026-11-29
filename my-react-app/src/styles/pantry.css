@@ -55,8 +55,8 @@
   .pantry-categories__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-.category-page-head { display: flex; align-items: center; gap: clamp(12px, 3vw, 24px); }
-.category-page-head img { flex: none; width: clamp(58px, 12vw, 96px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+/* Category page: just the name (no picture); the listing below shows the product count. */
+.category-page-head { display: grid; gap: 4px; }
 
 .store-logo {
   display: inline-flex;
@@ -66,45 +66,180 @@
   line-height: 0;
 }
 .store-logo img { width: clamp(144px, 17vw, 204px); height: auto; }
+:is(.home-footer__brand, .pantry-footer__brand) .store-logo {
+  padding: 6px;
+  background: var(--white);
+}
 .site-header { backdrop-filter: none; background: #fff; }
 .category-bar { border-top: 1px solid var(--line); }
-.category-bar__link { font-weight: 600; }
 .search input { border-radius: 8px; background: #faf7f5; }
 .search button { border-radius: 6px; }
 .product-card { border-radius: 4px; border-color: var(--line); box-shadow: none; }
 .product-card__media { border-radius: 0; background: #f8f1eb; }
 .product-card__add, .card-stepper { border-radius: 5px; }
-.page-head h1 { font: 700 clamp(2.7rem, 5.5vw, 5.7rem)/.96 var(--font-display); color: var(--ink); }
+/* Page titles (Shop, Category, Cart, Orders, Policies): clear but not shouting, same size on every page. */
+.page-head h1 {
+  font: 600 clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem)/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
 .gallery__main { border-radius: 4px; background: var(--cream); }
 .sizes__options .size { border-radius: 5px; }
 .summary, .cart-line__image { border-radius: 6px; }
-.whatsapp-button { background: var(--forest); }
+/* WhatsApp's own green, so shoppers recognise it at a glance. */
+.whatsapp-button { background: #25d366; box-shadow: 0 10px 24px -8px rgb(7 94 84 / 0.5); }
+.whatsapp-button:hover { background: #1ebe5d; box-shadow: 0 14px 28px -8px rgb(7 94 84 / 0.55); }
 
+/* "Choose your own spice, oil and salt levels": a warm card with a red edge and a progress bar,
+   so it catches the eye next to the Add to cart button. */
 .flavor-unlock {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
+  width: 100%;
   margin-block: 16px;
-  padding: clamp(14px, 2vw, 22px);
+  padding: clamp(14px, 2vw, 20px);
+  padding-left: clamp(18px, 2.4vw, 24px);
+  overflow: hidden;
   border: 1px solid var(--gold);
-  border-radius: 8px;
-  background: linear-gradient(110deg, var(--gold-soft), var(--cream) 48%, var(--mint));
+  border-radius: 10px;
+  background: linear-gradient(110deg, var(--gold-soft), var(--cream) 55%, var(--mint));
+  box-shadow: 0 10px 24px -18px rgb(118 84 33 / 0.6);
+}
+.flavor-unlock::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--brand-red);
 }
 .flavor-unlock__icon {
   display: grid;
-  flex: 0 0 38px;
-  height: 38px;
+  flex: 0 0 42px;
+  height: 42px;
   place-items: center;
   border-radius: 50%;
-  background: var(--forest-deep);
+  background: var(--brand-red);
   color: var(--white);
+  box-shadow: 0 0 0 4px rgb(218 2 3 / 0.14);
 }
 .flavor-unlock__body { flex: 1; min-width: 0; }
-.flavor-unlock h2 { margin: 0; color: var(--forest-ink); font: 700 clamp(1.25rem, 2.2vw, 1.625rem)/1.15 var(--font-display); }
+.flavor-unlock .flavor-unlock__eyebrow {
+  margin: 0 0 2px;
+  color: var(--gold-deep);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.flavor-unlock h2 { margin: 0; color: var(--ink); font: 700 clamp(1.0625rem, 1.8vw, 1.25rem)/1.25 var(--font-display); }
 .flavor-unlock p { margin: 5px 0 0; color: var(--ink-soft); font-size: .875rem; }
-.flavor-unlock p strong { color: var(--forest-deep); }
+.flavor-unlock p strong { color: var(--brand-red); }
+.flavor-unlock__progress {
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(118 84 33 / 0.15);
+}
+.flavor-unlock__progress span {
+  display: block;
+  height: 100%;
+  min-width: 8px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--brand-red));
+  transition: width 0.4s var(--ease);
+}
+.flavor-unlock .flavor-unlock__scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--ink-mute);
+  font-size: 0.75rem;
+}
+/* Animation: the card rises in, the icon gently bobs with a pulsing ring, the bar fills from empty with a
+   moving shine and a glowing tip, and the amounts pop whenever the selected weight changes. */
+.flavor-unlock__progress span { position: relative; overflow: hidden; }
+.flavor-unlock__tip {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--white);
+  transform: translateY(-50%);
+}
+.flavor-unlock__remaining, .flavor-unlock__selected { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  .flavor-unlock__icon { animation: flavor-gift-in 530ms var(--ease) both; }
+  .flavor-unlock { animation: flavor-card-in 560ms var(--ease) both; }
+  .flavor-unlock__body > * { animation: flavor-text-in 520ms var(--ease) both; }
+  .flavor-unlock__body > :nth-child(2) { animation-delay: 70ms; }
+  .flavor-unlock__body > :nth-child(3) { animation-delay: 140ms; }
+  .flavor-unlock__body > :nth-child(4) { animation-delay: 210ms; }
+  .flavor-unlock__body > :nth-child(5) { animation-delay: 280ms; }
+  .flavor-unlock__icon {
+    position: relative;
+    animation: flavor-gift-in 530ms var(--ease) both, flavor-bob 3.2s ease-in-out 900ms infinite;
+  }
+  .flavor-unlock__icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--brand-red);
+    animation: flavor-ring 2.4s ease-out 600ms infinite;
+  }
+  .flavor-unlock__progress span {
+    transform-origin: left center;
+    animation: flavor-fill 900ms var(--ease) 250ms both;
+  }
+  .flavor-unlock__progress span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.55) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: flavor-shine 2.2s ease-in-out 1.2s infinite;
+  }
+  .flavor-unlock__tip { animation: flavor-tip 1.6s ease-in-out infinite; }
+  .flavor-unlock__remaining, .flavor-unlock__selected { animation: flavor-pop 420ms var(--ease); }
+}
+@keyframes flavor-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes flavor-text-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes flavor-bob {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-3px) rotate(-6deg); }
+}
+@keyframes flavor-ring {
+  0% { opacity: 0.55; transform: scale(1); }
+  80%, 100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes flavor-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes flavor-shine {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+@keyframes flavor-tip {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7); }
+  50% { box-shadow: 0 0 0 4px rgb(255 255 255 / 0); }
+}
+@keyframes flavor-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); color: var(--brand-red); }
+  100% { transform: scale(1); }
 }
 @keyframes flavor-gift-in {
   0% { transform: translateY(3px) scale(.9); }
@@ -152,6 +287,29 @@
 .flavor-options__choices label:has(:checked) { border-color: var(--forest-deep); background: var(--mint); }
 .flavor-options__choices label:has(:focus-visible) { outline: 2px solid var(--forest-deep); outline-offset: 2px; }
 .flavor-options:disabled .flavor-options__choices label { cursor: default; }
+
+/* "Remove customization": a quiet outlined button under the levels, red on hover. */
+.flavor-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.flavor-clear:hover { border-color: var(--brand-red); background: var(--mint); color: var(--brand-red); }
+.flavor-clear:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.flavor-editor .flavor-clear { margin-top: 0; }
 
 .pantry-checkout-steps { padding-block: 16px; }
 .pantry-checkout-steps .checkout-steps__step { padding: 4px; min-height: 0; }

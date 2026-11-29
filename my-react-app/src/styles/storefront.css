@@ -284,15 +284,17 @@
   display: inline-flex;
 }
 
+/* A small count on the cart icon's top-right corner: an 18px circle for 1–9, a pill for more,
+   so it never covers the icon itself. */
 .badge {
   position: absolute;
-  top: -7px;
+  top: -8px;
   right: -10px;
   display: grid;
   place-items: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   border: 2px solid var(--white);
   border-radius: 999px;
   background: var(--forest);
@@ -300,7 +302,7 @@
   font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;
-  box-sizing: content-box;
+  box-sizing: border-box;
 }
 
 .menu-button {
@@ -326,68 +328,67 @@
   background: var(--brand-red);
 }
 
+/* One row that scrolls sideways when the categories don't fit, rather than wrapping onto two rows.
+   "safe center": centred when it fits, starting at the left edge when it doesn't. */
 .category-bar__list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: center;
-  column-gap: 4px;
+  justify-content: safe center;
+  gap: 4px;
   margin: 0;
-  padding: 0;
+  padding: 7px 0;
   list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-bar__list::-webkit-scrollbar {
+  display: none;
+}
+
+.category-bar__list > li {
+  flex: none;
 }
 
 .category-bar__link {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 48px;
+  min-height: 34px;
   padding: 0 14px;
+  border-radius: 999px;
   color: var(--white);
   font-size: 0.875rem;
   font-weight: 500;
-  text-align: center;
+  white-space: nowrap;
   text-decoration: none;
-  transition: color 0.2s var(--ease);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
-.category-bar__link::after {
-  content: '';
-  position: absolute;
-  right: 14px;
-  bottom: -1px;
-  left: 14px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gold);
-  transform: scaleX(0);
-  transition: transform 0.3s var(--ease);
-}
-
+/* Hover is a faint wash; only the page you're on gets the solid white pill, so it can't be confused. */
 .category-bar__link:hover {
+  background: rgb(255 255 255 / 0.14);
   color: var(--white);
 }
 
-.category-bar__link:hover::after,
-.category-bar__link.active::after {
-  transform: scaleX(1);
-}
-
-.category-bar__link.active {
-  color: var(--white);
+.category-bar__link.active,
+.category-bar__link.active:hover {
+  background: var(--white);
+  color: var(--brand-red);
   font-weight: 600;
+  box-shadow: 0 1px 3px rgb(71 13 19 / 0.25);
 }
 
 .category-bar__link--quiet,
 .category-bar .icon-link--bulk {
-  color: var(--white);
+  color: rgb(255 255 255 / 0.88);
 }
 
 .category-bar__link:focus-visible {
   outline: 2px solid var(--gold);
-  outline-offset: -4px;
+  outline-offset: 2px;
 }
 
 .icon-link--bulk {
@@ -534,14 +535,16 @@
   max-width: 640px;
 }
 
+/* Section headings match the home page's everywhere (e.g. "More from Sweets" on a product page). */
 .section__title {
   margin: 0;
-  color: var(--forest-deep);
+  color: var(--forest-ink);
   font-family: var(--font-display);
-  font-size: clamp(1.875rem, 1.4rem + 1.4vw, 2.5rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.4rem, 2.6vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .section__intro {
@@ -649,11 +652,20 @@
   border-radius: var(--radius-card);
 }
 
+/* The arrows sit over the left and right edges of the cards, level with the photos, so the rail
+   takes no extra room below. At either end that side's arrow is hidden. */
 .product-rail__arrows {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: clamp(16px, 2vw, 24px);
+  justify-content: space-between;
+  /* About the middle of a square photo: half a card's width down. */
+  height: 0;
+  margin-top: calc(var(--rail-card, 25%) / 2);
+  pointer-events: none;
 }
 
 .product-rail__arrow {
@@ -663,13 +675,19 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--white);
-  color: var(--forest);
+  color: var(--ink);
+  box-shadow: 0 6px 18px -6px rgb(71 13 19 / 0.35);
   cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(-50%);
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), opacity 0.2s var(--ease);
 }
+
+.product-rail__arrow:first-child { margin-left: -14px; }
+.product-rail__arrow:last-child { margin-right: -14px; }
 
 .product-rail__arrow:hover:not(:disabled) {
   border-color: var(--forest);
@@ -678,15 +696,28 @@
 }
 
 .product-rail__arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Phones swipe the rail; the arrows would only cover the cards. */
+@media (max-width: 760px) {
+  .product-rail__arrows { display: none; }
 }
 
 .product-rail__arrow--back svg {
   transform: scaleX(-1);
 }
 
+.product-rail {
+  --rail-card: 24%;
+}
+
 @media (max-width: 900px) {
+  .product-rail {
+    --rail-card: 45%;
+  }
+
   .product-rail__track {
     grid-auto-columns: calc((100% - var(--rail-gap)) / 2.15);
   }

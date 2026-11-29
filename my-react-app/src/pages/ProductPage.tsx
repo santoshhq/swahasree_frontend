@@ -38,7 +38,7 @@ export function ProductPage() {
 }
 
 function ProductDetail({ product }: { product: Product }) {
-  const { add, items, setFlavor } = useCart()
+  const { add, items, setFlavor, clearFlavor } = useCart()
   const images = product.product_imgs ?? []
   const [imageIndex, setImageIndex] = useState(0)
   // Start on the first size that can actually be bought.
@@ -174,20 +174,25 @@ function ProductDetail({ product }: { product: Product }) {
           {payment.data && <PaymentNote methods={payment.data.methods} />}
           {added && <p className="added-note" role="status"><Link to="/cart">View your cart</Link> or keep shopping.</p>}
 
-          {product.description && (
-            <section className="product-info__description" aria-labelledby="about-title">
-              <h2 id="about-title">About this product</h2>
-              <ProductDescription text={product.description} />
-            </section>
-          )}
-
+          {/* Customization sits above the description, close to the buy button it goes with. */}
           {product.variants.some((v) => v.in_stock && v.net_weight_grams) && (
             <FlavorPanel name={product.product_name} grams={previewGrams} settings={product.customization}
               selection={unlockedInCart ? flavor?.selection : draftFlavors} preview={!unlockedInCart}
               onChange={(field, level) => {
                 if (unlockedInCart) setFlavor(product.product_id, field, level, product.customization)
                 else setDraftFlavors((current) => ({ ...current, [field]: level }))
+              }}
+              onClear={() => {
+                if (unlockedInCart) clearFlavor(product.product_id)
+                else setDraftFlavors({})
               }} />
+          )}
+
+          {product.description && (
+            <section className="product-info__description" aria-labelledby="about-title">
+              <h2 id="about-title">About this product</h2>
+              <ProductDescription text={product.description} />
+            </section>
           )}
           <OfferBox offers={offers} />
         </div>

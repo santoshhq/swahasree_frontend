@@ -1,7 +1,7 @@
 export const BRAND_NAME = 'Swahasree'
-export const BRAND_RED = '#e51e25'
-export const BRAND_LOGO = '/brand/swahasree-logo-red-gold.webp'
-export const BRAND_LOGO_SIZE = { width: 1200, height: 287 }
+export const BRAND_RED = '#da0203'
+export const BRAND_LOGO = '/brand/swahasree-logo-transparent.png'
+export const BRAND_LOGO_SIZE = { width: 1200, height: 291 }
 export const BRAND_MARK = '/favicon-96x96.png?v=red-gold'
 export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || 'info@swahasree.com'
 export const SUPPORT_PHONE = import.meta.env.VITE_SUPPORT_PHONE?.trim() || ''

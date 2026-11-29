@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { createPortal } from 'react-dom'
 import { BRAND_RED } from '../lib/brand'
 
-const COLORS = [BRAND_RED, '#ac171c', '#c6a267', '#f18c8f', '#f7e4dc']
+const COLORS = [BRAND_RED, '#aa0202', '#c6a267', '#f18c8f', '#f7e4dc']
 const PIECES = 46
 const DURATION_MS = 1600
 

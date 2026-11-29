@@ -66,6 +66,8 @@ export type CartState = {
   add: (item: Omit<CartItem, 'quantity'>, quantity: number) => void
   setQuantity: (productId: string, variantName: string, quantity: number) => void
   setFlavor: (productId: string, field: FlavorField, level: FlavorLevel, settings?: ProductCustomization) => void
+  // Drops every chosen level for a product, so it's ordered as standard.
+  clearFlavor: (productId: string) => void
   remove: (productId: string, variantName: string) => void
   replace: (update: (items: CartItem[]) => CartItem[]) => void
   clear: () => void
