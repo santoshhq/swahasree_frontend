@@ -18,6 +18,8 @@ export default async function handler(request: Request): Promise<Response> {
   const incoming = new URL(request.url)
   const path = (incoming.searchParams.get('__path') ?? '').replace(/^\/+/, '')
   incoming.searchParams.delete('__path')
+  // Vercel also copies the rewrite's :path match into the query as ?path=..., which the API doesn't use.
+  incoming.searchParams.delete('path')
   const search = incoming.searchParams.toString()
   const target = `${BACKEND_URL}/${path}${search ? `?${search}` : ''}`
 
