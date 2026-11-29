@@ -538,15 +538,6 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
             {couponError && <p className="field__error" role="alert">{couponError}</p>}
             <SeeOffersButton eligibleCount={coupon ? 0 : eligibleCount} attention={!coupon && eligibleCount > 0} onClick={() => setOffersOpen(true)} />
           </div>
-          <CouponOffersDialog
-            open={offersOpen}
-            onClose={() => setOffersOpen(false)}
-            coupons={offerCoupons}
-            loading={availableCoupons.loading}
-            appliedCode={coupon?.code ?? null}
-            onApply={applyFromOffers}
-          />
-
           <dl className="summary__rows">
             <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
             {discount > 0 && <div className="summary__discount"><dt>Coupon discount</dt><dd>−{money(discount)}</dd></div>}
@@ -655,6 +646,14 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
           </BrandButton>
         </ActionBar>
       </form>
+      <CouponOffersDialog
+        open={offersOpen}
+        onClose={() => setOffersOpen(false)}
+        coupons={offerCoupons}
+        loading={availableCoupons.loading}
+        appliedCode={coupon?.code ?? null}
+        onApply={applyFromOffers}
+      />
     </div>
   )
 }

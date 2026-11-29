@@ -5,7 +5,7 @@ import { money } from '../lib/format'
 import { CloseIcon, GiftIcon } from './Icons'
 
 /** "10% off (up to ₹100)" or "₹100 off". */
-export function couponHeadline(c: Pick<AvailableCoupon, 'discount_type' | 'discount_value' | 'max_discount_amount'>) {
+function couponHeadline(c: Pick<AvailableCoupon, 'discount_type' | 'discount_value' | 'max_discount_amount'>) {
   return c.discount_type === 'percentage'
     ? `${c.discount_value}% off${c.max_discount_amount ? ` (up to ${money(c.max_discount_amount)})` : ''}`
     : `${money(c.discount_value)} off`
@@ -66,6 +66,26 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
     } else if (!open && dialog.open) dialog.close()
   }, [open])
 
+  useEffect(() => {
+    const dialog = ref.current
+    const viewport = window.visualViewport
+    if (!open || !dialog || !viewport) return
+
+    // On mobile, the keyboard can shrink the visual viewport without changing CSS viewport units.
+    const updateViewport = () => {
+      dialog.style.setProperty('--coupon-viewport-height', `${viewport.height}px`)
+      const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+      dialog.style.setProperty('--coupon-viewport-bottom', `${inset}px`)
+    }
+    updateViewport()
+    viewport.addEventListener('resize', updateViewport)
+    viewport.addEventListener('scroll', updateViewport)
+    return () => {
+      viewport.removeEventListener('resize', updateViewport)
+      viewport.removeEventListener('scroll', updateViewport)
+    }
+  }, [open])
+
   const apply = async (code: string) => {
     const clean = code.trim().toUpperCase()
     if (!clean || busy) return
@@ -95,14 +115,14 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
 
   return (
     <dialog ref={ref} className="coupon-dialog" aria-labelledby={titleId} onClose={onClose} onClick={onClick}>
-      <div className="coupon-dialog__panel">
-        <header className="coupon-dialog__header">
-          <h2 id={titleId}>Offers &amp; coupons</h2>
-          <button type="button" className="coupon-dialog__close" aria-label="Close offers" onClick={onClose}>
-            <CloseIcon size={20} />
-          </button>
-        </header>
+      <header className="coupon-dialog__header">
+        <h2 id={titleId}>Offers &amp; coupons</h2>
+        <button type="button" className="coupon-dialog__close" aria-label="Close offers" onClick={onClose}>
+          <CloseIcon size={20} />
+        </button>
+      </header>
 
+      <div className="coupon-dialog__body">
         <form className="coupon-dialog__form" onSubmit={submit}>
           <label htmlFor={`${titleId}-code`} className="visually-hidden">Coupon code</label>
           <input
