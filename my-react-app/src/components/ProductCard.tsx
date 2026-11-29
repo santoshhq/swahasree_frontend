@@ -12,6 +12,13 @@ import { NotifyButton } from './NotifyButton'
 import { RatingBadge } from './Stars'
 import { ProductImage } from './ui'
 
+/** A short size for a button: from the net weight ("250g", "1kg", "1.5kg"), else the size's name. */
+function chipLabel(v: Variant) {
+  const g = v.net_weight_grams ?? 0
+  if (g > 0) return g < 1000 ? `${g}g` : `${+(g / 1000).toFixed(2)}kg`
+  return v.variant_name.replace(/\s+(g|kg|gm|gms|ml|l)\b/i, '$1')
+}
+
 /**
  * `variants` is the list the listing's price range leaves in view. Left out (home page, related
  * products, mobile listing), the card shows every variant exactly as before.
@@ -99,15 +106,20 @@ export function ProductCard({ product, variants }: { product: Product; variants?
         <h3 className="product-card__name" title={product.product_name}><Link to={url}>{product.product_name}</Link></h3>
 
         {several && inStock ? (
-          <div className="product-card__size">
-            <label htmlFor={sizeId} className="visually-hidden">Pack size for {product.product_name}</label>
-            <select id={sizeId} value={variant?.variant_name} onChange={(e) => setPicked(e.target.value)}>
-              {shownVariants.map((v) => (
-                <option key={v.variant_name} value={v.variant_name} disabled={!v.in_stock}>
-                  {v.variant_name}{v.in_stock ? '' : ' (out of stock)'}
-                </option>
-              ))}
-            </select>
+          // One button per size ("250g", "500g", "1kg"); a sold-out size is shown struck through.
+          <div className="size-chips" role="radiogroup" aria-labelledby={sizeId}>
+            <span id={sizeId} className="visually-hidden">Pack size for {product.product_name}</span>
+            {shownVariants.map((v) => {
+              const on = v.variant_name === variant?.variant_name
+              return (
+                <button key={v.variant_name} type="button" role="radio" aria-checked={on}
+                  className={`size-chip${on ? ' is-on' : ''}`} disabled={!v.in_stock}
+                  onClick={() => setPicked(v.variant_name)}
+                  aria-label={`${v.variant_name}${v.in_stock ? '' : ', out of stock'}`}>
+                  {chipLabel(v)}
+                </button>
+              )
+            })}
           </div>
         ) : (
           <p className="product-card__sizes">

@@ -1288,3 +1288,65 @@
     display: none;
   }
 }
+
+/* Pack size on a card: one button per size (ProductCard.tsx), wrapping onto a second row if needed. */
+.size-chips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 44px;
+  align-items: center;
+}
+
+.size-chip {
+  flex: 1 1 0;
+  min-width: 52px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-btn);
+  background: var(--white);
+  color: var(--forest-deep);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.size-chip:hover:not(:disabled, .is-on) {
+  border-color: var(--forest);
+  background: var(--ivory);
+}
+
+.size-chip.is-on {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--white);
+}
+
+.size-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(71 13 19 / 0.18);
+}
+
+.size-chip:disabled {
+  color: var(--ink-mute);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (width < 640px) {
+  .size-chips {
+    gap: 4px;
+  }
+
+  .size-chip {
+    min-width: 44px;
+    padding: 0 4px;
+    font-size: 0.75rem;
+  }
+}
