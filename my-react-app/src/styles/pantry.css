@@ -91,9 +91,10 @@
    so it catches the eye next to the Add to cart button. */
 .flavor-unlock {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 5px 14px;
   width: 100%;
   margin-block: 16px;
   padding: clamp(14px, 2vw, 20px);
@@ -113,7 +114,8 @@
 }
 .flavor-unlock__icon {
   display: grid;
-  flex: 0 0 42px;
+  grid-row: 1 / span 2;
+  width: 42px;
   height: 42px;
   place-items: center;
   border-radius: 50%;
@@ -121,7 +123,7 @@
   color: var(--white);
   box-shadow: 0 0 0 4px rgb(218 2 3 / 0.14);
 }
-.flavor-unlock__body { flex: 1; min-width: 0; }
+.flavor-unlock__heading, .flavor-unlock__body { min-width: 0; overflow-wrap: anywhere; }
 .flavor-unlock .flavor-unlock__eyebrow {
   margin: 0 0 2px;
   color: var(--gold-deep);
@@ -131,7 +133,7 @@
   text-transform: uppercase;
 }
 .flavor-unlock h2 { margin: 0; color: var(--ink); font: 700 clamp(1.0625rem, 1.8vw, 1.25rem)/1.25 var(--font-display); }
-.flavor-unlock p { margin: 5px 0 0; color: var(--ink-soft); font-size: .875rem; }
+.flavor-unlock p { margin: 0; color: var(--ink-soft); font-size: .875rem; }
 .flavor-unlock p strong { color: var(--brand-red); }
 .flavor-unlock__progress {
   height: 8px;
@@ -150,12 +152,16 @@
 }
 .flavor-unlock .flavor-unlock__scale {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   margin-top: 6px;
   color: var(--ink-mute);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
+.flavor-unlock__selected { color: var(--ink); font-weight: 600; }
+.flavor-unlock__scale > :last-child { margin-inline-start: auto; text-align: end; }
 /* Animation: the card rises in, the icon gently bobs with a pulsing ring, the bar fills from empty with a
    moving shine and a glowing tip, and the amounts pop whenever the selected weight changes. */
 .flavor-unlock__progress span { position: relative; overflow: hidden; }
@@ -172,11 +178,8 @@
 .flavor-unlock__remaining, .flavor-unlock__selected { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .flavor-unlock { animation: flavor-card-in 560ms var(--ease) both; }
-  .flavor-unlock__body > * { animation: flavor-text-in 520ms var(--ease) both; }
-  .flavor-unlock__body > :nth-child(2) { animation-delay: 70ms; }
-  .flavor-unlock__body > :nth-child(3) { animation-delay: 140ms; }
-  .flavor-unlock__body > :nth-child(4) { animation-delay: 210ms; }
-  .flavor-unlock__body > :nth-child(5) { animation-delay: 280ms; }
+  .flavor-unlock__heading { animation: flavor-text-in 520ms var(--ease) both; }
+  .flavor-unlock__body { animation: flavor-text-in 520ms var(--ease) 100ms both; }
   .flavor-unlock__icon {
     position: relative;
     animation: flavor-gift-in 530ms var(--ease) both, flavor-bob 3.2s ease-in-out 900ms infinite;
@@ -251,6 +254,7 @@
   background: var(--white);
 }
 .flavor-panel__head { display: flex; align-items: flex-start; gap: 10px; }
+.flavor-panel__head > div { min-width: 0; overflow-wrap: anywhere; }
 .flavor-panel__icon {
   display: grid;
   flex: 0 0 34px;
@@ -306,6 +310,32 @@
 .flavor-clear:hover { border-color: var(--brand-red); background: var(--mint); color: var(--brand-red); }
 .flavor-clear:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 .flavor-editor .flavor-clear { margin-top: 0; }
+
+@media (width < 600px) {
+  .flavor-unlock {
+    gap: 10px;
+    padding: 14px 14px 14px 16px;
+  }
+
+  .flavor-unlock__icon {
+    grid-row: 1;
+    align-self: center;
+    width: 34px;
+    height: 34px;
+  }
+
+  .flavor-unlock__icon svg { width: 18px; height: 18px; }
+  .flavor-unlock__body { grid-column: 1 / -1; }
+  .flavor-unlock__progress { margin-top: 10px; }
+
+  .flavor-panel .flavor-options__choices label {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .flavor-panel .flavor-clear { min-height: 44px; }
+}
 
 .pantry-checkout-steps { padding-block: 16px; }
 .pantry-checkout-steps .checkout-steps__step { padding: 4px; min-height: 0; }

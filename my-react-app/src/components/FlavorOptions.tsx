@@ -124,9 +124,11 @@ export function FlavorPanel({ name, grams, settings, selection, onChange, onClea
     return (
       <section className="flavor-unlock" aria-labelledby={titleId}>
         <span className="flavor-unlock__icon"><SlidersHorizontal size={22} strokeWidth={2.25} aria-hidden /></span>
-        <div className="flavor-unlock__body">
+        <div className="flavor-unlock__heading">
           <p className="flavor-unlock__eyebrow">Made your way</p>
           <h2 id={titleId}>Choose your own {levels} levels</h2>
+        </div>
+        <div className="flavor-unlock__body">
           <p role="status">Add <strong key={remaining} className="flavor-unlock__remaining">{weightLabel(remaining)} more</strong> of {name} to customize it to your taste.</p>
           <div className="flavor-unlock__progress" role="progressbar" aria-label={`Towards customizing ${name}`}
             aria-valuemin={0} aria-valuemax={min} aria-valuenow={Math.min(grams, min)}
