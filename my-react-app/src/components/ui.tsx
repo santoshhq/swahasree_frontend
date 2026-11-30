@@ -92,9 +92,12 @@ export function ProductGridSkeleton({ count = 4, rail = false }: { count?: numbe
           <span className="skeleton skeleton--media" />
           <span className="product-card__body">
             <span className="skeleton skeleton--line skeleton--short" />
-            <span className="skeleton skeleton--line" />
-            <span className="skeleton skeleton--line skeleton--mid" />
-            <span className="skeleton skeleton--button" />
+            <span className="product-card__name"><span className="skeleton skeleton--line skeleton--mid" /></span>
+            <span className="skeleton skeleton--options" />
+            <span className="product-card__foot">
+              <span className="product-card__price"><span className="skeleton skeleton--line skeleton--short" /></span>
+              <span className="skeleton skeleton--button" />
+            </span>
           </span>
         </div>
       ))}

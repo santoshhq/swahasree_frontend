@@ -14,15 +14,14 @@ html:has(.site-header) {
   --header-line: #ececec;
   --header-hover: #fff2f2;
   --header-transition: 170ms ease;
-  font-family: 'Inter', var(--font);
+  font-family: var(--font-store);
 }
 
 .header-width {
-  --header-gutter: clamp(12px, 4vw, 32px);
   width: 100%;
-  max-width: 1440px;
+  max-width: calc(var(--max) + 2 * var(--gutter));
   margin-inline: auto;
-  padding-inline: var(--header-gutter);
+  padding-inline: var(--gutter);
 }
 
 /* Colours and height come from the admin's announcement (AnnouncementBar.tsx); red until one is on. */
@@ -135,7 +134,7 @@ html:has(.site-header) {
 }
 
 .site-header__logo img {
-  width: clamp(124px, 40vw, 192px);
+  width: clamp(124px, 38vw, 192px);
 }
 
 .site-header__secure {
@@ -227,7 +226,7 @@ html:has(.site-header) {
 .header-nav__list {
   display: flex;
   align-items: center;
-  gap: clamp(24px, 2.7vw, 34px);
+  gap: clamp(16px, 2.1vw, 34px);
   white-space: nowrap;
 }
 
@@ -248,8 +247,8 @@ html:has(.site-header) {
   border-radius: 4px;
   background: none;
   color: var(--header-ink);
-  font-size: 0.9375rem;
-  font-weight: 550;
+  font-size: var(--type-navigation);
+  font-weight: var(--weight-semibold);
   line-height: 1.2;
   text-decoration: none;
   transition: color var(--header-transition);
@@ -349,8 +348,7 @@ html:has(.site-header) {
 
 .store-search-page__heading h1 {
   color: var(--header-ink);
-  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
-  font-weight: 600;
+  font-size: var(--type-section);
 }
 
 .store-search-page .search {
@@ -499,8 +497,8 @@ html:has(.menu-drawer[open]) {
   border-radius: 6px;
   background: transparent;
   color: var(--header-ink);
-  font-size: 0.9375rem;
-  font-weight: 500;
+  font-size: var(--type-navigation);
+  font-weight: var(--weight-medium);
   overflow-wrap: anywhere;
   text-align: start;
   text-decoration: none;
@@ -580,10 +578,6 @@ html:has(.menu-drawer[open]) {
 @media (width >= 1024px) {
   :root {
     --store-header-height: 101px;
-  }
-
-  .header-width {
-    --header-gutter: clamp(32px, 3.3vw, 48px);
   }
 
   .site-header__bar,

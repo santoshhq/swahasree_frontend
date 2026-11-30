@@ -57,8 +57,8 @@ export function ProductSection({ id, eyebrow, title, intro, more, products, cont
 }
 
 /**
- * Product cards in one sideways-scrolling row: four in view on a laptop, two on a phone. Swipe or
- * scroll it; the arrows move by a screenful and are switched off at either end.
+ * Product cards in one sideways-scrolling row. The arrows move by a screenful and are switched
+ * off at either end.
  */
 function ProductRail({ label, products }: { label: string; products: Product[] }) {
   const track = useRef<HTMLDivElement>(null)

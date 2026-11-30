@@ -3,23 +3,11 @@
   --home-gap: clamp(16px, 2vw, 24px);
 }
 
-.pantry-home .home-section { margin-top: var(--home-space); }
 .pantry-home .section__head {
   flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: clamp(20px, 2vw, 28px);
+  align-items: baseline;
 }
-.pantry-home .section__title,
-.pantry-home .home-reviews__title {
-  color: var(--forest-ink);
-  font-size: clamp(1.4rem, 2.6vw, 2.125rem);
-  font-weight: 600;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.pantry-home .section__intro { margin-top: 6px; font-size: 0.875rem; line-height: 1.55; }
-.pantry-home .section__more { min-height: 44px; font-size: 0.875rem; }
+.pantry-home .section__more { min-height: 44px; }
 
 .pantry-home .hero { --hero-zoom-from: 0.98; --hero-zoom-to: 1; }
 .pantry-home .hero__link:focus-visible { outline-offset: -5px; }
@@ -46,10 +34,10 @@
   color: var(--white);
 }
 .home-categories__title {
-  margin: 0 0 clamp(22px, 3vw, 36px);
+  margin: 0 0 var(--section-head-gap);
   color: var(--white);
-  font: 700 clamp(1.75rem, 1.2rem + 2.4vw, 3rem)/1.1 var(--font-display);
-  letter-spacing: -0.02em;
+  font: 700 var(--type-section)/var(--leading-heading) var(--font-display);
+  letter-spacing: var(--type-heading-tracking);
   text-align: center;
 }
 .home-categories__rail { position: relative; }
@@ -102,19 +90,19 @@
 .home-category-card__caption {
   display: grid;
   gap: 2px;
-  padding: clamp(12px, 1.6vw, 18px) 12px;
+  padding: clamp(10px, 1.35vw, 16px) 12px;
   text-align: center;
 }
 .home-category-card__name {
   color: var(--ink);
-  font: 700 clamp(1rem, 0.85rem + 0.7vw, 1.375rem)/1.2 var(--font-display);
+  font: 700 var(--type-category)/var(--leading-compact) var(--font-display);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .home-category-card__tagline {
   color: var(--ink-soft);
-  font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 0.9375rem);
-  line-height: 1.35;
+  font-size: var(--type-meta);
+  line-height: var(--leading-compact);
 }
 .home-category-card a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
@@ -183,15 +171,6 @@
 .home-trust-strip li + li { border-inline-start: 1px solid var(--line-strong); }
 .home-trust-strip svg { flex: none; color: var(--forest-deep); }
 
-.pantry-home .product-rail__track {
-  --rail-gap: var(--home-gap);
-  grid-auto-columns: calc((100% - var(--rail-gap)) / 2);
-}
-.pantry-home .product-rail__track--loading { overflow: hidden; }
-/* A card's share of the rail's width, so the arrows line up with the middle of the photos. */
-.pantry-home .product-rail { --rail-card: 49%; }
-@media (width >= 1024px) { .pantry-home .product-rail { --rail-card: 32%; } }
-@media (width >= 1280px) { .pantry-home .product-rail { --rail-card: 24%; } }
 .pantry-home .product-card { border-radius: var(--radius-field); }
 .home-deferred { display: flow-root; min-height: 1px; }
 .home-featured {
@@ -383,7 +362,7 @@
 /* Same face, size and colour as every other section heading on the page. */
 .home-reassurance__head h2 {
   color: var(--forest-ink);
-  font: 600 clamp(1.4rem, 2.6vw, 2.125rem)/1.2 var(--font-display);
+  font: 600 var(--type-section)/1.2 var(--font-display);
   letter-spacing: -0.015em;
 }
 
@@ -797,29 +776,15 @@
 }
 
 @media (width < 640px) {
-  .home-trust-strip li { flex-direction: column; gap: 5px; font-size: 0.6875rem; }
-}
-@media (width < 350px) {
-  .pantry-home .product-rail__track { grid-auto-columns: 100%; }
+  .home-trust-strip li { flex-direction: column; gap: 5px; font-size: var(--type-meta); }
 }
 @media (width >= 1024px) {
   .home-about__layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); }
-  .pantry-home .product-rail__track { grid-auto-columns: calc((100% - 2 * var(--rail-gap)) / 3); }
   .home-footer__grid { grid-template-columns: 1.3fr 0.8fr 1fr 1fr 1.2fr; }
   .home-footer__brand { grid-column: auto; }
-}
-@media (width >= 1280px) {
-  .pantry-home .product-rail__track { grid-auto-columns: calc((100% - 3 * var(--rail-gap)) / 4); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pantry-home .hero--slow-zoom .hero__slide.is-active .hero__image { animation: none; }
   .pantry-home .hero .hero__slide { transition: none; }
   .home-reels__track { scroll-behavior: auto; }
-}
-/* Phones: the home page's rows show 1.6 cards (wider cards, the next one peeking in). */
-@media (width < 640px) {
-  .pantry-home .product-rail__track {
-    --rail-gap: 12px;
-    grid-auto-columns: calc((100% - var(--rail-gap)) / 1.6);
-  }
 }

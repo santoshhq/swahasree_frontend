@@ -31,6 +31,23 @@
 
   --font: 'Poppins', system-ui, 'Segoe UI', sans-serif;
   --font-display: var(--font);
+  --font-store: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --type-page: clamp(1.625rem, 1.25rem + 1.45vw, 2.375rem);
+  --type-section: clamp(1.375rem, 1.125rem + 0.8vw, 1.875rem);
+  --type-category: clamp(0.875rem, 0.8125rem + 0.35vw, 1.125rem);
+  --type-product: clamp(0.875rem, 0.8125rem + 0.18vw, 1rem);
+  --type-price: clamp(0.9375rem, 0.875rem + 0.25vw, 1.125rem);
+  --type-pack: clamp(0.75rem, 0.72rem + 0.05vw, 0.8125rem);
+  --type-control: clamp(0.8125rem, 0.775rem + 0.1vw, 0.875rem);
+  --type-navigation: clamp(0.875rem, 0.1rem + 1vw, 0.9375rem);
+  --type-meta: clamp(0.75rem, 0.7rem + 0.18vw, 0.875rem);
+  --type-heading-tracking: -0.025em;
+  --leading-heading: 1.2;
+  --leading-compact: 1.35;
 
   /* Shape */
   --radius-btn: 6px;
@@ -50,7 +67,11 @@
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1280px;
   --hero-banner-ratio: 50 / 21;
-  --section-gap: clamp(52px, 7vw, 96px);
+  --section-gap: clamp(40px, 5.6vw, 76px);
+  --section-head-gap: clamp(16px, 2vw, 26px);
+  --product-image-ratio: 1;
+  --product-column-gap: clamp(12px, 1.65vw, 22px);
+  --product-row-gap: clamp(18px, 2.2vw, 30px);
 
   color-scheme: light;
 }
@@ -81,7 +102,7 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -119,6 +140,12 @@ h3 {
 
 h1 {
   font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+}
+
+:where(#main) h1 {
+  font-family: var(--font-display);
+  font-size: var(--type-page);
+  letter-spacing: var(--type-heading-tracking);
 }
 
 h2 {

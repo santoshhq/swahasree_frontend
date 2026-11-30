@@ -97,9 +97,13 @@ export function ProductCard({ product, variants }: { product: Product; variants?
         ) : (
           <ProductImage src={image} alt="" />
         )}
-        {!inStock && <span className="tag tag--muted">Out of stock</span>}
+        {(!inStock || product.best_seller) && (
+          <div className="product-card__badges">
+            {!inStock && <span className="tag tag--muted">Out of stock</span>}
+            {product.best_seller && <BestSellerTag />}
+          </div>
+        )}
         {inStock && offer && <span className="tag tag--offer">{offer.title}</span>}
-        {product.best_seller && <BestSellerTag className="product-card__bestseller" />}
       </Link>
       <div className="product-card__body">
         <p className="product-card__category">{titleCase(product.sub_category || product.category_name)}</p>
@@ -127,7 +131,7 @@ export function ProductCard({ product, variants }: { product: Product; variants?
           </p>
         )}
 
-        <RatingBadge average={product.rating_average} count={product.rating_count} />
+        <RatingBadge average={product.rating_average} count={product.rating_count} size={12} />
 
         <div className="product-card__foot">
           <p className="price product-card__price">

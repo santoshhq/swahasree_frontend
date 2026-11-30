@@ -57,10 +57,7 @@ body:has(.checkout) {
 .checkout .checkout__head h1 {
   margin: 0 0 4px;
   color: var(--co-ink);
-  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .checkout .checkout__meta {
