@@ -1350,3 +1350,63 @@
     font-size: 0.75rem;
   }
 }
+
+/* ---------- Product cards on phones ----------
+   Two columns on grids, with a slimmer gap so each card is as wide as it can be, and the card's
+   inside spaced evenly: no empty band between the name and the sizes, sizes and button sized
+   for a thumb. */
+@media (width < 640px) {
+  .product-grid,
+  .product-grid--row {
+    gap: 14px 10px;
+  }
+
+  .product-card__body {
+    gap: 4px;
+    padding: 10px 10px 12px;
+  }
+
+  .product-card__category {
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+  }
+
+  .product-card__name {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    min-height: calc(2 * 1.3em);
+  }
+
+  .product-card .size-chips {
+    min-height: 0;
+    margin-top: 6px;
+    gap: 5px;
+  }
+
+  .product-card .size-chip {
+    min-width: 0;
+    min-height: 34px;
+    padding: 0 2px;
+  }
+
+  .product-card__foot {
+    gap: 10px;
+    padding-top: 10px;
+  }
+
+  .product-card__price {
+    font-size: 1.0625rem;
+  }
+
+  .product-card__add,
+  .card-stepper,
+  .product-card .notify .add-button {
+    height: 42px;
+  }
+
+  /* Rows that scroll sideways: wider cards, with the next one peeking in to invite a swipe. */
+  .product-rail__track {
+    --rail-gap: 12px;
+    grid-auto-columns: calc((100% - var(--rail-gap)) / 1.6);
+  }
+}

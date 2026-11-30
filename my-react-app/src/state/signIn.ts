@@ -4,12 +4,12 @@ export type SignInOptions = {
   // A page to go to once signed in (e.g. back to a product with ?notify=). Without it the shopper
   // stays where they are, which then shows them signed in.
   from?: string
-  // checkout: opened on the way to checkout, so the popup says the cart is waiting.
+  // checkout: opened on the way to checkout, so the panel says the cart is waiting.
   purpose?: 'checkout'
 }
 
 export type SignInState = {
-  // Opens the sign-in popup (SignInDialog) over the current page.
+  // Opens the sign-in panel (SignInDialog) over the current page.
   openSignIn: (options?: SignInOptions) => void
 }
 

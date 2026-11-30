@@ -10,7 +10,7 @@ import { usePageMeta } from '../lib/seo'
 // Two jobs:
 // - Google sends the shopper back here after "Continue with Google" (lib/google.ts), with the ID token
 //   in the URL fragment: sign in with it, then go on to the page they started from.
-// - Old links and bookmarks to /login: open the sign-in popup over the home page, and once signed in
+// - Old links and bookmarks to /login: open the sign-in panel over the home page, and once signed in
 //   go on to where the link asked (else the orders).
 export function LoginPage() {
   usePageMeta({ title: 'Sign in', noindex: true })

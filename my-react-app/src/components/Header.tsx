@@ -7,6 +7,7 @@ import type { Category } from '../lib/types'
 import { useAuth } from '../state/auth'
 import { useCart } from '../state/cart'
 import { useSignIn } from '../state/signIn'
+import { HeaderCelebration } from './HeaderCelebration'
 import { CartIcon, CloseIcon, LockIcon, MenuIcon, SearchIcon, UserIcon } from './Icons'
 import { StoreLogo } from './StoreLogo'
 import { categoryLink } from './home/catalog'
@@ -81,6 +82,7 @@ export function Header(props: HeaderProps) {
       <div className="site-header-sentinel" ref={sentinel} aria-hidden />
       <header className="site-header" data-scrolled={scrolled}>
         <HeaderBar key={key} {...props} pathname={pathname} />
+        <HeaderCelebration />
       </header>
     </>
   )

@@ -26,7 +26,7 @@ export function CartPage() {
   const checkoutButton = useRef<HTMLAnchorElement>(null)
   const { session } = useAuth()
   const { openSignIn } = useSignIn()
-  // Signed out, "Checkout" opens the sign-in popup first; once signed in it carries on to checkout.
+  // Signed out, "Checkout" opens the sign-in panel first; once signed in it carries on to checkout.
   const toCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
     if (session) return
     event.preventDefault()

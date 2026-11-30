@@ -816,3 +816,10 @@
   .pantry-home .hero .hero__slide { transition: none; }
   .home-reels__track { scroll-behavior: auto; }
 }
+/* Phones: the home page's rows show 1.6 cards (wider cards, the next one peeking in). */
+@media (width < 640px) {
+  .pantry-home .product-rail__track {
+    --rail-gap: 12px;
+    grid-auto-columns: calc((100% - var(--rail-gap)) / 1.6);
+  }
+}

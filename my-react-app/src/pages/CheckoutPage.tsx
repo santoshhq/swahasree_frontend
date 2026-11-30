@@ -37,7 +37,7 @@ function isExpired(err: Error | null): boolean {
 }
 
 // Ordering needs a signed-in customer:
-//   not signed in          -> the sign-in popup (SignInDialog), over the order summary
+//   not signed in          -> the sign-in panel (SignInDialog), over the order summary
 //   signed in, no address  -> add the first delivery address
 //   signed in with address -> the default address is preselected; change, edit or add one
 export function CheckoutPage() {
@@ -118,7 +118,7 @@ function CheckoutSignIn() {
   const itemCount = available.reduce((n, l) => n + l.quantity, 0)
   const offerPreview = useOfferPreview(available.map(({ product_id, variant_name, quantity }) => ({ product_id, variant_name, quantity })))
 
-  // The same sign-in popup as everywhere else, opened straight away. Signing in swaps this page for
+  // The same sign-in panel as everywhere else, opened straight away. Signing in swaps this page for
   // the checkout form, so nothing else is needed afterwards.
   useEffect(() => {
     openSignIn({ purpose: 'checkout' })

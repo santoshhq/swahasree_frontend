@@ -4,7 +4,7 @@ import { UserIcon } from './Icons'
 import { BrandButton } from './ui'
 
 /**
- * In place of a page that needs an account (orders, an order) while signed out: the sign-in popup
+ * In place of a page that needs an account (orders, an order) while signed out: the sign-in panel
  * opens straight away, and if it's closed this says why the page is empty and opens it again.
  * Once signed in, the page itself shows instead, so the shopper stays where they meant to go.
  */

@@ -25,7 +25,7 @@ function alertsFor(token: string): Promise<Set<string>> {
 
 // "Notify me" on an out-of-stock product: the store emails the signed-in customer once it's back,
 // at the email on their account.
-// Signed out, it opens the sign-in popup, which then comes back to this page with ?notify=<product id>;
+// Signed out, it opens the sign-in panel, which then comes back to this page with ?notify=<product id>;
 // that turns the alert on without a second click.
 export function NotifyButton({ productId, productName, variant = 'card' }: {
   productId: string
