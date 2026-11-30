@@ -1,12 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
 
-// A short burst of celebration flares over the header, shown once: on a shopper's first visit in
-// this browser. Remembered in localStorage; if storage is blocked (private mode), it simply doesn't play.
+// Birthday confetti over the header, shown once on a shopper's first visit in this browser.
 const SEEN_KEY = 'swahasree:welcome-flares'
-const COLORS = ['#e51e25', '#da0203', '#c6a267', '#f4b400', '#ff7a1a', '#ffd76a']
-const DURATION_MS = 3200
+const COLORS = ['#e51e25', '#ffb400', '#27bfa4', '#398cf4', '#a65ce0', '#ef59a4', '#ff792c']
+const SHAPES = ['strip', 'square', 'triangle', 'strip', 'circle'] as const
+const BURST_INTERVAL_MS = 155
+const DURATION_MS = 2800
 
-type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number }
+type Piece = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  age: number
+  lifetime: number
+  angle: number
+  spin: number
+  width: number
+  height: number
+  color: string
+  shape: typeof SHAPES[number]
+}
+
+const between = (min: number, max: number) => min + Math.random() * (max - min)
+
+function drawPiece(ctx: CanvasRenderingContext2D, piece: Piece) {
+  const { width, height } = piece
+  ctx.save()
+  ctx.translate(piece.x, piece.y)
+  ctx.rotate(piece.angle + piece.age * piece.spin)
+  // Paper appears narrower as it flips edge-on.
+  ctx.scale(0.2 + 0.8 * Math.abs(Math.cos(piece.age * 8 + piece.angle)), 1)
+  ctx.globalAlpha = Math.min(1, (piece.lifetime - piece.age) / 0.4)
+  ctx.fillStyle = piece.color
+
+  if (piece.shape === 'circle') {
+    ctx.beginPath()
+    ctx.arc(0, 0, width / 2, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (piece.shape === 'triangle') {
+    ctx.beginPath()
+    ctx.moveTo(0, -height / 2)
+    ctx.lineTo(width / 2, height / 2)
+    ctx.lineTo(-width / 2, height / 2)
+    ctx.fill()
+  } else {
+    ctx.fillRect(-width / 2, -height / 2, width, height)
+  }
+
+  ctx.restore()
+}
 
 // Worked out once per page load, so React's StrictMode double render (or a remount) gets the same answer.
 let playThisLoad: boolean | undefined
@@ -46,74 +89,69 @@ export function HeaderCelebration() {
     resize()
     window.addEventListener('resize', resize)
 
-    const sparks: Spark[] = []
-    const burst = (x: number, y: number) => {
-      const count = 34 + Math.floor(Math.random() * 14)
-      const base = COLORS[Math.floor(Math.random() * COLORS.length)]
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2
-        const speed = 1.6 + Math.random() * 2.6
-        sparks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 0,
-          max: 55 + Math.random() * 35,
-          color: Math.random() < 0.7 ? base : COLORS[Math.floor(Math.random() * COLORS.length)],
-          size: 1.4 + Math.random() * 1.6,
+    const pieces: Piece[] = []
+    const compact = canvas.clientWidth < 640
+    const burstCount = compact ? 3 : 5
+    const piecesPerBurst = compact ? 19 : 23
+    const burst = (index: number) => {
+      const x = canvas.clientWidth * ((index + 0.5) / burstCount)
+      const y = canvas.clientHeight * 0.32
+      for (let i = 0; i < piecesPerBurst; i++) {
+        const shape = SHAPES[i % SHAPES.length]
+        const size = between(5, 9)
+        pieces.push({
+          x: x + between(-12, 12), y: y + between(-8, 8),
+          vx: between(-115, 115),
+          vy: between(-130, -35),
+          age: 0,
+          lifetime: between(1.4, 2.1),
+          angle: between(0, Math.PI * 2),
+          spin: between(-9, 9),
+          width: shape === 'strip' ? size * 0.65 : size,
+          height: shape === 'strip' ? size * 1.85 : size,
+          color: COLORS[(i + index) % COLORS.length],
+          shape,
         })
       }
     }
 
-    // Bursts spread across the header's width, one after another.
-    const timers: number[] = []
-    const bursts = window.innerWidth < 640 ? 4 : 7
-    for (let i = 0; i < bursts; i++) {
-      timers.push(window.setTimeout(() => {
-        const w = canvas.clientWidth
-        const x = w * ((i + 0.5) / bursts) + (Math.random() - 0.5) * (w / bursts) * 0.6
-        burst(x, 24 + Math.random() * 36)
-      }, i * 260 + Math.random() * 120))
-    }
-
     let frame = 0
+    let nextBurst = 0
     const start = performance.now()
+    let previous = start
     const tick = (now: number) => {
-      ctx.globalCompositeOperation = 'source-over'
-      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
-      ctx.globalCompositeOperation = 'lighter'
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i]
-        s.life++
-        s.vx *= 0.975
-        s.vy = s.vy * 0.975 + 0.045
-        s.x += s.vx
-        s.y += s.vy
-        const t = 1 - s.life / s.max
-        if (t <= 0) { sparks.splice(i, 1); continue }
-        ctx.globalAlpha = t
-        ctx.strokeStyle = s.color
-        ctx.lineWidth = s.size
-        ctx.lineCap = 'round'
-        ctx.beginPath()
-        ctx.moveTo(s.x - s.vx * 3, s.y - s.vy * 3)
-        ctx.lineTo(s.x, s.y)
-        ctx.stroke()
-        // A twinkle on some sparks as they fade.
-        if (t < 0.5 && Math.random() < 0.15) {
-          ctx.fillStyle = '#fff6d6'
-          ctx.fillRect(s.x, s.y, 1.5, 1.5)
-        }
+      if (now - start >= DURATION_MS) {
+        setShow(false)
+        return
       }
-      ctx.globalAlpha = 1
-      if (now - start < DURATION_MS || sparks.length) frame = requestAnimationFrame(tick)
+
+      const step = Math.min(Math.max(0, now - previous) / 1000, 1 / 30)
+      previous = now
+      while (nextBurst < burstCount && now - start >= nextBurst * BURST_INTERVAL_MS) {
+        burst(nextBurst++)
+      }
+
+      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const piece = pieces[i]
+        piece.age += step
+        piece.vx *= 1 - 0.6 * step
+        piece.vy += 175 * step
+        piece.x += (piece.vx + 16 * Math.sin(piece.age * 6 + piece.angle)) * step
+        piece.y += piece.vy * step
+        if (piece.age >= piece.lifetime || piece.y - piece.height > canvas.clientHeight) {
+          pieces.splice(i, 1)
+          continue
+        }
+        drawPiece(ctx, piece)
+      }
+      if (nextBurst < burstCount || pieces.length) frame = requestAnimationFrame(tick)
       else setShow(false)
     }
     frame = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(frame)
-      timers.forEach(clearTimeout)
       window.removeEventListener('resize', resize)
     }
   }, [show])
