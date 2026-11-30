@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Env files (secrets)
+.env
+.env.*
+!.env.example
+
+# Local browser profile used for visual checks (Chrome cache, not part of the site)
+.browser-visual-check/
+
+# Vite / build caches
+.vite/
+*.tsbuildinfo
+.vercel
