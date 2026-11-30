@@ -182,6 +182,18 @@
 .pantry-home .home-featured .home-section { margin-top: 0; }
 
 .home-about { background: var(--brand-red); color: var(--white); }
+/* Wrapper-cut (serrated) top and bottom edges: --cut-w = tooth width, --cut-h = tooth depth */
+.home-about {
+  --cut-w: 12px;
+  --cut-h: 6px;
+  --cut-mask:
+    conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--cut-w) var(--cut-h) repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--cut-w) var(--cut-h) repeat-x,
+    linear-gradient(#000 0 0) 50% 50% / 100% calc(100% - 2 * var(--cut-h) + 1px) no-repeat;
+  -webkit-mask: var(--cut-mask);
+  mask: var(--cut-mask);
+}
+@media (max-width: 640px) { .home-about { --cut-w: 10px; --cut-h: 5px; } }
 .home-about__layout { display: grid; align-items: center; gap: var(--home-gap); padding-block: clamp(28px, 5vw, 65px); }
 .home-about__layout img { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-panel); object-fit: cover; }
 .home-about__copy { display: grid; align-content: center; gap: 12px; }
