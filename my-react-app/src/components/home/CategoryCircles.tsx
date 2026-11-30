@@ -7,13 +7,13 @@ import { ProductImage } from '../ui'
 import { categoryLink, type HomeCategory } from './catalog'
 
 // A big photo with a white caption: the name in bold and a short line under it.
-function CategoryCard({ entry, productImage }: { entry: HomeCategory; productImage?: string }) {
+function CategoryCard({ entry, productImage, clone = false }: { entry: HomeCategory; productImage?: string; clone?: boolean }) {
   const { category, image, tagline } = entry
   const name = titleCase(category.category_name)
   const count = category.product_count
   return (
-    <li className="home-category-card">
-      <Link to={categoryLink(category)} aria-label={count ? `${name}, ${plural(count, 'product')}` : name}>
+    <li className="home-category-card" aria-hidden={clone || undefined}>
+      <Link to={categoryLink(category)} tabIndex={clone ? -1 : undefined} aria-label={count ? `${name}, ${plural(count, 'product')}` : name}>
         <span className="home-category-card__media">
           {/* The kitchen photo first: the category's own picture often has its name written on it. */}
           <ProductImage className="home-category-card__image" alt="" src={image || category.image_url || productImage} />
@@ -49,6 +49,67 @@ export function CategoryCircles({ entries, productImages }: { entries: HomeCateg
     }
   }, [entries.length])
 
+  // Phones only: the cards step along one at a time, pause, then step again, looping round for
+  // ever. A copy of the cards follows the originals so the loop never visibly rewinds. Holding a
+  // finger on the row pauses it; letting go starts it again.
+  const [autoSlide, setAutoSlide] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)')
+    const update = () => setAutoSlide(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    const el = track.current
+    if (!autoSlide || !el || entries.length < 2) return
+    let held = false
+    let timer = 0
+    const step = () => {
+      const cards = el.children as HTMLCollectionOf<HTMLElement>
+      if (held || cards.length < 2) return
+      const stride = cards[1].offsetLeft - cards[0].offsetLeft
+      const loop = stride * entries.length
+      // Past the originals and onto the copies: jump back by one set, which looks identical.
+      if (el.scrollLeft >= loop - 2) el.scrollTo({ left: el.scrollLeft - loop, behavior: 'instant' })
+      const next = (Math.round(el.scrollLeft / stride) + 1) * stride
+      el.scrollTo({ left: next, behavior: 'smooth' })
+    }
+    const start = () => {
+      window.clearInterval(timer)
+      timer = window.setInterval(step, 2500)
+    }
+    const hold = () => {
+      held = true
+      window.clearInterval(timer)
+    }
+    const release = () => {
+      if (!held) return
+      held = false
+      start()
+    }
+    // Fingers are tracked with touch events (a drag cancels the pointer early); mice with pointers.
+    const mouseHold = (e: PointerEvent) => { if (e.pointerType !== 'touch') hold() }
+    const mouseRelease = (e: PointerEvent) => { if (e.pointerType !== 'touch') release() }
+    el.addEventListener('pointerdown', mouseHold)
+    el.addEventListener('pointerup', mouseRelease)
+    el.addEventListener('pointerleave', mouseRelease)
+    el.addEventListener('touchstart', hold, { passive: true })
+    el.addEventListener('touchend', release)
+    el.addEventListener('touchcancel', release)
+    start()
+    return () => {
+      window.clearInterval(timer)
+      el.removeEventListener('pointerdown', mouseHold)
+      el.removeEventListener('pointerup', mouseRelease)
+      el.removeEventListener('pointerleave', mouseRelease)
+      el.removeEventListener('touchstart', hold)
+      el.removeEventListener('touchend', release)
+      el.removeEventListener('touchcancel', release)
+    }
+  }, [autoSlide, entries.length])
+
   if (entries.length === 0) return null
 
   const move = (direction: 1 | -1) => {
@@ -66,6 +127,9 @@ export function CategoryCircles({ entries, productImages }: { entries: HomeCateg
           <ul ref={track} className="home-categories__grid">
             {entries.map((entry) => (
               <CategoryCard key={entry.category.category_id} entry={entry} productImage={productImages.get(entry.category.category_id)} />
+            ))}
+            {autoSlide && entries.length > 1 && entries.map((entry) => (
+              <CategoryCard key={`copy-${entry.category.category_id}`} entry={entry} productImage={productImages.get(entry.category.category_id)} clone />
             ))}
           </ul>
           {!(ends.start && ends.end) && (
