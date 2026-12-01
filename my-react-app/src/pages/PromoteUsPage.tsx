@@ -424,8 +424,7 @@ export function PromoteUsPage() {
             <h2 className="promo-heading" id="promo-reward-title">A Little Thank You, Delivered to Your Inbox.</h2>
             <p className="promo-lead">Here’s what happens once you submit your post.</p>
             <ol className="promo-delivery">
-              <li>Our team verifies your order and reviews the content you shared.</li>
-              <li>After approval, our team prepares your coupon and emails it to the address you provided.</li>
+              <li>Our team reviews your submission form and verifies your order and post. Once we approve your submission, we email the discount coupon code to the address you entered in the form.</li>
               <li>Apply your coupon to a future eligible order according to the terms that come with it.</li>
             </ol>
           </div>
