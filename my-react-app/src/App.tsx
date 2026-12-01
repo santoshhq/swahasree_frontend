@@ -26,6 +26,7 @@ const AccountPage = lazy(() => import('./pages/AccountPage').then((module) => ({
 const BlogPage = lazy(() => import('./pages/BlogPage').then((module) => ({ default: module.BlogPage })))
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage').then((module) => ({ default: module.BlogPostPage })))
 const BulkOrdersPage = lazy(() => import('./pages/BulkOrdersPage').then((module) => ({ default: module.BulkOrdersPage })))
+const PromoteUsPage = lazy(() => import('./pages/PromoteUsPage').then((module) => ({ default: module.PromoteUsPage })))
 const CartPage = lazy(() => import('./pages/CartPage').then((module) => ({ default: module.CartPage })))
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })))
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })))
@@ -157,6 +158,7 @@ export default function App() {
         <Route path="terms" element={<PolicyPage key="terms" id="terms" />} />
         <Route path="refund-policy" element={<PolicyPage key="refund" id="refund" />} />
         <Route path="bulk-orders" element={<BulkOrdersPage />} />
+        <Route path="promote-us" element={<PromoteUsPage />} />
         <Route path="blog" element={<BlogPage />} />
         <Route path="blog/:slug" element={<BlogPostPage />} />
         <Route path="unsubscribe/cart-reminders" element={<UnsubscribePage />} />

@@ -389,6 +389,19 @@ export const verifyEnquiryEmail = (email: string, otp: string) =>
 export const sendEnquiry = (enquiry: { name: string; email_id: string; mobile_number: string; subject: string; comments: string | null }) =>
   request<{ message: string }>('/enquryform/new-enqury', { method: 'POST', body: enquiry })
 
+// ---------- Promote us ----------
+
+export type PromotionPlatform = 'youtube' | 'instagram' | 'facebook'
+
+/** A customer's social media posts about an order; the team checks them, then emails a coupon. */
+export const submitPromotion = (promotion: {
+  full_name: string
+  email_id: string
+  mobile_number: string
+  order_id: string
+  platforms: { platform: PromotionPlatform; link: string }[]
+}) => request<{ message: string; promotion_id: string }>('/product-promotions/submit', { method: 'POST', body: promotion })
+
 // ---------- Blog ----------
 
 // The backend writes uploaded blog pictures' addresses with its own internal host

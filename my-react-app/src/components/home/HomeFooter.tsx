@@ -27,6 +27,7 @@ export function HomeFooter({ categories }: { categories: Category[] }) {
             <Link key={category.category_id} to={categoryLink(category)}>{titleCase(category.category_name)}</Link>
           ))}
           <Link to="/bulk-orders">Bulk orders</Link>
+          <Link to="/promote-us">Promote us &amp; earn</Link>
         </nav>
         <nav aria-label="Footer customer care">
           <h2>Customer care</h2>

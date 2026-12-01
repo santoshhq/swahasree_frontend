@@ -17,6 +17,7 @@ export function Footer() {
           <h2>Shop</h2>
           <Link to="/shop">All products</Link>
           <Link to="/bulk-orders">Bulk orders</Link>
+          <Link to="/promote-us">Promote us &amp; earn</Link>
           <Link to="/blog">The journal</Link>
         </nav>
         <nav aria-label="Customer care">
