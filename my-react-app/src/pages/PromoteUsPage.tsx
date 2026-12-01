@@ -334,7 +334,7 @@ function PromotionForm() {
 
           {submitError && <p className="promo-submit-error" id="promo-submit-error" tabIndex={-1} role="alert">{submitError}</p>}
           <div className="promo-form__actions">
-            <button className="promo-submit" type="submit" disabled={submitting} aria-busy={submitting}>
+            <button className="brand-button promo-submit" type="submit" disabled={submitting} aria-busy={submitting}>
               {submitting ? 'Submitting…' : 'Submit for Verification'}
               {submitting ? <span className="promo-spinner" aria-hidden /> : <ArrowIcon size={17} />}
             </button>

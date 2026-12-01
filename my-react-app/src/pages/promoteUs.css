@@ -1,83 +1,119 @@
+/* Promote us (PromoteUsPage.tsx). Built on the home page's system: Poppins (--font / --font-display),
+   the shared type scale, --forest-ink headings, the brand red for actions, and the home page's warm
+   "trust" cream for bands (styles/home.css, .home-reassurance), so the page reads as part of the shop. */
 .promo-page {
-  --promo-burgundy: #650d14;
-  --promo-font-heading: 'Fraunces', Georgia, serif;
-  --promo-control-line: color-mix(in srgb, var(--ink-mute) 72%, var(--white));
-  --promo-transition: 180ms ease;
+  --promo-cream: #fff8ec;
+  --promo-brown: #2b1810;
+  --promo-copy: #61483a;
+  --promo-line: #ead9bf;
+  --promo-red: color-mix(in srgb, var(--brand-red) 78%, black);
+  --promo-control-line: color-mix(in srgb, var(--ink-mute) 60%, var(--white));
+  --promo-transition: 180ms var(--ease);
   color: var(--ink);
-  font-family: var(--font-store);
-  font-size: clamp(0.875rem, 0.84rem + 0.14vw, 0.975rem);
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  line-height: 1.6;
 }
 
 .promo-width {
-  width: min(1120px, calc(100% - 2 * var(--gutter)));
+  width: min(var(--max), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
 
+/* ---------- Headings (the same face, weight and size as the home page's sections) ---------- */
+.promo-intro h1,
+.promo-heading,
+.promo-confirmation h2,
+.promo-support h2 {
+  color: var(--forest-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--type-heading-tracking);
+  text-wrap: balance;
+}
+
+.promo-heading {
+  font-size: var(--type-section);
+  text-align: center;
+}
+
+.promo-lead {
+  max-width: 38rem;
+  margin: 8px auto 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.promo-section {
+  padding-block: var(--section-gap);
+}
+
+/* ---------- Top: title, then the form beside a short summary ---------- */
 .promo-entry {
-  padding-block: clamp(20px, 2.8vw, 36px) clamp(24px, 3.6vw, 46px);
-  border-block-end: 1px solid var(--line);
-  background: var(--cream);
+  padding-block: clamp(32px, 4.5vw, 60px) var(--section-gap);
+  border-block-end: 1px solid var(--promo-line);
+  background: var(--promo-cream);
 }
 
 .promo-intro {
-  margin-block-end: clamp(16px, 2.15vw, 25px);
+  display: grid;
+  justify-items: center;
+  max-width: 46rem;
+  margin: 0 auto clamp(24px, 3vw, 40px);
+  text-align: center;
 }
 
 .promo-eyebrow {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-block-end: 7px;
-  color: var(--promo-burgundy);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
+  gap: 10px;
+  margin-block-end: 10px;
+  color: var(--brand-red);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.promo-eyebrow::before {
-  width: 20px;
+.promo-eyebrow::before,
+.promo-eyebrow::after {
+  width: 26px;
   height: 1px;
   background: var(--gold);
   content: '';
 }
 
-.promo-intro h1,
-.promo-heading,
-.promo-confirmation h2,
-.promo-support h2 {
-  color: var(--promo-burgundy);
-  font-family: var(--promo-font-heading);
-  font-weight: 600;
-  letter-spacing: -0.028em;
-  text-wrap: initial;
-}
-
 .promo-intro h1 {
-  font-size: clamp(1.75rem, 1.28rem + 1.8vw, 2.875rem);
-  line-height: 1.1;
+  font-size: var(--type-page);
 }
 
 .promo-intro > p:last-child {
-  max-width: 70ch;
-  margin-block-start: 9px;
-  color: var(--ink-soft);
-  line-height: 1.55;
+  max-width: 40rem;
+  margin-block-start: 12px;
+  color: var(--promo-copy);
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .promo-entry__grid {
   display: grid;
-  grid-template-columns: minmax(0, 2.14fr) minmax(0, 1fr);
-  gap: clamp(16px, 2vw, 24px);
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 32px);
   align-items: start;
 }
 
+/* ---------- The form ---------- */
 .promo-form-panel {
   min-width: 0;
-  padding: clamp(18px, 2.45vw, 30px);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-panel);
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--promo-line);
+  border-radius: 12px;
   background: var(--white);
+  box-shadow: var(--shadow-md);
 }
 
 .promo-form__group {
@@ -89,41 +125,45 @@
 
 .promo-form__group legend {
   max-inline-size: 100%;
-  margin-block-end: 11px;
+  margin-block-end: 14px;
   padding: 0;
-  color: var(--promo-burgundy);
-  font-size: 1rem;
-  font-weight: 700;
+  color: var(--forest-ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .promo-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 17px;
+  gap: 16px 18px;
 }
 
 .promo-field {
   display: grid;
   align-content: start;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .promo-field label {
-  font-size: 0.84375rem;
-  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--type-control);
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .promo-field input {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px 11px;
+  min-height: 48px;
+  padding: 10px 14px;
   border: 1px solid var(--promo-control-line);
   border-radius: var(--radius-field);
   background: var(--white);
+  color: var(--ink);
+  font: inherit;
   font-size: 0.9375rem;
   line-height: 1.4;
   transition: border-color var(--promo-transition), box-shadow var(--promo-transition);
@@ -137,7 +177,7 @@
 .promo-field input:focus {
   border-color: var(--forest);
   outline: 1px solid transparent;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--forest) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--forest) 16%, transparent);
 }
 
 .promo-field input[aria-invalid='true'] {
@@ -148,24 +188,24 @@
 .promo-field-error,
 .promo-privacy {
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: var(--type-meta);
   line-height: 1.5;
 }
 
 .promo-field-error {
   color: var(--danger);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .promo-form__social {
-  margin-block-start: 19px;
+  margin-block-start: 24px;
 }
 
 .promo-form__social legend {
   float: left;
   width: 100%;
-  margin-block-end: 3px;
-  padding-block-start: 15px;
+  margin-block-end: 4px;
+  padding-block-start: 22px;
   border-block-start: 1px solid var(--line);
 }
 
@@ -173,28 +213,30 @@
   clear: both;
 }
 
+/* Platform choices: quiet tiles that fill with the brand tint once ticked. */
 .promo-platforms {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin-block-start: 9px;
+  gap: 10px;
+  margin-block-start: 12px;
 }
 
 .promo-platform {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 45px;
-  padding: 7px 10px;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 14px;
   border: 1px solid var(--promo-control-line);
   border-radius: var(--radius-field);
   background: var(--white);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--type-control);
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color var(--promo-transition), border-color var(--promo-transition);
+  transition: background-color var(--promo-transition), border-color var(--promo-transition), box-shadow var(--promo-transition);
 }
 
 .promo-platform input {
@@ -213,8 +255,9 @@
 }
 
 .promo-platform:has(input:checked) {
-  border-color: var(--promo-burgundy);
+  border-color: var(--forest);
   background: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--forest);
 }
 
 .promo-platform:has(input[aria-invalid='true']) {
@@ -229,11 +272,11 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 20px;
+  width: 22px;
 }
 
 .promo-social-icon--instagram { color: #a82963; }
-.promo-social-icon--youtube { color: var(--forest); }
+.promo-social-icon--youtube { color: #d90000; }
 .promo-social-icon--facebook { color: #0866ff; }
 
 .promo-social-icon--youtube rect { fill: currentColor; stroke: none; }
@@ -243,51 +286,36 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin-inline-start: auto;
   border: 1px solid var(--promo-control-line);
-  border-radius: 3px;
+  border-radius: 4px;
+  background: var(--white);
   color: transparent;
 }
 
 .promo-platform:has(input:checked) .promo-platform__check {
-  border-color: var(--promo-burgundy);
-  background: var(--promo-burgundy);
+  border-color: var(--forest);
+  background: var(--forest);
   color: var(--white);
 }
 
 .promo-form__social > .promo-field-error {
-  margin-block-start: 7px;
+  margin-block-start: 8px;
 }
 
 .promo-post-link {
-  margin-block-start: 12px;
+  margin-block-start: 14px;
 }
 
 .promo-form__actions {
-  margin-block-start: 20px;
+  margin-block-start: 24px;
 }
 
+/* The submit button is a .brand-button (styles/storefront.css), like every main action in the shop. */
 .promo-submit {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 11px;
-  min-height: 46px;
-  padding: 8px 17px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-btn);
-  background: var(--forest);
-  color: var(--white);
-  font-size: 0.875rem;
-  font-weight: 700;
-  transition: background-color var(--promo-transition);
-}
-
-.promo-submit:disabled {
-  background: var(--forest-deep);
-  cursor: wait;
+  min-width: 240px;
 }
 
 .promo-spinner {
@@ -303,48 +331,51 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin-block-start: 9px;
+  margin-block-start: 12px;
 }
 
 .promo-privacy svg {
   flex: none;
-  margin-block-start: 2px;
+  margin-block-start: 3px;
 }
 
 .promo-form__actions > [role='status']:not(:empty) {
-  margin-block-start: 7px;
+  margin-block-start: 8px;
 }
 
 .promo-submit-error {
-  margin-block-start: 16px;
-  padding: 10px 13px;
-  border-inline-start: 2px solid var(--danger);
+  margin-block-start: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--mint-strong);
+  border-inline-start: 3px solid var(--danger);
+  border-radius: var(--radius-field);
   background: var(--mint);
   color: var(--danger);
-  font-size: 0.84375rem;
+  font-size: var(--type-control);
   overflow-wrap: anywhere;
 }
 
+/* ---------- After sending ---------- */
 .promo-confirmation {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 14px;
-  padding-block: clamp(8px, 2vw, 24px);
+  padding-block: clamp(12px, 3vw, 32px);
+  text-align: center;
 }
 
 .promo-confirmation__mark {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line-strong);
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: var(--cream);
-  color: var(--promo-burgundy);
+  background: #e7f3ea;
+  color: #2f6b3a;
 }
 
 .promo-confirmation h2 {
-  font-size: clamp(1.5rem, 1.32rem + 0.8vw, 2rem);
+  font-size: var(--type-section);
 }
 
 .promo-confirmation h2:focus {
@@ -352,28 +383,30 @@
 }
 
 .promo-confirmation > p {
-  max-width: 56ch;
+  max-width: 50ch;
   color: var(--ink-soft);
 }
 
 .promo-confirmation__receipt {
   display: grid;
-  gap: 11px;
-  width: 100%;
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-field);
-  background: var(--cream);
+  gap: 12px;
+  width: min(100%, 420px);
+  margin: 4px 0 0;
+  padding: 14px 18px;
+  border: 1px solid var(--promo-line);
+  border-radius: var(--radius-panel);
+  background: var(--promo-cream);
+  text-align: left;
 }
 
 .promo-confirmation__receipt dt {
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: var(--type-meta);
 }
 
 .promo-confirmation__receipt dd {
   margin: 0;
+  color: var(--ink);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -381,7 +414,8 @@
 .promo-confirmation__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  justify-content: center;
+  gap: 4px 24px;
 }
 
 .promo-confirmation__actions :is(a, button) {
@@ -392,37 +426,40 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--promo-burgundy);
-  font-size: 0.875rem;
+  color: var(--forest);
+  font: inherit;
+  font-size: 0.9375rem;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
+/* ---------- The summary beside the form ---------- */
 .promo-aside {
-  --promo-notch-bg: var(--ivory);
-  padding: clamp(15px, 1.85vw, 24px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: var(--ivory);
+  --promo-notch-bg: var(--white);
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--promo-line);
+  border-radius: 12px;
+  background: var(--white);
 }
 
 .promo-aside h2 {
-  margin-block: 19px 10px;
-  color: var(--promo-burgundy);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  text-wrap: initial;
+  margin-block: 20px 12px;
+  color: var(--forest-ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .promo-aside ul {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  color: var(--promo-copy);
+  font-size: var(--type-control);
+  line-height: 1.5;
   list-style: none;
 }
 
@@ -430,69 +467,72 @@
 .promo-guidelines__list li {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
 }
 
-.promo-aside li svg,
-.promo-guidelines__list svg {
+.promo-aside li svg {
   flex: none;
-  margin-block-start: 1px;
-  color: var(--promo-burgundy);
+  margin-block-start: 2px;
+  color: var(--brand-red);
 }
 
+/* ---------- Sample coupon ---------- */
 .promo-voucher {
   --promo-stub: 24%;
-  --promo-perforation: color-mix(in srgb, var(--gold) 82%, var(--promo-burgundy));
+  --promo-perforation: color-mix(in srgb, var(--gold) 70%, var(--white));
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--promo-stub);
   grid-template-areas: 'body stub' 'caption stub';
   margin: 0;
   border: 1px solid var(--promo-perforation);
-  border-radius: 5px;
-  background: var(--cream);
-  color: var(--promo-burgundy);
+  border-radius: 10px;
+  background: var(--promo-cream);
+  color: var(--forest-ink);
 }
 
 .promo-voucher__body {
   grid-area: body;
-  padding: clamp(17px, 3vw, 37px) clamp(13px, 2.5vw, 29px) 6px;
+  padding: clamp(18px, 3vw, 36px) clamp(14px, 2.5vw, 28px) 6px;
 }
 
 .promo-voucher__brand {
   color: var(--gold-deep);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.095em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .promo-voucher__title {
   margin-block-start: 4px;
-  font-family: var(--promo-font-heading);
-  font-size: clamp(1.25rem, 0.94rem + 1.5vw, 2.125rem);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 0.94rem + 1.3vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: var(--type-heading-tracking);
 }
 
 .promo-voucher code {
   display: inline-block;
   max-width: 100%;
-  margin-block-start: 13px;
-  padding: 4px 8px;
-  border: 1px solid var(--promo-perforation);
-  background: var(--gold-soft);
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: clamp(0.8125rem, 0.65rem + 0.45vw, 1.05rem);
+  margin-block-start: 14px;
+  padding: 5px 10px;
+  border: 1px dashed var(--gold);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--forest-ink);
+  font-family: var(--font);
+  font-size: clamp(0.8125rem, 0.68rem + 0.4vw, 1rem);
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.1em;
 }
 
 .promo-voucher figcaption {
   grid-area: caption;
-  padding: 0 clamp(13px, 2.5vw, 29px) clamp(17px, 3vw, 33px);
+  padding: 0 clamp(14px, 2.5vw, 28px) clamp(18px, 3vw, 32px);
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: var(--type-meta);
 }
 
 .promo-voucher__stub {
@@ -500,18 +540,18 @@
   grid-area: stub;
   place-items: center;
   border-inline-start: 1px dashed var(--promo-perforation);
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
-  background: var(--promo-burgundy);
-  color: var(--gold-soft);
+  border-start-end-radius: 9px;
+  border-end-end-radius: 9px;
+  background: var(--forest);
+  color: var(--white);
 }
 
 .promo-voucher__stub span {
   display: grid;
   place-items: center;
-  width: min(64%, 51px);
+  width: min(64%, 52px);
   aspect-ratio: 1;
-  border: 1px solid var(--gold);
+  border: 1px solid rgb(255 255 255 / 0.55);
   border-radius: 50%;
 }
 
@@ -519,6 +559,7 @@
   max-width: 68%;
 }
 
+/* The two punched notches either end of the perforation. */
 .promo-voucher::before,
 .promo-voucher::after {
   position: absolute;
@@ -527,7 +568,7 @@
   width: 14px;
   height: 7px;
   border: 1px solid var(--promo-perforation);
-  background: var(--promo-notch-bg);
+  background: var(--promo-notch-bg, var(--white));
   translate: 50% 0;
   content: '';
 }
@@ -545,205 +586,253 @@
 }
 
 .promo-voucher--compact .promo-voucher__body {
-  padding: 13px 12px 5px;
+  padding: 14px 14px 6px;
 }
 
 .promo-voucher--compact .promo-voucher__title {
-  font-size: clamp(1.125rem, 0.85rem + 0.56vw, 1.35rem);
+  font-size: clamp(1.125rem, 0.9rem + 0.5vw, 1.3125rem);
 }
 
 .promo-voucher--compact code {
-  margin-block-start: 9px;
+  margin-block-start: 10px;
   font-size: 0.8125rem;
 }
 
 .promo-voucher--compact figcaption {
-  padding: 0 12px 13px;
-  font-size: 0.6875rem;
+  padding: 0 14px 14px;
+  font-size: 0.75rem;
 }
 
-.promo-section {
-  padding-block: clamp(30px, 4.4vw, 58px);
-}
-
-.promo-heading {
-  font-size: clamp(1.5rem, 1.24rem + 1vw, 2.125rem);
-  line-height: 1.18;
-}
-
-.promo-lead {
-  margin-block-start: 7px;
-  color: var(--ink-soft);
-}
-
+/* ---------- How it works: the home page's numbered badges ---------- */
 .promo-steps {
-  --promo-step-gap: clamp(14px, 2vw, 26px);
+  --promo-step-gap: clamp(16px, 2.4vw, 32px);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--promo-step-gap);
-  margin: 23px 0 0;
+  margin: clamp(24px, 3vw, 40px) 0 0;
   padding: 0;
   list-style: none;
-}
-
-.promo-steps li:not(:last-child)::before {
-  position: absolute;
-  inset: 18px calc(-1 * var(--promo-step-gap)) auto 18px;
-  height: 1px;
-  background: var(--line-strong);
-  content: '';
+  text-align: center;
 }
 
 .promo-steps li {
   position: relative;
+  display: grid;
+  justify-items: center;
   min-width: 0;
+}
+
+/* A dotted line joining each badge to the next (8px clear of both 64px badges). */
+.promo-steps li:not(:last-child)::before {
+  position: absolute;
+  inset: 32px calc(40px - 50% - var(--promo-step-gap)) auto calc(50% + 40px);
+  border-block-start: 2px dotted var(--promo-line);
+  content: '';
 }
 
 .promo-steps__number {
   position: relative;
   display: grid;
   place-items: center;
-  width: 37px;
-  height: 37px;
-  margin-block-end: 11px;
-  border: 1px solid var(--line-strong);
+  width: 64px;
+  height: 64px;
+  margin-block-end: 14px;
+  border: 2px solid var(--white);
   border-radius: 50%;
-  background: var(--cream);
-  color: var(--promo-burgundy);
-  font-family: var(--promo-font-heading);
-  font-size: 0.9375rem;
+  background: linear-gradient(140deg, #fff1d1, #fae0d6);
+  color: var(--promo-red);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
+  box-shadow: 0 0 0 1px var(--promo-line), 0 10px 22px -14px rgb(98 55 27 / 0.5);
 }
 
 .promo-steps h3,
 .promo-examples h3 {
-  color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  text-wrap: initial;
+  color: var(--forest-ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .promo-steps p,
 .promo-examples li p {
-  margin-block-start: 5px;
+  max-width: 30ch;
+  margin: 6px auto 0;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--type-control);
   line-height: 1.55;
 }
 
+/* ---------- The reward band ---------- */
 .promo-reward {
-  --promo-notch-bg: var(--ivory);
-  border-block: 1px solid var(--line);
-  background: var(--ivory);
+  --promo-notch-bg: var(--promo-cream);
+  border-block: 1px solid var(--promo-line);
+  background: var(--promo-cream);
 }
 
 .promo-reward__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(24px, 5vw, 70px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
   align-items: center;
 }
 
+.promo-reward .promo-heading,
+.promo-reward .promo-lead {
+  margin-inline: 0;
+  text-align: left;
+}
+
 .promo-reward .promo-heading {
-  max-width: 24ch;
+  max-width: 22ch;
+}
+
+.promo-reward .promo-voucher {
+  --promo-notch-bg: var(--promo-cream);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
 }
 
 .promo-delivery {
   display: grid;
-  gap: 8px;
-  margin: 13px 0 0;
+  gap: 10px;
+  margin: 18px 0 0;
   padding-inline-start: 1.4em;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  color: var(--promo-copy);
+  font-size: 0.9375rem;
+  line-height: 1.6;
 }
 
 .promo-delivery li {
-  padding-inline-start: 3px;
+  padding-inline-start: 4px;
 }
 
 .promo-delivery li::marker {
-  color: var(--promo-burgundy);
+  color: var(--brand-red);
   font-weight: 700;
 }
 
+/* ---------- What to share: three cards ---------- */
 .promo-examples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2.3vw, 28px);
-  margin: 20px 0 16px;
+  gap: var(--home-gap, clamp(16px, 2vw, 24px));
+  margin: clamp(24px, 3vw, 40px) 0 20px;
   padding: 0;
   list-style: none;
 }
 
 .promo-examples li {
-  padding-block-start: 11px;
-  border-block-start: 1px solid var(--line-strong);
+  padding: clamp(18px, 2.2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.promo-examples li p {
+  max-width: none;
+  margin-inline: 0;
 }
 
 .promo-examples h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.promo-examples .promo-social-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sand);
 }
 
 .promo-examples__ideas {
+  max-width: 44rem;
+  margin-inline: auto;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  text-align: center;
 }
 
 .promo-examples__note {
-  margin-block-start: 13px;
-  padding: 10px 13px;
-  border-inline-start: 2px solid var(--gold);
-  background: var(--cream);
-  color: var(--promo-burgundy);
-  font-size: 0.875rem;
-  font-weight: 600;
+  max-width: 44rem;
+  margin: 16px auto 0;
+  padding: 12px 18px;
+  border: 1px solid var(--promo-line);
+  border-radius: var(--radius-panel);
+  background: var(--promo-cream);
+  color: var(--promo-brown);
+  font-size: var(--type-control);
+  font-weight: 500;
+  text-align: center;
 }
 
+/* ---------- Before you submit ---------- */
 .promo-guidelines {
-  border-block: 1px solid var(--line);
-  background: var(--cream);
+  border-block: 1px solid var(--promo-line);
+  background: var(--promo-cream);
 }
 
 .promo-guidelines__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px clamp(16px, 3vw, 40px);
-  margin: 17px 0 0;
+  gap: 14px clamp(20px, 4vw, 56px);
+  max-width: 60rem;
+  margin: clamp(24px, 3vw, 36px) auto 0;
   padding: 0;
-  color: var(--ink-soft);
+  color: var(--promo-copy);
   list-style: none;
 }
 
 .promo-guidelines__list svg {
-  margin-block-start: 4px;
-  color: var(--gold-deep);
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-block-start: 1px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #e7f3ea;
+  color: #2f6b3a;
 }
 
+/* ---------- Good to know: the home page's bordered accordion ---------- */
 .promo-faq {
-  max-width: 800px;
+  max-width: 50rem;
 }
 
 .promo-faq__list {
-  margin-block-start: 15px;
-  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  margin-block-start: clamp(24px, 3vw, 36px);
 }
 
 .promo-faq details {
-  border-block-end: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  transition: border-color var(--promo-transition);
+}
+
+.promo-faq details[open] {
+  border-color: var(--promo-line);
+  background: var(--promo-cream);
 }
 
 .promo-faq summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 9px 6px 9px 0;
-  color: var(--ink);
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 18px;
+  border-radius: inherit;
+  color: var(--promo-brown);
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.4;
   list-style: none;
@@ -754,10 +843,15 @@
   display: none;
 }
 
+.promo-faq summary:focus-visible {
+  outline: 2px solid var(--promo-red);
+  outline-offset: 3px;
+}
+
 .promo-faq__icon {
   display: grid;
   place-items: center;
-  color: var(--promo-burgundy);
+  color: var(--promo-red);
 }
 
 .promo-faq details:not([open]) .promo-faq__icon svg:last-child,
@@ -767,14 +861,20 @@
 
 .promo-faq details p {
   max-width: 66ch;
-  padding: 0 21px 13px 0;
-  color: var(--ink-soft);
+  padding: 0 18px 18px;
+  color: var(--promo-copy);
 }
 
+.promo-faq details p a {
+  color: var(--forest);
+  font-weight: 600;
+}
+
+/* ---------- Support strip ---------- */
 .promo-support {
-  padding-block: 19px;
-  border-block: 1px solid var(--line);
-  background: var(--cream);
+  padding-block: clamp(24px, 3vw, 36px);
+  background: var(--forest-ink);
+  color: var(--white);
 }
 
 .promo-support__layout {
@@ -782,51 +882,73 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 9px 20px;
+  gap: 12px 24px;
 }
 
 .promo-support h2 {
-  font-size: clamp(1.25rem, 1.14rem + 0.48vw, 1.5rem);
+  color: var(--white);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
 }
 
 .promo-support p {
   margin-block-start: 4px;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.78);
+  font-size: var(--type-control);
 }
 
 .promo-support a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
+  gap: 8px;
+  min-height: 48px;
   max-width: 100%;
-  color: var(--promo-burgundy);
-  font-size: 0.875rem;
-  font-weight: 650;
+  padding: 0 20px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--radius-btn);
+  color: var(--white);
+  font-size: var(--type-control);
+  font-weight: 600;
   overflow-wrap: anywhere;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  transition: background-color var(--promo-transition), border-color var(--promo-transition);
 }
 
 .promo-support a svg {
   flex: none;
 }
 
+.promo-support a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 @media (hover: hover) {
-  .promo-platform:not(:has(input:disabled)):hover {
-    border-color: var(--promo-burgundy);
+  .promo-platform:not(:has(input:disabled)):not(:has(input:checked)):hover {
+    border-color: var(--forest);
   }
 
-  .promo-submit:not(:disabled):hover {
-    background: var(--forest-deep);
+  .promo-examples li:hover {
+    border-color: var(--promo-line);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
   }
 
   .promo-faq summary:hover {
-    color: var(--promo-burgundy);
+    color: var(--brand-red);
+  }
+
+  .promo-confirmation__actions :is(a, button):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .promo-support a:hover {
+    border-color: var(--white);
+    background: rgb(255 255 255 / 0.1);
   }
 }
 
-@media (max-width: 880px) {
+@media (max-width: 960px) {
   .promo-entry__grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -834,7 +956,7 @@
   .promo-aside {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    column-gap: 16px;
+    column-gap: 20px;
     align-content: start;
   }
 
@@ -843,7 +965,16 @@
   }
 
   .promo-aside h2 {
-    margin-block: 1px 8px;
+    margin-block: 2px 10px;
+  }
+
+  .promo-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+
+  .promo-steps li::before {
+    display: none;
   }
 }
 
@@ -854,10 +985,6 @@
 }
 
 @media (max-width: 670px) {
-  .promo-intro {
-    max-width: 41ch;
-  }
-
   .promo-fields,
   .promo-aside,
   .promo-reward__layout,
@@ -867,11 +994,11 @@
   }
 
   .promo-aside {
-    row-gap: 10px;
+    row-gap: 12px;
   }
 
   .promo-aside h2 {
-    margin: 3px 0 0;
+    margin: 4px 0 0;
   }
 
   .promo-aside .promo-voucher {
@@ -881,37 +1008,50 @@
 
   .promo-submit {
     width: 100%;
+    min-width: 0;
   }
 
+  /* Phones: badges down the left with the text beside them, as on the home page. */
   .promo-steps {
-    --promo-step-gap: 16px;
     grid-template-columns: minmax(0, 1fr);
-    margin-block-start: 19px;
-  }
-
-  .promo-steps li:not(:last-child)::before {
-    inset: 18px auto calc(-1 * var(--promo-step-gap) - 18px) 18px;
-    width: 1px;
-    height: auto;
+    row-gap: 20px;
+    text-align: left;
   }
 
   .promo-steps li {
-    display: grid;
-    grid-template-columns: 37px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
+    justify-items: start;
     align-items: start;
-    gap: 12px;
+    column-gap: 16px;
   }
 
   .promo-steps__number {
+    width: 56px;
+    height: 56px;
     margin: 0;
   }
 
   .promo-steps li div {
-    padding-block-start: 2px;
+    padding-block-start: 6px;
+  }
+
+  .promo-steps p {
+    max-width: none;
+    margin-inline: 0;
   }
 
   .promo-reward__preview {
     width: min(100%, 420px);
+  }
+
+  .promo-support__layout {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .promo-support a {
+    justify-content: center;
   }
 }
 
@@ -919,17 +1059,17 @@
   .promo-platform {
     flex-direction: column;
     justify-content: center;
-    gap: 3px;
-    min-height: 59px;
-    padding: 6px 3px;
+    gap: 4px;
+    min-height: 64px;
+    padding: 8px 4px;
     text-align: center;
   }
 
   .promo-platform__check {
     position: absolute;
-    inset: 5px 5px auto auto;
-    width: 13px;
-    height: 13px;
+    inset: 6px 6px auto auto;
+    width: 14px;
+    height: 14px;
   }
 
   .promo-platform__check svg {
@@ -942,12 +1082,12 @@
   .promo-steps.promo-revealed li,
   .promo-reward__preview.promo-revealed,
   .promo-confirmation {
-    animation: promo-reveal 280ms ease both;
+    animation: promo-reveal 320ms var(--ease) both;
   }
 
-  .promo-steps.promo-revealed li:nth-child(2) { animation-delay: 40ms; }
-  .promo-steps.promo-revealed li:nth-child(3) { animation-delay: 80ms; }
-  .promo-steps.promo-revealed li:nth-child(4) { animation-delay: 120ms; }
+  .promo-steps.promo-revealed li:nth-child(2) { animation-delay: 60ms; }
+  .promo-steps.promo-revealed li:nth-child(3) { animation-delay: 120ms; }
+  .promo-steps.promo-revealed li:nth-child(4) { animation-delay: 180ms; }
 
   @supports (interpolate-size: allow-keywords) and selector(::details-content) {
     .promo-faq details {
@@ -974,6 +1114,10 @@
   .promo-spinner {
     animation: none;
   }
+
+  .promo-examples li {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
@@ -998,6 +1142,6 @@
 }
 
 @keyframes promo-reveal {
-  from { opacity: 0; transform: translateY(5px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
