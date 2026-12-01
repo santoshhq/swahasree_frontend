@@ -46,6 +46,7 @@ import {
   RemoveFormatting,
   Rows3,
   Settings,
+  Share2,
   ShieldCheck,
   SquarePlay,
   Store,
@@ -100,6 +101,7 @@ export const AlertIcon = ({ size = 20, className }: P) => <CircleAlert size={siz
 export const EyeIcon = ({ size = 18, className }: P) => <Eye size={size} strokeWidth={1.9} className={className} aria-hidden />
 export const EyeOffIcon = ({ size = 18, className }: P) => <EyeOff size={size} strokeWidth={1.9} className={className} aria-hidden />
 export const ShieldIcon = ({ size = 20, className }: P) => <ShieldCheck size={size} strokeWidth={1.9} className={className} aria-hidden />
+export const PromotionsIcon = ({ size = 20, className }: P) => <Share2 size={size} strokeWidth={1.9} className={className} aria-hidden />
 export const EnquiriesIcon = ({ size = 20, className }: P) => <Inbox size={size} strokeWidth={1.9} className={className} aria-hidden />
 export const MailIcon = ({ size = 18, className }: P) => <Mail size={size} strokeWidth={1.9} className={className} aria-hidden />
 export const PhoneIcon = ({ size = 18, className }: P) => <Phone size={size} strokeWidth={1.9} className={className} aria-hidden />

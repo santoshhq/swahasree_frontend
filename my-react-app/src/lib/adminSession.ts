@@ -8,7 +8,7 @@ const KEY = 'swahasree_admin_session'
 export type ManagerAction = 'view' | 'create' | 'edit' | 'delete'
 export type ManagerSection =
   | 'dashboard' | 'customers' | 'orders' | 'reviews' | 'products'
-  | 'categories' | 'coupons' | 'offers' | 'free_shipping' | 'banners' | 'announcements' | 'enquiries' | 'blogs'
+  | 'categories' | 'coupons' | 'offers' | 'free_shipping' | 'banners' | 'announcements' | 'enquiries' | 'blogs' | 'promotions'
 export type ManagerPermissions = Partial<Record<ManagerSection, Partial<Record<ManagerAction, boolean>>>>
 
 // role "admin": the store owner, allowed everything. role "manager": staff, allowed what permissions say.

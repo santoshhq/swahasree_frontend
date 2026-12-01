@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { ManagerAction, ManagerPermissions, ManagerSection } from '../../lib/adminSession'
 import {
-  AnnouncementIcon, BlogIcon, BoxIcon, CustomersIcon, DashboardIcon, EnquiriesIcon, FreeShippingIcon, ImageIcon, OffersIcon, OrdersIcon, ReviewsIcon, TagIcon, TicketIcon,
+  AnnouncementIcon, BlogIcon, BoxIcon, CustomersIcon, DashboardIcon, EnquiriesIcon, FreeShippingIcon, ImageIcon, OffersIcon, OrdersIcon, PromotionsIcon, ReviewsIcon, TagIcon, TicketIcon,
 } from './AdminIcons'
 
 export const ACTIONS: ManagerAction[] = ['view', 'create', 'edit', 'delete']
@@ -24,6 +24,7 @@ export const SECTION_GROUPS: { heading: string; sections: SectionInfo[] }[] = [
     { key: 'offers', label: 'Offers', icon: OffersIcon, actions: ACTIONS },
     { key: 'free_shipping', label: 'Free shipping', icon: FreeShippingIcon, actions: ACTIONS },
     { key: 'enquiries', label: 'Bulk order enquiries', icon: EnquiriesIcon, actions: ['view', 'edit', 'delete'], note: 'Edit: mark as read' },
+    { key: 'promotions', label: 'Promotion enquiries', icon: PromotionsIcon, actions: ['view', 'edit', 'delete'], note: 'Edit: mark as read, approve, reject' },
   ] },
   { heading: 'Catalogue', sections: [
     { key: 'products', label: 'Products', icon: BoxIcon, actions: ACTIONS, note: 'Edit includes price and stock' },

@@ -51,6 +51,7 @@ const CouponFormPage = lazy(() => import('./pages/admin/CouponFormPage').then((m
 const CouponsPage = lazy(() => import('./pages/admin/CouponsPage').then((module) => ({ default: module.CouponsPage })))
 const CustomersPage = lazy(() => import('./pages/admin/CustomersPage').then((module) => ({ default: module.CustomersPage })))
 const DashboardPage = lazy(() => import('./pages/admin/DashboardPage').then((module) => ({ default: module.DashboardPage })))
+const PromotionsPage = lazy(() => import('./pages/admin/PromotionsPage').then((module) => ({ default: module.PromotionsPage })))
 const EnquiriesPage = lazy(() => import('./pages/admin/EnquiriesPage').then((module) => ({ default: module.EnquiriesPage })))
 const FreeShippingPage = lazy(() => import('./pages/admin/FreeShippingPage').then((module) => ({ default: module.FreeShippingPage })))
 const OfferFormPage = lazy(() => import('./pages/admin/OfferFormPage').then((module) => ({ default: module.OfferFormPage })))
@@ -193,6 +194,7 @@ export default function App() {
             <Route path="offers/:offerId/edit" element={<OfferFormPage />} />
             <Route path="free-shipping" element={<FreeShippingPage />} />
             <Route path="enquiries" element={<EnquiriesPage />} />
+            <Route path="promotions" element={<PromotionsPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="banners" element={<BannersPage />} />
             <Route path="announcements" element={<AnnouncementsPage />} />

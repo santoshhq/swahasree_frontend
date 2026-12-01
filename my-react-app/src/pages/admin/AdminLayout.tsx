@@ -3,7 +3,9 @@ import { Bell, ChevronDown } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { BRAND_LOGO as logo, BRAND_LOGO_SIZE, BRAND_MARK } from '../../lib/brand'
 import { AdminAccessContext, allowed, type AdminAccess } from '../../lib/adminAccess'
-import { ENQUIRIES_CHANGED_EVENT, getManagerMe, getNewReviewCount, getUnreadEnquiryCount, REVIEWS_SEEN_EVENT } from '../../lib/adminApi'
+import {
+  ENQUIRIES_CHANGED_EVENT, getManagerMe, getNewReviewCount, getUnopenedPromotionCount, getUnreadEnquiryCount, PROMOTIONS_CHANGED_EVENT, REVIEWS_SEEN_EVENT,
+} from '../../lib/adminApi'
 import {
   clearAdminSession, getAdminSession, signInPath, updateManagerPermissions,
   type ManagerAction, type ManagerPermissions, type ManagerSection,
@@ -14,14 +16,14 @@ import '../../admin.css'
 import '../../styles/admin-theme.css'
 import {
   AddBoxIcon, AnnouncementIcon, BlogIcon, BoxIcon, CloseIcon, CollapseIcon, CustomersIcon, EnquiriesIcon, FreeShippingIcon, OffersIcon, DashboardIcon, ImageIcon, LockKeyIcon, LogoutIcon,
-  ManagersIcon, MenuIcon, ProfileIcon, OrdersIcon, ReviewsIcon, SettingsIcon, StoreIcon, TagIcon, TicketIcon,
+  ManagersIcon, MenuIcon, ProfileIcon, OrdersIcon, PromotionsIcon, ReviewsIcon, SettingsIcon, StoreIcon, TagIcon, TicketIcon,
 } from './AdminIcons'
 import { ConfirmDialog } from './AdminUi'
 
 // badge: which live count to show beside the item, if any.
 // section/action: what a manager needs ticked to see the item. ownerOnly: never shown to managers.
 type Item = {
-  to: string; label: string; icon: ReactNode; end?: boolean; badge?: 'reviews' | 'enquiries'
+  to: string; label: string; icon: ReactNode; end?: boolean; badge?: 'reviews' | 'enquiries' | 'promotions'
   section?: ManagerSection; action?: ManagerAction; ownerOnly?: boolean
 }
 
@@ -34,6 +36,7 @@ const MENU: { heading?: string; items: Item[] }[] = [
     { to: '/admin/offers', label: 'Offers', icon: <OffersIcon />, section: 'offers' },
     { to: '/admin/free-shipping', label: 'Free shipping', icon: <FreeShippingIcon />, section: 'free_shipping' },
     { to: '/admin/enquiries', label: 'Bulk order enquiries', icon: <EnquiriesIcon />, badge: 'enquiries', section: 'enquiries' },
+    { to: '/admin/promotions', label: 'Promotion enquiries', icon: <PromotionsIcon />, badge: 'promotions', section: 'promotions' },
   ] },
   { heading: 'Catalogue', items: [
     { to: '/admin/products', label: 'Products', icon: <BoxIcon />, end: true, section: 'products' },
@@ -65,6 +68,7 @@ const PAGE_RULES: [RegExp, ManagerSection | 'owner' | 'manager', ManagerAction][
   [/^\/admin\/offers/, 'offers', 'view'],
   [/^\/admin\/free-shipping/, 'free_shipping', 'view'],
   [/^\/admin\/enquiries/, 'enquiries', 'view'],
+  [/^\/admin\/promotions/, 'promotions', 'view'],
   [/^\/admin\/products\/new/, 'products', 'create'],
   [/^\/admin\/products\/[^/]+\/edit/, 'products', 'edit'],
   [/^\/admin\/products/, 'products', 'view'],
@@ -152,7 +156,8 @@ export function AdminLayout() {
   const access: AdminAccess = { isOwner: !isManager, permissions }
   const newReviews = useBadgeCount(getNewReviewCount, REVIEWS_SEEN_EVENT, true, pathname, !!session && allowed(access, 'reviews'))
   const unreadEnquiries = useBadgeCount(getUnreadEnquiryCount, ENQUIRIES_CHANGED_EVENT, false, pathname, !!session && allowed(access, 'enquiries'))
-  const badges = { reviews: newReviews, enquiries: unreadEnquiries }
+  const newPromotions = useBadgeCount(getUnopenedPromotionCount, PROMOTIONS_CHANGED_EVENT, false, pathname, !!session && allowed(access, 'promotions'))
+  const badges = { reviews: newReviews, enquiries: unreadEnquiries, promotions: newPromotions }
 
   // Each page starts at the top. (The phone drawer closes from the menu click itself.)
   useEffect(() => {
@@ -194,10 +199,10 @@ export function AdminLayout() {
       ?? (/^\/admin\/products\/[^/]+\/edit/.test(ownerPath) ? 'Edit product' : 'Admin')
   const roleLabel = isManager ? 'Store Manager' : 'Administrator'
   const accountName = (isManager && session.loginId) || session.email
-  // Notifications: unread enquiries first, then new reviews; only the ones this person may open.
-  const notificationCount = badges.enquiries + badges.reviews
-  const notificationsTo = badges.enquiries > 0 ? '/admin/enquiries' : badges.reviews > 0 ? '/admin/reviews' : null
-  const canSeeNotifications = allowed(access, 'enquiries') || allowed(access, 'reviews')
+  // Notifications: unread enquiries first, then new promotions, then new reviews; only the ones this person may open.
+  const notificationCount = badges.enquiries + badges.promotions + badges.reviews
+  const notificationsTo = badges.enquiries > 0 ? '/admin/enquiries' : badges.promotions > 0 ? '/admin/promotions' : badges.reviews > 0 ? '/admin/reviews' : null
+  const canSeeNotifications = allowed(access, 'enquiries') || allowed(access, 'promotions') || allowed(access, 'reviews')
 
   const toggleCollapsed = () => {
     writeStored(COLLAPSED_KEY, !collapsed)
@@ -309,7 +314,7 @@ export function AdminLayout() {
                 notificationsTo ? (
                   <Link to={panel(notificationsTo, session)} className="admin-topbar__bell"
                     aria-label={`${notificationCount} new ${notificationCount === 1 ? 'notification' : 'notifications'}`}
-                    title={[badges.enquiries && `${badges.enquiries} unread enquiries`, badges.reviews && `${badges.reviews} new reviews`].filter(Boolean).join(', ')}>
+                    title={[badges.enquiries && `${badges.enquiries} unread enquiries`, badges.promotions && `${badges.promotions} new promotions`, badges.reviews && `${badges.reviews} new reviews`].filter(Boolean).join(', ')}>
                     <Bell size={19} aria-hidden />
                     <span className="admin-topbar__bell-count">{notificationCount > 99 ? '99+' : notificationCount}</span>
                   </Link>

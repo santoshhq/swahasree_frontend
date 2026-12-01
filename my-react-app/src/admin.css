@@ -4403,6 +4403,186 @@ img.category-name__avatar,
   }
 }
 
+/* Promotion enquiries (PromotionsPage.tsx): the enquiry cards, plus platform icons, post links and review. */
+.promo-toolbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.promo-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.promo-toolbar__filters .admin-search {
+  min-width: min(100%, 260px);
+}
+
+.promo-select {
+  margin-bottom: 12px;
+}
+
+.promo-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.promo-card__order {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.promo-card__order::before {
+  margin-right: 10px;
+  color: var(--line-strong);
+  content: '·';
+}
+
+.promo-card__platforms {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.promo-card__platforms span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--admin-bg);
+  color: var(--forest);
+}
+
+.promo-status--new {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.promo-status--pending {
+  background: var(--gold-soft);
+  color: #7a4b00;
+}
+
+.promo-status--approved {
+  background: #e7f3ea;
+  color: #25543a;
+}
+
+.promo-status--rejected {
+  background: #f1eded;
+  color: var(--ink-soft);
+}
+
+.enquiry-card__contact .promo-card__order-link {
+  font-weight: 500;
+}
+
+.promo-links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promo-links li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+}
+
+.promo-links__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--mint);
+  color: var(--forest);
+}
+
+.promo-links__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.promo-links__text strong {
+  font-size: 0.875rem;
+}
+
+.promo-links__text span {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.promo-links__open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.promo-review {
+  display: grid;
+  gap: 6px;
+}
+
+.promo-review label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.promo-review label span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.promo-review textarea {
+  resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .promo-card__platforms {
+    display: none;
+  }
+
+  .promo-toolbar__filters,
+  .promo-toolbar__filters .admin-search,
+  .promo-toolbar__filters .toolbar__select {
+    width: 100%;
+  }
+
+  .promo-links li {
+    flex-wrap: wrap;
+  }
+
+  .promo-links__open {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* Orders list: "Showing 1-10 of 84", the page buttons and the page size. */
 .orders-pager {
   display: flex;

@@ -383,6 +383,66 @@ export const deleteEnquiries = (enquiryIds: string[]) =>
 // The layout listens for this to refresh the badge straight away after one is read or deleted.
 export const ENQUIRIES_CHANGED_EVENT = 'swahasree:enquiries-changed'
 
+// ---------- Promotion enquiries ----------
+
+// Sent from the shop's Promote us page: a customer's social media posts about one of their orders.
+// review_status: the team checks the posts, approves (then sends a coupon) or rejects.
+export type PromotionPlatform = 'youtube' | 'instagram' | 'facebook'
+export type PromotionReviewStatus = 'pending' | 'approved' | 'rejected'
+
+export type AdminPromotion = {
+  promotion_id: string
+  full_name: string
+  email_id: string
+  mobile_number: string
+  order_id: string
+  platforms: { platform: PromotionPlatform; link: string }[]
+  review_status: PromotionReviewStatus
+  admin_note: string | null
+  is_opened: boolean
+  created_at: string
+  reviewed_at: string | null
+}
+
+export type PromotionTab = 'all' | PromotionReviewStatus
+export type PromotionCounts = Record<PromotionTab, number>
+
+// Newest first. counts: each tab's total for the current platform and search.
+export const getAdminPromotions = (
+  q: { review_status: PromotionTab; platform?: PromotionPlatform; search?: string; page: number; limit: number },
+  signal?: AbortSignal,
+) =>
+  adminRequest<{
+    data: AdminPromotion[]
+    pagination: { current_page: number; limit: number; total_promotions: number; total_pages: number }
+    counts: PromotionCounts
+  }>(`/admin/product-promotions/all${query(q)}`, { signal })
+
+// The red number on "Promotion enquiries" in the admin menu.
+export const getUnopenedPromotionCount = (signal?: AbortSignal) =>
+  adminRequest<{ count: number }>('/admin/product-promotions/unopened-count', { signal })
+
+export const markPromotionOpened = (promotionId: string) =>
+  adminRequest<{ message: string; is_opened: boolean }>(`/admin/product-promotions/${encodeURIComponent(promotionId)}/opened`, { method: 'PATCH' })
+
+export const setPromotionStatus = (promotionId: string, reviewStatus: PromotionReviewStatus, adminNote: string | null) =>
+  adminRequest<{ message: string; data: AdminPromotion }>(`/admin/product-promotions/${encodeURIComponent(promotionId)}/status`, {
+    method: 'PATCH',
+    body: { review_status: reviewStatus, admin_note: adminNote },
+  })
+
+export const deletePromotion = (promotionId: string) =>
+  adminRequest<{ message: string }>(`/admin/product-promotions/${encodeURIComponent(promotionId)}`, { method: 'DELETE' })
+
+export const deletePromotions = (promotionIds: string[]) =>
+  adminRequest<{ message: string; requested_count: number; deleted_count: number }>('/admin/product-promotions/delete-many', {
+    method: 'POST',
+    body: { promotion_ids: promotionIds },
+  })
+
+// The layout listens for this to refresh the badge straight away after one is opened or deleted.
+export const PROMOTIONS_CHANGED_EVENT = 'swahasree:promotions-changed'
+
 // ---------- Categories ----------
 
 export const getAdminCategories = (signal?: AbortSignal) =>
