@@ -8,8 +8,7 @@ import type { SignInOptions } from '../state/signIn'
 import { GoogleSignInButton } from './GoogleSignInButton'
 import { CartIcon, CloseIcon, GiftIcon, PinIcon, TruckIcon } from './Icons'
 
-// A panel that slides in from the right, like the menu drawer. The native dialog keeps focus
-// inside it and restores focus when the shopper closes it.
+// The native dialog keeps focus inside the panel and restores it when the shopper closes it.
 export function SignInDialog({ open, purpose, from, onClose }: {
   open: boolean
   purpose?: SignInOptions['purpose']
