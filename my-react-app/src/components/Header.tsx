@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { titleCase } from '../lib/display'
 import { plural } from '../lib/format'
 import type { Category } from '../lib/types'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { useAuth } from '../state/auth'
 import { useCart } from '../state/cart'
 import { useSignIn } from '../state/signIn'
@@ -92,6 +93,7 @@ function HeaderBar({ categories, pathname, searchOpen, searchId, searchTrigger, 
   const { count } = useCart()
   const { session } = useAuth()
   const { openSignIn } = useSignIn()
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const [panel, setPanel] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
@@ -150,9 +152,24 @@ function HeaderBar({ categories, pathname, searchOpen, searchId, searchTrigger, 
   const account = session
     ? <NavLink className="site-header__action site-header__account" to="/account" aria-label="My account"><UserIcon /></NavLink>
     : <button type="button" className="site-header__action site-header__account" aria-label="Sign in" aria-haspopup="dialog" onClick={() => openSignIn()}><UserIcon /></button>
+  const search = (
+    <button ref={searchTrigger} type="button" className="site-header__action"
+      aria-label="Search products" aria-expanded={searchOpen} aria-controls={searchOpen ? searchId : undefined} onClick={onToggleSearch}>
+      <SearchIcon size={22} />
+    </button>
+  )
 
   return (
     <div className="site-header__bar header-width" onKeyDown={handleEscape}>
+      {!checkout && !isDesktop && (
+        <div className="site-header__mobile-actions">
+          <button type="button" className="site-header__action" aria-label="Open menu"
+            aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls={drawerId} onClick={openDrawer}>
+            <MenuIcon size={22} />
+          </button>
+          {search}
+        </div>
+      )}
       <StoreLogo className="site-header__logo" />
       {checkout ? (
         <p className="site-header__secure"><LockIcon size={16} /> Secure checkout</p>
@@ -182,25 +199,11 @@ function HeaderBar({ categories, pathname, searchOpen, searchId, searchTrigger, 
         </nav>
       )}
       <div className="site-header__actions">
-        {!checkout && (
-          <>
-            <button ref={searchTrigger} type="button" className="site-header__action"
-              aria-label="Search products" aria-expanded={searchOpen} aria-controls={searchOpen ? searchId : undefined} onClick={onToggleSearch}>
-              <SearchIcon size={22} />
-            </button>
-            {account}
-          </>
-        )}
+        {!checkout && isDesktop && <>{search}{account}</>}
         <NavLink to="/cart" className="site-header__action" aria-label={count > 0 ? `Cart, ${plural(count, 'item')}` : 'Cart, empty'}>
           <CartIcon />
           {count > 0 && <span className="site-header__badge" aria-hidden>{count > 99 ? '99+' : count}</span>}
         </NavLink>
-        {!checkout && (
-          <button type="button" className="site-header__action site-header__menu" aria-label="Open menu"
-            aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls={drawerId} onClick={openDrawer}>
-            <MenuIcon size={22} />
-          </button>
-        )}
       </div>
       {!checkout && (
         <CategoryDrawer ref={drawer} id={drawerId} pathname={pathname} categories={[...primary, ...extra]}

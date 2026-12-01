@@ -51,7 +51,11 @@ export function CheckoutPage() {
 }
 
 // Title, what's in the cart and its price, and the way back to the cart.
-function CheckoutHead({ itemCount, subtotal }: { itemCount: number; subtotal: number }) {
+function CheckoutHead({ itemCount, subtotal, cartLinkDesktopOnly = false }: {
+  itemCount: number
+  subtotal: number
+  cartLinkDesktopOnly?: boolean
+}) {
   return (
     <header className="checkout__head">
       <div>
@@ -62,7 +66,9 @@ function CheckoutHead({ itemCount, subtotal }: { itemCount: number; subtotal: nu
           <span className="checkout__meta-note">Delivery calculated by PIN code</span>
         </p>
       </div>
-      <Link to="/cart" className="checkout__back"><EditIcon size={14} /> Edit cart</Link>
+      <Link to="/cart" className={cartLinkDesktopOnly ? 'checkout__back checkout__back--desktop' : 'checkout__back'}>
+        <EditIcon size={14} /> Edit cart
+      </Link>
     </header>
   )
 }
@@ -407,7 +413,7 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
 
   return (
     <div className="container page checkout">
-      <CheckoutHead itemCount={itemCount} subtotal={subtotal} />
+      <CheckoutHead itemCount={itemCount} subtotal={subtotal} cartLinkDesktopOnly />
 
       <form
         className="checkout-layout"
@@ -505,7 +511,10 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
         </div>
 
         <aside className="summary" aria-label="Order summary">
-          <h2><CartIcon size={20} /> Your order <span className="summary__count">{plural(itemCount, 'item')}</span></h2>
+          <div className="summary__head">
+            <h2><CartIcon size={20} /> Your order <span className="summary__count">{plural(itemCount, 'item')}</span></h2>
+            <Link to="/cart" className="checkout__back summary__edit-cart"><EditIcon size={14} /> Edit cart</Link>
+          </div>
           <SummaryItems items={available} freeItems={freeItems} />
           <OfferNudges nudges={offerPreview?.nudges ?? []} />
 
@@ -631,7 +640,7 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
               : prepaid
                 ? <>You'll pay {money(total)} in Razorpay's secure window. Your order is confirmed once the payment goes through. </>
                 : <>By placing the order you agree to pay {money(total)} in cash on delivery. </>}
-            <Link to="/cart">Edit cart</Link>
+            <Link to="/cart" className="summary__note-edit">Edit cart</Link>
           </p>
           {online && <p className="checkout__secure"><LockIcon size={14} /> Payments are processed securely by Razorpay</p>}
         </aside>
