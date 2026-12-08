@@ -3778,11 +3778,24 @@ a.cart-line__name:hover {
 }
 
 /* Storefront sign-in drawer on desktop and bottom sheet on phones. */
+/* ---------------------------------------------------------
+   Customer sign-in drawer (SignInDialog.tsx, CodeSignIn.tsx)
+   Minimal and calm: white, neutral borders, the brand red only for the main action and links.
+   A side drawer on larger screens, a bottom sheet on phones.
+   --------------------------------------------------------- */
 .signin-dialog {
+  --auth-text: #1a1a1a;
+  --auth-muted: #6b6b6b;
+  --auth-border: #dedede;
+  --auth-border-strong: #b5b5b5;
+  --auth-surface: #f6f6f6;
+  --auth-radius: 10px;
+  --auth-pad: 32px;
+  --auth-focus: color-mix(in srgb, var(--brand-red) 18%, transparent);
   --signin-slide-from: translateX(100%);
   position: fixed;
   inset: 0 0 0 auto;
-  width: min(100vw, 420px);
+  width: min(100vw, 440px);
   max-width: none;
   height: 100%;
   max-height: none;
@@ -3790,13 +3803,13 @@ a.cart-line__name:hover {
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--auth-border);
   background: var(--white);
-  color: var(--ink);
-  box-shadow: -12px 0 32px rgb(34 6 9 / 0.12);
+  color: var(--auth-text);
+  box-shadow: -16px 0 40px rgb(0 0 0 / 0.08);
   font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
   transform: var(--signin-slide-from);
-  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), overlay 260ms allow-discrete, display 260ms allow-discrete;
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1), overlay 280ms allow-discrete, display 280ms allow-discrete;
 }
 
 .signin-dialog[open] {
@@ -3805,11 +3818,11 @@ a.cart-line__name:hover {
 
 .signin-dialog::backdrop {
   background: transparent;
-  transition: background-color 260ms ease, overlay 260ms allow-discrete, display 260ms allow-discrete;
+  transition: background-color 280ms ease, overlay 280ms allow-discrete, display 280ms allow-discrete;
 }
 
 .signin-dialog[open]::backdrop {
-  background: rgb(23 23 23 / 0.4);
+  background: rgb(17 17 17 / 0.45);
 }
 
 @starting-style {
@@ -3834,74 +3847,83 @@ html:has(.signin-dialog[open]) {
   height: 100%;
 }
 
+/* Logo centred, close button on the right. */
 .signin-dialog__header {
+  position: relative;
   display: flex;
+  flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 12px 12px 28px;
-  border-bottom: 1px solid var(--line);
+  justify-content: center;
+  min-height: 72px;
+  padding: 16px 56px;
 }
 
 .signin-dialog__logo {
   width: auto;
-  max-width: 160px;
-  height: 40px;
+  max-width: 150px;
+  height: 36px;
   object-fit: contain;
 }
 
 .signin-dialog__close {
+  position: absolute;
+  top: 50%;
+  right: 14px;
   display: grid;
-  flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50%;
   background: transparent;
-  color: var(--ink-soft);
+  color: var(--auth-muted);
+  transform: translateY(-50%);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .signin-dialog__close:hover {
-  background: var(--sand);
-  color: var(--ink);
+  background: var(--auth-surface);
+  color: var(--auth-text);
+}
+
+.signin-dialog__close:focus-visible {
+  outline: 2px solid var(--auth-text);
+  outline-offset: 2px;
 }
 
 .signin-dialog__body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px 28px;
+  gap: 20px;
+  padding: 24px var(--auth-pad) 28px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .signin-dialog__intro {
   display: grid;
-  gap: 8px;
-}
-
-.signin-dialog__eyebrow {
-  color: var(--forest-deep);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 6px;
 }
 
 .signin-dialog__title {
-  color: var(--ink);
-  font-size: 1.625rem;
+  color: var(--auth-text);
+  font-family: inherit;
+  font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
+/* Focused when the drawer opens (for screen readers), without a visible ring. */
+.signin-dialog__title:focus {
+  outline: none;
+}
+
 .signin-dialog__lead {
-  color: var(--ink-soft);
+  color: var(--auth-muted);
   font-size: 0.9375rem;
   line-height: 1.55;
 }
@@ -3909,17 +3931,17 @@ html:has(.signin-dialog[open]) {
 .signin-dialog__cart {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--cream);
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius);
+  background: var(--auth-surface);
   font-size: 0.875rem;
 }
 
 .signin-dialog__cart svg {
   flex: none;
-  color: var(--forest-deep);
+  color: var(--auth-muted);
 }
 
 .signin-dialog__cart strong {
@@ -3928,119 +3950,304 @@ html:has(.signin-dialog[open]) {
 }
 
 .signin-dialog__expired {
+  padding: 12px 14px;
+  border: 1px solid #f0d9a8;
+  border-radius: var(--auth-radius);
+  background: #fdf8ec;
+  color: var(--auth-text);
   font-size: 0.875rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .signin-dialog__actions {
   display: grid;
-  gap: 10px;
+  gap: 14px;
+}
+
+/* "or" between the code sign-in and Google. */
+.signin-dialog__or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--auth-muted);
+  font-size: 0.8125rem;
+}
+
+.signin-dialog__or::before,
+.signin-dialog__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--auth-border);
+}
+
+/* The Google button, quieter here: the same height and corners as the fields. */
+.signin-dialog .google-signin {
+  min-height: 50px;
+  border-color: var(--auth-border-strong);
+  border-radius: var(--auth-radius);
+  font-family: inherit;
+  font-size: 0.9375rem;
 }
 
 .signin-dialog__note {
-  color: var(--ink-soft);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -4px;
+  color: var(--auth-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
   text-align: center;
 }
 
-.signin-dialog__note a,
-.signin-dialog__continue {
-  color: var(--forest-deep);
+.signin-dialog__note svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.signin-dialog__note a {
+  color: var(--auth-text);
+  text-decoration: underline;
+  text-decoration-color: var(--auth-border-strong);
   text-underline-offset: 3px;
 }
 
-.signin-dialog__perks {
-  display: grid;
-  gap: 14px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-
-.signin-dialog__perks-title {
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.signin-dialog__perks ul {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.signin-dialog__perks li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.signin-dialog__perk-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--cream);
-  color: var(--forest-deep);
-}
-
-.signin-dialog__perks strong {
-  display: block;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.signin-dialog__perks small {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  line-height: 1.45;
+.signin-dialog__note a:hover {
+  text-decoration-color: currentColor;
 }
 
 .signin-dialog__footer {
   display: flex;
+  flex: none;
   justify-content: center;
-  padding: 8px 28px;
-  border-top: 1px solid var(--line);
+  padding: 10px var(--auth-pad);
+  border-top: 1px solid var(--auth-border);
   background: var(--white);
 }
 
 .signin-dialog__continue {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 8px;
+  min-height: 44px;
+  padding: 0 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
+  color: var(--auth-text);
+  font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--auth-border-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 
 .signin-dialog__continue:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
+/* Sign-in with a one-time code (CodeSignIn.tsx): mobile number or email, then the 6-digit code,
+   then (first time only) name and email or mobile. */
+.code-signin {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+
+.code-signin .field {
+  gap: 6px;
+}
+
+.code-signin .field label {
+  color: var(--auth-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.code-signin .field input {
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid var(--auth-border-strong);
+  border-radius: var(--auth-radius);
+  color: var(--auth-text);
+  font-size: 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.code-signin .field input:hover {
+  border-color: var(--auth-muted);
+}
+
+.code-signin .field input:focus {
+  border-color: var(--brand-red);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--auth-focus);
+}
+
+.code-signin .field--error input {
+  border-color: var(--danger);
+}
+
+/* The identifier field: an icon on the left and a label that floats up once there's text. */
+.code-signin__input {
+  position: relative;
+  display: block;
+}
+
+.code-signin__input-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: grid;
+  color: var(--auth-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* .code-signin prefix: these must win over the shared ".code-signin .field input" rule above. */
+.code-signin .code-signin__input input {
+  padding-left: 44px;
+}
+
+.code-signin .code-signin__input--floating input {
+  min-height: 56px;
+  padding: 22px 14px 6px 44px;
+}
+
+.code-signin .code-signin__input--floating label {
+  position: absolute;
+  top: 50%;
+  left: 45px;
+  color: var(--auth-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  transition: transform 0.15s ease, top 0.15s ease, font-size 0.15s ease;
+  pointer-events: none;
+}
+
+.code-signin .code-signin__input--floating input:focus + label,
+.code-signin .code-signin__input--floating input:not(:placeholder-shown) + label {
+  top: 17px;
+  font-size: 0.75rem;
+}
+
+.code-signin .field--error .code-signin__input--floating label {
+  color: var(--danger);
+}
+
+.code-signin__submit {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--auth-radius);
+  background: var(--brand-red);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+}
+
+.code-signin__submit:hover:not(:disabled) {
+  background: var(--forest-deep);
+}
+
+.code-signin__submit:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.code-signin__submit:focus-visible {
+  outline: 2px solid var(--auth-text);
+  outline-offset: 2px;
+}
+
+.code-signin__submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.code-signin__submit[aria-busy='true'] {
+  cursor: progress;
+}
+
+.code-signin__error {
+  color: var(--danger);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.code-signin__sent {
+  color: var(--auth-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.code-signin__sent strong {
+  color: var(--auth-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.code-signin__change {
+  margin-left: 6px;
+  font-size: 0.875rem;
+}
+
+/* The code: big, spaced digits, centred. */
+.code-signin .field .code-signin__code {
+  min-height: 58px;
+  font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  text-align: center;
+  /* letter-spacing adds space after the last digit too; this keeps the digits centred. */
+  text-indent: 0.5em;
+}
+
+.code-signin .paste-code {
+  justify-self: center;
+}
+
+.code-signin__hint {
+  color: var(--auth-muted);
+  font-size: 0.8125rem;
+}
+
+.code-signin__resend {
+  color: var(--auth-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Checkout, signed in by mobile number only: the email for the order confirmation. */
+.checkout__order-email {
+  margin-bottom: 8px;
+}
+
+/* Phones (and short landscape screens): a bottom sheet with a handle. */
 @media (max-width: 640px), (max-width: 1023px) and (max-height: 500px) and (pointer: coarse) {
   .signin-dialog {
     --signin-slide-from: translateY(calc(100% + 24px));
-    --signin-sheet-padding: clamp(16px, 5vw, 26px);
+    --auth-pad: 20px;
     inset: auto 0 0;
     width: 100%;
     height: auto;
     max-height: calc(100vh - 16px);
     max-height: calc(100dvh - max(16px, env(safe-area-inset-top)));
     border: 0;
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -8px 24px rgb(34 6 9 / 0.12);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 30px rgb(0 0 0 / 0.12);
   }
 
   .signin-dialog__panel {
@@ -4049,42 +4256,46 @@ html:has(.signin-dialog[open]) {
   }
 
   .signin-dialog__header {
-    flex: none;
-    padding: 8px calc(var(--signin-sheet-padding) - 4px) 8px var(--signin-sheet-padding);
+    min-height: 64px;
+    padding: 18px 56px 8px;
+  }
+
+  /* The sheet's handle. */
+  .signin-dialog__header::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--auth-border);
+    transform: translateX(-50%);
   }
 
   .signin-dialog__logo {
-    height: 32px;
+    height: 30px;
   }
 
   .signin-dialog__close {
-    border-radius: 50%;
-    background: var(--cream);
+    top: calc(50% + 5px);
+    right: 10px;
+    background: var(--auth-surface);
   }
 
   .signin-dialog__body {
     flex: 0 1 auto;
     min-height: 0;
     gap: 16px;
-    padding: 18px var(--signin-sheet-padding);
+    padding: 12px var(--auth-pad) 20px;
   }
 
   .signin-dialog__title {
-    font-size: clamp(1.375rem, 1.15rem + 1.1vw, 1.625rem);
-  }
-
-  .signin-dialog__perks {
-    gap: 10px;
-    padding-block-start: 14px;
-  }
-
-  .signin-dialog__perks ul {
-    gap: 10px;
+    font-size: 1.375rem;
   }
 
   .signin-dialog__footer {
-    flex: none;
-    padding: 4px var(--signin-sheet-padding) calc(4px + env(safe-area-inset-bottom));
+    padding: 4px var(--auth-pad) calc(4px + env(safe-area-inset-bottom));
   }
 }
 

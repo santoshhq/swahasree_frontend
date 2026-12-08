@@ -325,7 +325,11 @@ export type SavedAddress = AddressInput & { address_id: string }
 // Customers sign in with Google; the email is the Google account's.
 export type Customer = {
   customer_id: string
-  email: string
+  // null for an account opened with a mobile number (no email yet).
+  email: string | null
+  // The mobile number verified by an SMS sign-in code.
+  phone_number?: string | null
+  google_id?: string | null
   name: string | null
   picture: string | null
   mobile_number: string | null
@@ -334,6 +338,8 @@ export type Customer = {
   addresses: SavedAddress[]
   // True until the first address is saved.
   needs_address: boolean
+  // True until an account opened with a code has given its name and its other contact detail.
+  needs_profile?: boolean
 }
 
 export type CouponQuote = {

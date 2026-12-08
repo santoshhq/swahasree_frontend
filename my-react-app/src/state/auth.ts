@@ -6,7 +6,7 @@ export type Session = { token: string; customer: Customer }
 export type AuthState = {
   session: Session | null
   // Set when the sign-in ran out (rather than the customer signing out), so the login page can say
-  // why and fill in the email.
+  // why and fill in the email (or, for an account opened by mobile number, the number).
   expiredEmail: string | null
   signIn: (session: Session) => void
   signOut: (reason?: 'expired') => void

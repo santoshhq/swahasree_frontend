@@ -159,7 +159,7 @@ export function AccountPage() {
 
 function Avatar({ customer }: { customer: Customer }) {
   const [broken, setBroken] = useState(false)
-  const initials = (customer.name || customer.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  const initials = (customer.name || customer.email || '#').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   return customer.picture && !broken ? (
     <img className="account-avatar" src={customer.picture} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
   ) : (
@@ -364,12 +364,22 @@ function ProfilePanel({ customer, orderCount, onSignOut }: { customer: Customer;
     <>
       <header className="account__panel-head">
         <h2>Account details</h2>
-        <p>Your name, email and photo come from your Google account. Change them there, and they update here the next time you sign in.</p>
+        <p>
+          {customer.google_id
+            ? 'Your name, email and photo come from your Google account. Change them there, and they update here the next time you sign in.'
+            : 'You sign in with a one-time code, so there is no password to remember.'}
+        </p>
       </header>
       <dl className="account-details">
         <div><dt>Name</dt><dd>{customer.name || 'Not set'}</dd></div>
-        <div><dt>Email</dt><dd>{customer.email}</dd></div>
-        <div><dt>Sign-in</dt><dd className="account-details__google"><GoogleMark /> Google account</dd></div>
+        <div><dt>Email</dt><dd>{customer.email || 'Not added'}</dd></div>
+        {customer.phone_number && <div><dt>Mobile</dt><dd>{customer.phone_number}</dd></div>}
+        <div>
+          <dt>Sign-in</dt>
+          {customer.google_id
+            ? <dd className="account-details__google"><GoogleMark /> Google account</dd>
+            : <dd>One-time code by {customer.phone_number ? 'SMS' : 'email'}</dd>}
+        </div>
         <div><dt>Orders placed</dt><dd>{orderCount || customer.total_orders || 'None yet'}</dd></div>
         {customer.first_order_at && <div><dt>First order</dt><dd>{orderDate(customer.first_order_at)}</dd></div>}
       </dl>

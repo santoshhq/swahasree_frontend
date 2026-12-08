@@ -16,7 +16,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   // Also used when the API says the token has expired (it lasts a day).
   const signOut = (reason?: 'expired') => {
-    setExpiredEmail(reason === 'expired' ? session?.customer.email ?? null : null)
+    // The email, or the number for an account opened with a mobile number: shown and prefilled at sign-in.
+    setExpiredEmail(reason === 'expired' ? session?.customer.email ?? session?.customer.phone_number ?? null : null)
     writeStored(KEY, null)
     setSession(null)
   }

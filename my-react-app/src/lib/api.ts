@@ -282,8 +282,9 @@ export const managerLogin = (login_id: string, password: string) =>
   request<{ access_token: string; token_type: string; role: 'manager'; permissions: Record<string, Record<string, boolean>> }>(
     '/managers/login', { method: 'POST', body: { login_id, password } })
 
-// ---------- Customer sign-in (Google) ----------
+// ---------- Customer sign-in (Google, or a code by email / SMS) ----------
 
+// The same answer for every way of signing in.
 export type GoogleSignInResult = {
   access_token: string
   token_type: string
@@ -295,6 +296,29 @@ export type GoogleSignInResult = {
 // idToken is the "credential" Google Sign-In hands the page.
 export const googleSignIn = (idToken: string) =>
   request<GoogleSignInResult>('/customers/auth/google', { method: 'POST', body: { id_token: idToken } })
+
+export type CustomerSignInResult = GoogleSignInResult
+
+export type LoginCodeSent = {
+  message: string
+  login_type: 'email' | 'sms'
+  // e.g. "******3210" or "so*****@gmail.com"
+  masked_identifier: string
+  expires_in_seconds: number
+  resend_after_seconds: number
+}
+
+// identifier: an email address or a 10-digit mobile number; the backend tells them apart and sends
+// the code by email or SMS.
+export const sendLoginCode = (identifier: string) =>
+  request<LoginCodeSent>('/customers/auth/otp/send', { method: 'POST', body: { identifier } })
+
+export const verifyLoginCode = (identifier: string, otp: string) =>
+  request<CustomerSignInResult>('/customers/auth/otp/verify', { method: 'POST', body: { identifier, otp } })
+
+// After the first code sign-in: the name, plus the email (mobile sign-in) or mobile number (email sign-in).
+export const completeProfile = (token: string, profile: { name: string; email?: string; mobile_number?: string }) =>
+  request<Customer>('/customers/me/profile', { method: 'PUT', token, body: profile })
 
 export const getMe = (token: string, signal?: AbortSignal) => request<Customer>('/customers/me', { token, signal })
 

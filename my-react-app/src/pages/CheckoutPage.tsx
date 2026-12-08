@@ -144,9 +144,9 @@ function CheckoutSignIn() {
           <span className="checkout-signin__icon" aria-hidden><UserIcon size={24} /></span>
           <h2 id="checkout-signin-title">Sign in to continue</h2>
           {expiredEmail ? (
-            <p className="notice notice--warn" role="status">Your sign-in has ended. Please continue with Google again. Your cart is saved.</p>
+            <p className="notice notice--warn" role="status">Your sign-in has ended. Please sign in again. Your cart is saved.</p>
           ) : (
-            <p className="checkout-signin__lead">Use your Google account to place your order.</p>
+            <p className="checkout-signin__lead">Use your mobile number, email or Google account to place your order.</p>
           )}
           {/* In case the popup was closed: open it again. */}
           <BrandButton type="button" aria-haspopup="dialog" onClick={() => openSignIn({ purpose: 'checkout' })}>Sign in to continue</BrandButton>
@@ -177,6 +177,11 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
   const { items, subtotal } = useCart()
   const available = normalizeFlavors(items).filter((i) => !i.unavailable)
   const [notes, setNotes] = useState('')
+  // Every order needs an email for its confirmation. Google and email sign-ins have one; an account
+  // opened with a mobile number types it here.
+  const [orderEmail, setOrderEmail] = useState(customer.email ?? '')
+  const [orderEmailError, setOrderEmailError] = useState<string | null>(null)
+  const orderEmailInput = useRef<HTMLInputElement>(null)
   const [placing, setPlacing] = useState(false)
   // What the button is waiting on, so the customer knows the payment window is coming.
   const [stage, setStage] = useState<'placing' | 'paying' | 'confirming'>('placing')
@@ -334,6 +339,12 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
       return
     }
     if (!method || waitingForDelivery) return
+    const email = orderEmail.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setOrderEmailError('Enter the email for your order confirmation.')
+      orderEmailInput.current?.focus()
+      return
+    }
     setPlacing(true)
     setStage('placing')
     setOrderError(null)
@@ -342,8 +353,8 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
       const { order, payment } = await placeOrder(
         token,
         {
-          // The email is the signed-in account's; name and phone are the delivery address's.
-          customer: { full_name: a.full_name, email_id: customer.email, mobile_number: a.mobile_number },
+          // The email is the signed-in account's (or the one typed above); name and phone are the delivery address's.
+          customer: { full_name: a.full_name, email_id: email, mobile_number: a.mobile_number },
           shipping_address: {
             line1: a.House_number_building_street,
             line2: a.Area_or_locality || null,
@@ -429,13 +440,35 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
           <div className="checkout__account">
             {customer.picture
               ? <img src={customer.picture} alt="" className="checkout__avatar" referrerPolicy="no-referrer" />
-              : <span className="checkout__avatar checkout__avatar--initials" aria-hidden>{initials(customer.name || customer.email)}</span>}
+              : <span className="checkout__avatar checkout__avatar--initials" aria-hidden>{initials(customer.name || customer.email || '#')}</span>}
             <span className="checkout__account-text">
-              Ordering as <strong>{customer.name || customer.email}</strong>
-              <small>{customer.email}: your order confirmation goes here</small>
+              Ordering as <strong>{customer.name || customer.email || customer.phone_number}</strong>
+              {customer.email
+                ? <small>{customer.email}: your order confirmation goes here</small>
+                : <small>Signed in with {customer.phone_number}</small>}
             </span>
             <button type="button" className="text-button" onClick={() => signOut()}>Not you?</button>
           </div>
+
+          {!customer.email && (
+            <div className={`field checkout__order-email${orderEmailError ? ' field--error' : ''}`}>
+              <label htmlFor="checkout-order-email">Email for your order confirmation</label>
+              <input
+                ref={orderEmailInput}
+                id="checkout-order-email"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                value={orderEmail}
+                onChange={(e) => { setOrderEmail(e.target.value); setOrderEmailError(null) }}
+                aria-invalid={orderEmailError ? true : undefined}
+                aria-describedby={orderEmailError ? 'checkout-order-email-error' : undefined}
+                maxLength={254}
+                required
+              />
+              {orderEmailError && <p id="checkout-order-email-error" className="field__error" role="alert">{orderEmailError}</p>}
+            </div>
+          )}
 
           <fieldset className="form-section">
             <legend><span className="checkout__section-icon" aria-hidden><PinIcon size={18} /></span>Delivery address</legend>

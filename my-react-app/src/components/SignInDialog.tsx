@@ -1,14 +1,18 @@
 import { useEffect, useId, useRef, type MouseEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import type { CustomerSignInResult } from '../lib/api'
 import { BRAND_LOGO, BRAND_LOGO_SIZE, BRAND_NAME } from '../lib/brand'
 import { money, plural } from '../lib/format'
 import { useAuth } from '../state/auth'
 import { useCart } from '../state/cart'
 import type { SignInOptions } from '../state/signIn'
+import { CodeSignIn } from './CodeSignIn'
 import { GoogleSignInButton } from './GoogleSignInButton'
-import { CartIcon, CloseIcon, GiftIcon, PinIcon, TruckIcon } from './Icons'
+import { CartIcon, CloseIcon, LockIcon } from './Icons'
 
 // The native dialog keeps focus inside the panel and restores it when the shopper closes it.
+// Sign-in: a one-time code to a mobile number or email (CodeSignIn), or Google. All reach the same
+// account, and a first sign-in creates it.
 export function SignInDialog({ open, purpose, from, onClose }: {
   open: boolean
   purpose?: SignInOptions['purpose']
@@ -17,9 +21,11 @@ export function SignInDialog({ open, purpose, from, onClose }: {
   onClose: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
   const leadId = useId()
-  const { expiredEmail } = useAuth()
+  const { expiredEmail, signIn } = useAuth()
+  const navigate = useNavigate()
   const { items, subtotal } = useCart()
   const checkout = purpose === 'checkout'
   const cartCount = items.filter((i) => !i.unavailable).reduce((n, i) => n + i.quantity, 0)
@@ -27,9 +33,19 @@ export function SignInDialog({ open, purpose, from, onClose }: {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // Start on the heading, not the close button (no focus ring on open, no phone keyboard popping up).
+      titleRef.current?.focus()
+    } else if (!open && dialog.open) dialog.close()
   }, [open])
+
+  // Signed in with a code: no page change needed (Google's comes back through /login instead).
+  const signedIn = (result: CustomerSignInResult) => {
+    signIn({ token: result.access_token, customer: result.customer })
+    onClose()
+    if (from) navigate(from, { replace: true })
+  }
 
   // The panel fills the drawer, so a click on the <dialog> itself is a click on the dimmed page.
   const onClick = (e: MouseEvent<HTMLDialogElement>) => {
@@ -40,22 +56,21 @@ export function SignInDialog({ open, purpose, from, onClose }: {
     <dialog ref={ref} className="signin-dialog" aria-labelledby={titleId} aria-describedby={leadId} onClose={onClose} onClick={onClick}>
       <div className="signin-dialog__panel">
         <header className="signin-dialog__header">
-          <img className="signin-dialog__logo" src={BRAND_LOGO} alt="" {...BRAND_LOGO_SIZE} />
+          <img className="signin-dialog__logo" src={BRAND_LOGO} alt={BRAND_NAME} {...BRAND_LOGO_SIZE} />
           <button type="button" className="signin-dialog__close" aria-label="Close sign-in" onClick={onClose}>
-            <CloseIcon size={20} />
+            <CloseIcon size={18} />
           </button>
         </header>
 
         <div className="signin-dialog__body">
           <div className="signin-dialog__intro">
-            <p className="signin-dialog__eyebrow">{checkout ? 'Checkout' : 'My account'}</p>
-            <h2 id={titleId} className="signin-dialog__title">
-              {checkout ? 'Sign in to resume checkout' : `Sign in to ${BRAND_NAME}`}
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="signin-dialog__title">
+              {checkout ? 'Sign in to check out' : 'Sign in'}
             </h2>
             <p id={leadId} className="signin-dialog__lead">
               {checkout
-                ? 'Your cart is saved. Sign in to choose delivery and payment.'
-                : 'Use your Google account to sign in, or to create an account in one step.'}
+                ? 'Your cart is saved. Sign in to continue to delivery and payment.'
+                : "Enter your mobile number or email and we'll send you a one-time code."}
             </p>
           </div>
 
@@ -68,37 +83,24 @@ export function SignInDialog({ open, purpose, from, onClose }: {
           )}
 
           {expiredEmail && (
-            <p className="notice notice--warn signin-dialog__expired" role="status">
-              Your session for <strong>{expiredEmail}</strong> has expired. Continue with Google to sign in again.
+            <p className="signin-dialog__expired" role="status">
+              Your session for <strong>{expiredEmail}</strong> has expired. Please sign in again.
             </p>
           )}
 
           <div className="signin-dialog__actions">
+            <CodeSignIn initialIdentifier={expiredEmail} onSignedIn={signedIn} />
+            <p className="signin-dialog__or" aria-hidden><span>or</span></p>
             <GoogleSignInButton text="continue_with" returnTo={from} />
-            <p className="signin-dialog__note">
-              Google handles sign-in securely. Read our <Link to="/privacy-policy" onClick={onClose}>privacy policy</Link>.
-            </p>
           </div>
 
-          {!checkout && (
-            <section className="signin-dialog__perks" aria-label="Account benefits">
-              <h3 className="signin-dialog__perks-title">With an account you can</h3>
-              <ul role="list">
-                <li>
-                  <span className="signin-dialog__perk-icon"><TruckIcon size={18} /></span>
-                  <span><strong>Track your orders</strong><small>See every order and its delivery status.</small></span>
-                </li>
-                <li>
-                  <span className="signin-dialog__perk-icon"><PinIcon size={18} /></span>
-                  <span><strong>Save your addresses</strong><small>Check out faster next time.</small></span>
-                </li>
-                <li>
-                  <span className="signin-dialog__perk-icon"><GiftIcon size={18} /></span>
-                  <span><strong>Get member offers</strong><small>Hear first about new batches and deals.</small></span>
-                </li>
-              </ul>
-            </section>
-          )}
+          <p className="signin-dialog__note">
+            <LockIcon size={13} />
+            <span>
+              No password needed. Read our{' '}
+              <Link to="/privacy-policy" onClick={onClose}>privacy policy</Link>.
+            </span>
+          </p>
         </div>
 
         <footer className="signin-dialog__footer">
