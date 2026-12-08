@@ -7992,8 +7992,15 @@ html:has(.coupon-dialog[open]) {
   min-width: 0;
 }
 
+.coupon-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .coupon-card__tag {
-  justify-self: start;
   padding: 1px 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--brand-red) 10%, transparent);
