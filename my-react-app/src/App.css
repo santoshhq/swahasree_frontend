@@ -1874,23 +1874,25 @@ main:has(.bulk) + .site-footer {
   .listing .sort {
     grid-column: 3;
     grid-row: 1;
-    gap: 0;
+    align-items: center;
+    gap: 6px;
   }
 
+  /* "Sort" before the dropdown, small so it fits beside Filter and the count. */
   .listing .sort > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
     white-space: nowrap;
   }
 
+  /* Smaller on phones, so "Sort" fits beside it. Long labels end in "…". */
   .listing .sort select {
-    max-width: 122px;
-    padding: 9px 28px 9px 9px;
-    background-position: right 8px center;
-    font-size: 0.8125rem;
+    max-width: 104px;
+    padding: 7px 22px 7px 8px;
+    background-position: right 6px center;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
   }
 
   .listing-applied {
@@ -1913,7 +1915,9 @@ main:has(.bulk) + .site-footer {
 @media (max-width: 370px) {
   .listing__controls { gap: 5px; }
   .mobile-filter-trigger { gap: 5px; padding-inline: 8px; }
-  .listing .sort select { max-width: 108px; padding-left: 7px; font-size: 0.75rem; }
+  .listing .sort { gap: 4px; }
+  .listing .sort > span { font-size: 0.75rem; }
+  .listing .sort select { max-width: 92px; padding-left: 6px; font-size: 0.6875rem; }
 }
 
 .pagination {
