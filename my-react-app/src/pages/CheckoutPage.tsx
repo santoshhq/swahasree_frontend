@@ -300,24 +300,6 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
   const offerCoupons = availableCoupons.data?.coupons ?? []
   const eligibleCount = offerCoupons.filter((c) => c.eligible).length
 
-  // A first order gets its coupon applied on its own, once: if the customer removes it or picks
-  // another coupon, it stays that way.
-  const firstOrderCoupon = offerCoupons.find((c) => c.first_order && c.eligible)
-  const autoApplied = useRef(false)
-  useEffect(() => {
-    if (!firstOrderCoupon || coupon || autoApplied.current) return
-    autoApplied.current = true
-    validateCoupon(firstOrderCoupon.code, lines, token)
-      .then((applied) => {
-        // The customer may have applied a coupon of their own meanwhile.
-        setCoupon((current) => current ?? applied)
-        startNewOrder()
-        celebrate(couponBox.current)
-      })
-      // Not usable after all (e.g. the cart just changed): checkout simply goes on without it.
-      .catch(() => {})
-  }, [firstOrderCoupon, coupon, lines, token, celebrate])
-
   // Apply from the offers panel; returns the reason it didn't work, for the panel to show.
   const applyFromOffers = async (code: string): Promise<string | null> => {
     try {

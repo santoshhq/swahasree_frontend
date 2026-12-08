@@ -205,8 +205,7 @@ export type AvailableCoupon = {
   amount_short: number
   quantity_short: number
   message: string | null
-  // A first-order (new customers only) coupon: only listed for a customer with no orders yet,
-  // and checkout applies it on its own.
+  // A first-order (new customers only) coupon: only listed for a customer with no orders yet.
   first_order: boolean
 }
 
