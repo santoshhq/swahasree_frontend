@@ -30,7 +30,18 @@ export default defineConfig(({ mode }) => {
     define: {
       __API_BASE_URL__: JSON.stringify(API_BASE_URL),
     },
+    // Development: find and pre-bundle every dependency at start-up, including those only the
+    // lazily loaded pages import. Otherwise Vite discovers them on the first visit to such a page,
+    // re-bundles and force-reloads the browser, which shows as a white screen.
+    optimizeDeps: {
+      entries: ['index.html', 'src/**/*.tsx'],
+      include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-router', 'lucide-react'],
+    },
     server: {
+      // Compile the app shell and the pages as soon as the server starts, not on first visit.
+      warmup: {
+        clientFiles: ['./src/main.tsx', './src/App.tsx', './src/pages/*.tsx'],
+      },
       // In development the site calls /api/... and Vite forwards it to the backend,
       // so the browser sees one origin and no CORS setup is needed.
       proxy: {
