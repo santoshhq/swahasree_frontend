@@ -153,7 +153,7 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
                     <li key={c.code} className="coupon-card coupon-card--ready">
                       <div className="coupon-card__info">
                         <span className="coupon-card__code">{c.code}</span>
-                        {c.first_order && <span className="coupon-card__tag">First order</span>}
+                        {c.first_order && <span className="coupon-card__tag">New users only</span>}
                         <strong>{couponHeadline(c)}</strong>
                         {c.description && <small>{c.description}</small>}
                         {c.discount > 0 && <span className="coupon-card__save">You save {money(c.discount)}</span>}
@@ -179,12 +179,13 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
                     <li key={c.code} className="coupon-card coupon-card--locked">
                       <div className="coupon-card__info">
                         <span className="coupon-card__code">{c.code}</span>
-                        {c.first_order && <span className="coupon-card__tag">First order</span>}
+                        {c.first_order && <span className="coupon-card__tag">New users only</span>}
                         <strong>{couponHeadline(c)}</strong>
                         {c.description && <small>{c.description}</small>}
                         <span className="coupon-card__hint">{unlockHint(c)}</span>
                       </div>
-                      <Link to="/shop" className="coupon-card__shop" onClick={onClose}>Continue shopping</Link>
+                      {/* Shopping more can't unlock a first-order coupon for someone who has ordered before. */}
+                      {!c.first_order_used && <Link to="/shop" className="coupon-card__shop" onClick={onClose}>Continue shopping</Link>}
                     </li>
                   ))}
                 </ul>
