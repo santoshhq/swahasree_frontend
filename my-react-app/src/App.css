@@ -4203,16 +4203,84 @@ html:has(.signin-dialog[open]) {
   font-size: 0.875rem;
 }
 
-/* The code: big, spaced digits, centred. */
-.code-signin .field .code-signin__code {
-  min-height: 58px;
-  font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+/* The code: six small boxes (CodeSignIn.tsx) drawn over one invisible input that takes the typing. */
+.otp-boxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 52px));
+  justify-content: center;
+  gap: 8px;
+}
+
+.otp-boxes__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  /* Hidden but still focusable and tappable; 16px stops iOS from zooming in on focus. */
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  opacity: 0;
+  cursor: text;
+}
+
+.otp-boxes__box {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: 1px solid var(--auth-border-strong);
+  border-radius: var(--auth-radius);
+  background: var(--white);
+  color: var(--auth-text);
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: 0.5em;
-  text-align: center;
-  /* letter-spacing adds space after the last digit too; this keeps the digits centred. */
-  text-indent: 0.5em;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.otp-boxes__box.is-filled {
+  border-color: var(--auth-text);
+}
+
+.otp-boxes__box.is-active {
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 3px var(--auth-focus);
+}
+
+/* A blinking caret in the empty box that takes the next digit. */
+.otp-boxes__box.is-caret::after {
+  content: '';
+  width: 2px;
+  height: 24px;
+  background: var(--brand-red);
+  animation: otp-caret 1s steps(1) infinite;
+}
+
+@keyframes otp-caret {
+  50% { opacity: 0; }
+}
+
+.code-signin .field--error .otp-boxes__box {
+  border-color: var(--danger);
+}
+
+.otp-boxes--busy .otp-boxes__box {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-boxes__box.is-caret::after { animation: none; }
+}
+
+@media (max-width: 360px) {
+  .otp-boxes { gap: 6px; }
+  .otp-boxes__box { height: 50px; font-size: 1.25rem; }
 }
 
 .code-signin .paste-code {

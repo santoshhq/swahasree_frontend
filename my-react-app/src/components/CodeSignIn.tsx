@@ -23,6 +23,21 @@ function checkIdentifier(raw: string): Checked {
 }
 
 /**
+ * While typing: once the field looks like a phone number (digits, spaces, +, - or brackets only),
+ * keep just the digits and stop at 10. A pasted "+91 98765 43210" or "098765 43210" loses its
+ * +91 / 0 prefix first. Anything with a letter or @ is an email and is left as typed.
+ */
+function shapeIdentifier(raw: string): string {
+  if (!/^[\d\s+\-()]*$/.test(raw)) return raw
+  let digits = raw.replace(/\D/g, '')
+  // Only a full number with its prefix (12 digits from 91, 11 from 0): typing an 11th digit onto
+  // a number that happens to start with 91 must not strip it.
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2)
+  else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1)
+  return digits.slice(0, 10)
+}
+
+/**
  * Sign in with a one-time code: the shopper types a mobile number or an email, "Continue" sends a
  * 6-digit code by SMS or email, and typing it signs them in. A first sign-in creates the account;
  * an email that already has a Google account opens that same account.
@@ -35,7 +50,7 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
   initialIdentifier?: string | null
   onSignedIn: (result: CustomerSignInResult) => void
 }) {
-  const [identifier, setIdentifier] = useState(initialIdentifier ?? '')
+  const [identifier, setIdentifier] = useState(shapeIdentifier(initialIdentifier ?? ''))
   const [sent, setSent] = useState<(LoginCodeSent & { identifier: string }) | null>(null)
   // Signed in, but the account still needs its name and other contact detail.
   const [pending, setPending] = useState<CustomerSignInResult | null>(null)
@@ -46,6 +61,8 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
   // Seconds left before the code expires (5 minutes from when it was sent).
   const [expiresIn, setExpiresIn] = useState(0)
   const codeInput = useRef<HTMLInputElement>(null)
+  // For the boxes: which one shows as active while the (invisible) code field has focus.
+  const [codeFocused, setCodeFocused] = useState(false)
   const identifierInput = useRef<HTMLInputElement>(null)
   const fieldId = useId()
   const errorId = useId()
@@ -155,7 +172,7 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
               // A blank placeholder: the floating label below moves up once the field has text (:placeholder-shown).
               placeholder=" "
               value={identifier}
-              onChange={(e) => { setIdentifier(e.target.value); setError(null) }}
+              onChange={(e) => { setIdentifier(shapeIdentifier(e.target.value)); setError(null) }}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               maxLength={254}
@@ -180,22 +197,36 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
       </p>
       <div className={`field code-signin__field${error ? ' field--error' : ''}`}>
         <label htmlFor={fieldId} className="visually-hidden">6-digit code</label>
-        <input
-          ref={codeInput}
-          id={fieldId}
-          className="code-signin__code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]*"
-          maxLength={CODE_LENGTH}
-          placeholder="••••••"
-          value={code}
-          onChange={(e) => { typeCode(e.target.value); if (error) setError(null) }}
-          disabled={busy === 'verifying'}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-        />
+        {/* Six boxes drawn over one real input: SMS autofill, paste and the number keyboard all
+            work as with a normal field, and screen readers hear a single "6-digit code" field. */}
+        <div className={`otp-boxes${busy === 'verifying' ? ' otp-boxes--busy' : ''}`}>
+          <input
+            ref={codeInput}
+            id={fieldId}
+            className="otp-boxes__input"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={CODE_LENGTH}
+            value={code}
+            onChange={(e) => { typeCode(e.target.value); if (error) setError(null) }}
+            onFocus={(e) => { setCodeFocused(true); const end = e.target.value.length; e.target.setSelectionRange(end, end) }}
+            onBlur={() => setCodeFocused(false)}
+            disabled={busy === 'verifying'}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+          />
+          {Array.from({ length: CODE_LENGTH }, (_, i) => {
+            const active = codeFocused && i === Math.min(code.length, CODE_LENGTH - 1)
+            return (
+              <span key={i} aria-hidden
+                className={`otp-boxes__box${code[i] ? ' is-filled' : ''}${active ? ' is-active' : ''}${active && !code[i] ? ' is-caret' : ''}`}>
+                {code[i] ?? ''}
+              </span>
+            )
+          })}
+        </div>
       </div>
       {errorText}
       <p className={`code-signin__expiry${expiresIn > 0 ? '' : ' code-signin__expiry--over'}`}>
