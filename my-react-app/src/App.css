@@ -5857,6 +5857,24 @@ img.admin-auth__logo {
 }
 
 /* Add / edit address */
+/* PIN code with its note under it ("City and state filled in"), in the same row as City. */
+.address-form__pin {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.address-form__pin-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.address-form__pin-note.is-warning {
+  color: var(--terracotta-ink);
+}
+
 .address-form {
   display: grid;
   gap: 16px;
@@ -8256,4 +8274,104 @@ html:has(.coupon-dialog[open]) {
 
 @media (prefers-reduced-motion: reduce) {
   .coupon-dialog { animation: none; }
+}
+
+/* Product page: "Check delivery" by PIN code (DeliveryCheck.tsx), between pack size and Add to cart.
+   pin-check, not delivery-check: that name belongs to checkout's delivery panel. */
+.pin-check {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 18px 0 0;
+}
+
+.pin-check__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pin-check__row {
+  display: flex;
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  background: var(--white);
+  overflow: hidden;
+}
+
+.pin-check__row:focus-within {
+  border-color: var(--forest);
+}
+
+.pin-check__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  outline: none;
+}
+
+.pin-check__button {
+  flex: none;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--forest);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pin-check__button:disabled {
+  color: var(--ink-mute);
+  cursor: progress;
+}
+
+.pin-check__result {
+  min-height: 1.25rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.pin-check__msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pin-check__msg.is-yes {
+  color: #1a7f37;
+  font-weight: 600;
+}
+
+.pin-check__msg.is-yes svg {
+  flex: none;
+}
+
+.pin-check__msg.is-no,
+.pin-check__msg.is-error {
+  color: var(--terracotta-ink);
+}
+
+/* Phones: the floating WhatsApp button sits over the end of the footer's last line; leave it room. */
+@media (max-width: 760px) {
+  .pantry-footer__bottom {
+    padding-right: 64px;
+  }
+}
+
+/* The result line under the PIN box already leaves room: Add to cart (or Notify me) follows closer. */
+.pin-check + .buy-row,
+.pin-check + .notify-row {
+  margin-top: 6px;
 }

@@ -227,6 +227,10 @@ export type CartPerks = {
   } | null
 }
 
+// The product page's "Check delivery": whether Shiprocket delivers to this PIN code (no price or date).
+export const checkDelivery = (pincode: string, signal?: AbortSignal) =>
+  request<{ pincode: string; available: boolean }>(`/shipping/serviceability?pincode=${encodeURIComponent(pincode)}`, { signal })
+
 export const getCartPerks = (items: CartLine[], signal?: AbortSignal, token?: string) =>
   request<CartPerks>('/shipping/cart-perks', { method: 'POST', body: { items }, signal, token })
 

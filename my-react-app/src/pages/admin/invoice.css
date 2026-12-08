@@ -100,7 +100,7 @@
 .invoice__seller { min-width: 0; }
 .invoice__logo {
   display: block;
-  width: 168px;
+  width: 120px;
   height: auto;
   margin-bottom: 10px;
   filter: grayscale(1) contrast(1.15);
@@ -304,7 +304,7 @@
 }
 @media screen and (max-width: 520px) {
   .invoice { padding: 18px 12px; }
-  .invoice__logo { width: 130px; }
+  .invoice__logo { width: 96px; }
   .invoice__title h2 { font-size: 21px; }
   .invoice__col-sn { width: 7%; }
   .invoice__col-description { width: 45%; }
@@ -333,7 +333,7 @@
     overflow: visible;
   }
   .invoice__head { padding-bottom: 14px; }
-  .invoice__logo { width: 140px; }
+  .invoice__logo { width: 100px; }
   .invoice__title h2 { font-size: 21px; }
   .invoice__parties { margin: 14px 0 16px; gap: 12px; }
   .invoice__party { padding: 10px 12px; }

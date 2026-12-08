@@ -1,8 +1,9 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 import { ApiError, addAddress, updateAddress } from '../lib/api'
 import type { AddressInput, AddressType, CountryName, SavedAddress } from '../lib/types'
 import { useAuth } from '../state/auth'
 import { ADDRESS_TYPES, COUNTRIES, DEFAULT_COUNTRY, STATES_BY_COUNTRY, matchState } from '../lib/addresses'
+import { lookupPincode } from '../lib/pincode'
 
 type Draft = {
   address_type: AddressType
@@ -79,6 +80,35 @@ export function AddressForm({ token, address, defaultName = '', isFirst = false,
     setDraft((d) => ({ ...d, [field]: value }))
     if (field in errors) setErrors((e) => ({ ...e, [field]: undefined }))
   }
+
+  // Typing a full PIN code fills in State and City from India Post; the customer can still change both.
+  // Only on typing, so opening a saved address to edit it keeps its own city.
+  const [pinStatus, setPinStatus] = useState<'idle' | 'looking' | 'found' | 'not-found'>('idle')
+  // The PIN (with its country) to look up; a newer one cancels the lookup still running.
+  const [pinQuery, setPinQuery] = useState<{ pin: string; country: CountryName } | null>(null)
+  const changePin = (raw: string) => {
+    const pin = raw.replace(/\D/g, '').slice(0, 6)
+    set('PIN_code', pin)
+    const complete = /^[1-9]\d{5}$/.test(pin) && draft.Country === 'India'
+    setPinQuery(complete ? { pin, country: draft.Country } : null)
+    setPinStatus(complete ? 'looking' : 'idle')
+  }
+  useEffect(() => {
+    if (!pinQuery) return
+    const controller = new AbortController()
+    lookupPincode(pinQuery.pin, controller.signal)
+      .then((found) => {
+        if (controller.signal.aborted) return
+        if (!found) return setPinStatus('not-found')
+        const state = matchState(pinQuery.country, found.state)
+        setDraft((d) => ({ ...d, City_or_town: found.city || d.City_or_town, State: state || d.State }))
+        setErrors((e) => ({ ...e, City_or_town: undefined, State: undefined }))
+        setPinStatus('found')
+      })
+      // Offline or the directory is down: the customer types them as before, no message needed.
+      .catch(() => { if (!controller.signal.aborted) setPinStatus('idle') })
+    return () => controller.abort()
+  }, [pinQuery])
 
   // The states follow the country; one the new country doesn't have is cleared.
   const setCountry = (country: CountryName) => {
@@ -168,8 +198,20 @@ export function AddressForm({ token, address, defaultName = '', isFirst = false,
         {field('Landmark', 'Landmark (optional)')}
       </div>
       <div className="field-row">
+        <div className="address-form__pin">
+          {field('PIN_code', 'PIN code', {
+            autoComplete: 'postal-code', inputMode: 'numeric', maxLength: 6,
+            onChange: (e: { target: { value: string } }) => changePin(e.target.value),
+          })}
+          {pinStatus !== 'idle' && !errors.PIN_code && (
+            <p className={`address-form__pin-note${pinStatus === 'not-found' ? ' is-warning' : ''}`} aria-live="polite">
+              {pinStatus === 'looking' ? 'Finding your city and state…'
+                : pinStatus === 'found' ? 'City and state filled in from your PIN code'
+                : "We couldn't find this PIN code. Check it, or fill in city and state yourself."}
+            </p>
+          )}
+        </div>
         {field('City_or_town', 'City or town', { autoComplete: 'address-level2' })}
-        {field('PIN_code', 'PIN code', { autoComplete: 'postal-code', ...digits('PIN_code', 6) })}
       </div>
       <div className="field-row">
         <div className="field">

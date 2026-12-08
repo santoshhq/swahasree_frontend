@@ -6556,7 +6556,7 @@ img.category-name__avatar,
   min-width: 0;
 }
 
-.admin-sidebar__logo img.admin-sidebar__logo-full { width: 156px; height: auto; }
+.admin-sidebar__logo img.admin-sidebar__logo-full { width: 112px; height: auto; }
 .admin-login__logo img { object-fit: contain; }
 .pf-flavor { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .pf-flavor .switch-row { margin: 0; }

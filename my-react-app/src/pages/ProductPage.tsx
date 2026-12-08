@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { FlavorPanel } from '../components/FlavorOptions'
 import { CartIcon, CardIcon, CashIcon, CheckIcon } from '../components/Icons'
+import { DeliveryCheck } from '../components/DeliveryCheck'
 import { BestSellerTag } from '../components/BestSellerTag'
 import { NotifyButton } from '../components/NotifyButton'
 import { OfferBox } from '../components/Offers'
@@ -159,6 +160,8 @@ function ProductDetail({ product }: { product: Product }) {
               ))}
             </div>
           </fieldset>
+
+          <DeliveryCheck />
 
           {variant?.in_stock ? (
             <div className="buy-row">

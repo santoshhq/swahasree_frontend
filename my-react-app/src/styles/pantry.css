@@ -61,7 +61,7 @@
   border-radius: 4px;
   line-height: 0;
 }
-.store-logo img { width: clamp(144px, 17vw, 204px); height: auto; }
+.store-logo img { width: clamp(104px, 12vw, 146px); height: auto; }
 :is(.home-footer__brand, .pantry-footer__brand) .store-logo {
   padding: 6px;
   background: var(--white);
