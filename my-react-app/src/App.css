@@ -4224,6 +4224,17 @@ html:has(.signin-dialog[open]) {
   font-size: 0.8125rem;
 }
 
+.code-signin__expiry {
+  color: var(--auth-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.code-signin__expiry--over {
+  color: var(--danger);
+}
+
 .code-signin__resend {
   color: var(--auth-muted);
   font-size: 0.875rem;
@@ -7911,6 +7922,18 @@ html:has(.coupon-dialog[open]) {
   gap: 2px;
   flex: 1;
   min-width: 0;
+}
+
+.coupon-card__tag {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-red) 10%, transparent);
+  color: var(--brand-red);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .coupon-card__code {

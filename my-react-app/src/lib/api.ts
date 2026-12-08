@@ -205,10 +205,12 @@ export type AvailableCoupon = {
   amount_short: number
   quantity_short: number
   message: string | null
+  // Only listed for a signed-in customer with no orders yet; checkout applies it on its own.
+  first_order: boolean
 }
 
-export const getAvailableCoupons = (items: CartLine[], signal?: AbortSignal) =>
-  request<{ subtotal: number; coupons: AvailableCoupon[] }>('/coupons/available', { method: 'POST', body: { items }, signal })
+export const getAvailableCoupons = (items: CartLine[], signal?: AbortSignal, token?: string) =>
+  request<{ subtotal: number; coupons: AvailableCoupon[] }>('/coupons/available', { method: 'POST', body: { items }, signal, token })
 
 // The cart page's free delivery line and first-order discount, before there's a PIN code.
 // first_order never carries the code: it's null when there's none or the customer has ordered before.
@@ -304,6 +306,8 @@ export type LoginCodeSent = {
   login_type: 'email' | 'sms'
   // e.g. "******3210" or "so*****@gmail.com"
   masked_identifier: string
+  // This code's challenge: verify sends it back, so only the latest code can sign in.
+  challenge_id: string
   expires_in_seconds: number
   resend_after_seconds: number
 }
@@ -313,8 +317,8 @@ export type LoginCodeSent = {
 export const sendLoginCode = (identifier: string) =>
   request<LoginCodeSent>('/customers/auth/otp/send', { method: 'POST', body: { identifier } })
 
-export const verifyLoginCode = (identifier: string, otp: string) =>
-  request<CustomerSignInResult>('/customers/auth/otp/verify', { method: 'POST', body: { identifier, otp } })
+export const verifyLoginCode = (identifier: string, otp: string, challengeId: string) =>
+  request<CustomerSignInResult>('/customers/auth/otp/verify', { method: 'POST', body: { identifier, otp, challenge_id: challengeId } })
 
 // After the first code sign-in: the name, plus the email (mobile sign-in) or mobile number (email sign-in).
 export const completeProfile = (token: string, profile: { name: string; email?: string; mobile_number?: string }) =>

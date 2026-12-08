@@ -83,7 +83,7 @@ function CouponForm({ coupon, categories, products }: { coupon: Coupon | null; c
       code,
       description: description.trim() || null,
       usage_type: usageType,
-      first_order_only: usageType === 'single_use' && firstOrderOnly,
+      first_order_only: firstOrderOnly,
       discount_type: discountType,
       discount_value: Number(value),
       max_discount_amount: discountType === 'percentage' ? Number(maxDiscount) : null,
@@ -267,12 +267,16 @@ function CouponForm({ coupon, categories, products }: { coupon: Coupon | null; c
                 <strong>One-time</strong><span>Works for a single order, then stops</span>
               </label>
             </div>
-            {usageType === 'single_use' && (
-              <div className="switch-row">
-                <Switch checked={firstOrderOnly} onChange={setFirstOrderOnly} label="First order only" />
-                <span>First order only</span>
-              </div>
-            )}
+            <div className="switch-row">
+              <Switch checked={firstOrderOnly} onChange={setFirstOrderOnly} label="First order only" />
+              <span>
+                {firstOrderOnly
+                  ? usageType === 'multi_use'
+                    ? 'First order only: every new customer can use it once, and checkout applies it for them'
+                    : 'First order only: one new customer can use it, then it stops'
+                  : 'First order only'}
+              </span>
+            </div>
             {editing && <p className="admin-hint">Used in {coupon.used_count} {coupon.used_count === 1 ? 'order' : 'orders'} so far.</p>}
           </Panel>
           <Panel title="Schedule (optional)">

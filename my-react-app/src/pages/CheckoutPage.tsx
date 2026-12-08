@@ -290,14 +290,33 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
     addresses.reload()
   }
 
-  // The coupons anyone can use, checked against this cart, for "See offers". Asked again when the cart changes.
+  // The coupons this customer can use, checked against this cart, for "See offers" (with the
+  // first-order coupon while they have no orders). Asked again when the cart changes.
   const [offersOpen, setOffersOpen] = useState(false)
   const availableCoupons = useFetch(
-    (signal) => (lines.length ? getAvailableCoupons(lines, signal) : Promise.resolve(null)),
+    (signal) => (lines.length ? getAvailableCoupons(lines, signal, token) : Promise.resolve(null)),
     `available-coupons|${cartKey}`,
   )
   const offerCoupons = availableCoupons.data?.coupons ?? []
   const eligibleCount = offerCoupons.filter((c) => c.eligible).length
+
+  // A first order gets its coupon applied on its own, once: if the customer removes it or picks
+  // another coupon, it stays that way.
+  const firstOrderCoupon = offerCoupons.find((c) => c.first_order && c.eligible)
+  const autoApplied = useRef(false)
+  useEffect(() => {
+    if (!firstOrderCoupon || coupon || autoApplied.current) return
+    autoApplied.current = true
+    validateCoupon(firstOrderCoupon.code, lines, token)
+      .then((applied) => {
+        // The customer may have applied a coupon of their own meanwhile.
+        setCoupon((current) => current ?? applied)
+        startNewOrder()
+        celebrate(couponBox.current)
+      })
+      // Not usable after all (e.g. the cart just changed): checkout simply goes on without it.
+      .catch(() => {})
+  }, [firstOrderCoupon, coupon, lines, token, celebrate])
 
   // Apply from the offers panel; returns the reason it didn't work, for the panel to show.
   const applyFromOffers = async (code: string): Promise<string | null> => {

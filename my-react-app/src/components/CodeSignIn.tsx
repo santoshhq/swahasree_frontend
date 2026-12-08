@@ -43,6 +43,8 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
   const [busy, setBusy] = useState<'sending' | 'verifying' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [resendIn, setResendIn] = useState(0)
+  // Seconds left before the code expires (5 minutes from when it was sent).
+  const [expiresIn, setExpiresIn] = useState(0)
   const codeInput = useRef<HTMLInputElement>(null)
   const identifierInput = useRef<HTMLInputElement>(null)
   const fieldId = useId()
@@ -56,6 +58,12 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
   }, [resendIn])
 
   useEffect(() => {
+    if (expiresIn <= 0) return
+    const timer = window.setTimeout(() => setExpiresIn((s) => s - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [expiresIn])
+
+  useEffect(() => {
     if (sent) codeInput.current?.focus()
   }, [sent])
 
@@ -67,6 +75,7 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
       setSent({ ...result, identifier: value })
       setCode('')
       setResendIn(result.resend_after_seconds)
+      setExpiresIn(result.expires_in_seconds)
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -91,7 +100,7 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
     setBusy('verifying')
     setError(null)
     try {
-      const result = await verifyLoginCode(sent.identifier, otp)
+      const result = await verifyLoginCode(sent.identifier, otp, sent.challenge_id)
       if (result.customer.needs_profile) {
         setPending(result)
         setBusy(null)
@@ -189,6 +198,11 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
         />
       </div>
       {errorText}
+      <p className={`code-signin__expiry${expiresIn > 0 ? '' : ' code-signin__expiry--over'}`}>
+        {expiresIn > 0
+          ? <>Code expires in {Math.floor(expiresIn / 60)}:{String(expiresIn % 60).padStart(2, '0')}</>
+          : 'This code has expired. Request a new one below.'}
+      </p>
       {byEmail && <PasteCodeButton length={CODE_LENGTH} onPaste={typeCode} />}
       <button type="submit" className="code-signin__submit" disabled={busy !== null || code.length !== CODE_LENGTH}
         aria-busy={busy === 'verifying' || undefined}>
