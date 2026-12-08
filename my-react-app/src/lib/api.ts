@@ -205,10 +205,9 @@ export type AvailableCoupon = {
   amount_short: number
   quantity_short: number
   message: string | null
-  // A first-order (new customers only) coupon. Usable with no orders yet; checkout applies it on its own.
+  // A first-order (new customers only) coupon: only listed for a customer with no orders yet,
+  // and checkout applies it on its own.
   first_order: boolean
-  // A first-order coupon this customer can't use, because they have ordered before.
-  first_order_used: boolean
 }
 
 export const getAvailableCoupons = (items: CartLine[], signal?: AbortSignal, token?: string) =>

@@ -184,8 +184,7 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
                         {c.description && <small>{c.description}</small>}
                         <span className="coupon-card__hint">{unlockHint(c)}</span>
                       </div>
-                      {/* Shopping more can't unlock a first-order coupon for someone who has ordered before. */}
-                      {!c.first_order_used && <Link to="/shop" className="coupon-card__shop" onClick={onClose}>Continue shopping</Link>}
+                      <Link to="/shop" className="coupon-card__shop" onClick={onClose}>Continue shopping</Link>
                     </li>
                   ))}
                 </ul>
