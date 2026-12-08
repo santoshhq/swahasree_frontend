@@ -21,6 +21,7 @@ const PRIMARY_CATEGORIES = [
 
 const SECONDARY_LINKS = [
   { to: '/bulk-orders', label: 'Bulk Orders' },
+  { to: '/promote-us', label: 'Promote & Earn' },
   { to: '/track-order', label: 'Track Order' },
   { to: '/blog', label: 'Journal' },
 ]
