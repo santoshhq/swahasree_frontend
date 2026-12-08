@@ -218,7 +218,7 @@ function CartPerkLines({ perks }: { perks: CartPerks | null }) {
             {left > 0 ? (
               <p>
                 Add <strong>{money(left)}</strong> more for <strong>FREE delivery</strong>{' '}
-                <Link to="/shop" className="text-button cart-perk__more">Add more</Link>
+                <Link to="/shop" className="text-button cart-perk__more">Continue shopping</Link>
               </p>
             ) : (
               <p>You’ve unlocked <strong>FREE delivery</strong></p>
