@@ -4543,6 +4543,64 @@ img.category-name__avatar,
   text-decoration: none;
 }
 
+/* Reward coupon (PromotionsPage.tsx): the form that makes and emails a one-time coupon, or the coupon sent. */
+.promo-reward {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--cream, #fcf7f3);
+}
+
+.promo-reward__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.promo-reward__title span {
+  color: var(--ink-soft);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.promo-reward__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.promo-reward__send {
+  justify-self: start;
+}
+
+.promo-reward__coupon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.promo-reward__code {
+  padding: 3px 10px;
+  border: 1px dashed var(--forest);
+  border-radius: 6px;
+  color: var(--forest);
+  font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+.promo-reward__meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
 .promo-review {
   display: grid;
   gap: 6px;

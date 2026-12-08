@@ -1,13 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { FacebookIcon, InstagramIcon, SearchIcon, YouTubeIcon } from '../../components/Icons'
 import { ErrorState, Loading } from '../../components/ui'
 import {
-  deletePromotion, deletePromotions, getAdminPromotions, markPromotionOpened, PROMOTIONS_CHANGED_EVENT, setPromotionStatus,
-  type AdminPromotion, type PromotionPlatform, type PromotionReviewStatus, type PromotionTab,
+  deletePromotion, deletePromotions, getAdminPromotions, markPromotionOpened, PROMOTIONS_CHANGED_EVENT, resendPromotionReward,
+  sendPromotionReward, setPromotionStatus,
+  type AdminPromotion, type PromotionPlatform, type PromotionReviewStatus, type PromotionTab, type RewardCouponInput,
 } from '../../lib/adminApi'
 import { allowed, useAdminAccess, useCan } from '../../lib/adminAccess'
-import { orderDate, plural } from '../../lib/format'
+import { discountText, money, orderDate, plural } from '../../lib/format'
 import { panel } from '../../lib/panelPath'
 import { useDebouncedValue } from '../../lib/useDebouncedValue'
 import { useFetch } from '../../lib/useFetch'
@@ -94,8 +95,6 @@ export function PromotionsPage() {
   // Changes made since the list loaded (opened, approved, rejected), shown without reloading the list,
   // so a submission approved in the Pending tab doesn't vanish while it's still being looked at.
   const [changed, setChanged] = useState<{ data: unknown; rows: Record<string, AdminPromotion> }>({ data: null, rows: {} })
-  // The note box for each open submission, as typed.
-  const [notes, setNotes] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; kind: 'success' | 'error' } | null>(null)
 
@@ -154,7 +153,6 @@ export function PromotionsPage() {
     if (opening) ids.add(p.promotion_id)
     else ids.delete(p.promotion_id)
     setExpanded({ key: listKey, ids })
-    if (opening && !(p.promotion_id in notes)) setNotes((n) => ({ ...n, [p.promotion_id]: p.admin_note ?? '' }))
     if (!opening || p.is_opened || !can.edit) return
     remember({ ...p, is_opened: true })
     try {
@@ -169,16 +167,44 @@ export function PromotionsPage() {
   const review = async (p: AdminPromotion, status: PromotionReviewStatus) => {
     setBusy(p.promotion_id)
     try {
-      const note = (notes[p.promotion_id] ?? '').trim()
-      const { data } = await setPromotionStatus(p.promotion_id, status, note || null)
+      // The old note (from before coupons were sent from here) is kept as it was.
+      const { data } = await setPromotionStatus(p.promotion_id, status, p.admin_note)
       remember(data)
       badgeChanged()
       setToast({
-        message: status === 'approved'
-          ? `Approved. Send ${p.full_name}'s coupon to ${p.email_id}.`
-          : status === 'rejected' ? `${p.full_name}'s promotion was rejected.` : 'Moved back to pending.',
+        message: status === 'rejected' ? `${p.full_name}'s promotion was rejected.` : 'Moved back to pending.',
         kind: 'success',
       })
+    } catch (err) {
+      setToast({ message: (err as Error).message, kind: 'error' })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  // Approve: a new one-time coupon, emailed to the customer.
+  const sendReward = async (p: AdminPromotion, input: RewardCouponInput): Promise<boolean> => {
+    setBusy(p.promotion_id)
+    try {
+      const res = await sendPromotionReward(p.promotion_id, input)
+      remember(res.data)
+      badgeChanged()
+      setToast({ message: res.message, kind: res.email_queued ? 'success' : 'error' })
+      return true
+    } catch (err) {
+      setToast({ message: (err as Error).message, kind: 'error' })
+      return false
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const resendReward = async (p: AdminPromotion) => {
+    setBusy(p.promotion_id)
+    try {
+      const res = await resendPromotionReward(p.promotion_id)
+      remember(res.data)
+      setToast({ message: res.message, kind: 'success' })
     } catch (err) {
       setToast({ message: (err as Error).message, kind: 'error' })
     } finally {
@@ -338,17 +364,12 @@ export function PromotionsPage() {
                       ))}
                     </ul>
 
-                    {can.edit ? (
-                      <div className="promo-review">
-                        <label htmlFor={`${bodyId}-note`}>Note <span>(only seen by your team)</span></label>
-                        <textarea id={`${bodyId}-note`} className="admin-input" rows={2} maxLength={500}
-                          placeholder="E.g. Coupon THANKS10 sent on 3 Dec"
-                          value={notes[p.promotion_id] ?? ''}
-                          onChange={(e) => setNotes((n) => ({ ...n, [p.promotion_id]: e.target.value }))} />
-                      </div>
-                    ) : p.admin_note && (
-                      <p className="enquiry-card__message">{p.admin_note}</p>
-                    )}
+                    {p.reward_coupon ? (
+                      <RewardSent p={p} canResend={can.edit} busy={busy === p.promotion_id} onResend={() => resendReward(p)} />
+                    ) : can.edit && p.review_status !== 'rejected' ? (
+                      <RewardForm id={bodyId} busy={busy === p.promotion_id} email={p.email_id} onSend={(input) => sendReward(p, input)} />
+                    ) : null}
+                    {!p.reward_coupon && p.admin_note && <p className="enquiry-card__message">{p.admin_note}</p>}
 
                     <div className="enquiry-card__actions">
                       <span className="enquiry-card__received">
@@ -379,9 +400,6 @@ export function PromotionsPage() {
                               Reject
                             </button>
                           )}
-                          <button type="button" className="admin-button" disabled={busy === p.promotion_id} onClick={() => review(p, 'approved')}>
-                            {p.review_status === 'approved' ? 'Save note' : 'Approve'}
-                          </button>
                         </>
                       )}
                     </div>
@@ -417,5 +435,96 @@ export function PromotionsPage() {
 
       <Toast message={toast?.message ?? null} kind={toast?.kind} onDone={() => setToast(null)} />
     </>
+  )
+}
+
+/** Approve with a thank-you coupon: the discount, then one button makes the one-time code and emails it. */
+function RewardForm({ id, busy, email, onSend }: {
+  id: string
+  busy: boolean
+  email: string
+  onSend: (input: RewardCouponInput) => Promise<boolean>
+}) {
+  const [type, setType] = useState<RewardCouponInput['discount_type']>('percentage')
+  const [value, setValue] = useState('10')
+  const [maxOff, setMaxOff] = useState('200')
+  const [minOrder, setMinOrder] = useState('')
+  const [days, setDays] = useState('30')
+  const [error, setError] = useState<string | null>(null)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const v = Number(value), m = Number(maxOff), min = Number(minOrder), d = Number(days)
+    if (!(v > 0) || (type === 'percentage' && v > 100)) return setError(type === 'percentage' ? 'Enter a discount from 1 to 100%.' : 'Enter the discount in rupees.')
+    if (type === 'percentage' && !(m > 0)) return setError('Enter the most the coupon can take off, in rupees.')
+    if (minOrder && !(min > 0)) return setError('Enter a minimum order in rupees, or leave it empty.')
+    if (!Number.isInteger(d) || d < 1 || d > 365) return setError('Valid for 1 to 365 days.')
+    setError(null)
+    await onSend({
+      discount_type: type,
+      discount_value: v,
+      ...(type === 'percentage' ? { max_discount_amount: m } : {}),
+      ...(minOrder ? { min_subtotal: min } : {}),
+      valid_days: d,
+    })
+  }
+
+  return (
+    <form className="promo-reward" onSubmit={submit} noValidate>
+      <p className="promo-reward__title">Reward coupon <span>· a new one-time code, emailed to {email}</span></p>
+      <div className="promo-reward__grid">
+        <div className="admin-field">
+          <label htmlFor={`${id}-type`} className="admin-label">Discount</label>
+          <select id={`${id}-type`} className="admin-input" value={type} onChange={(e) => setType(e.target.value as RewardCouponInput['discount_type'])}>
+            <option value="percentage">Percent (%)</option>
+            <option value="fixed_amount">Rupees (₹)</option>
+          </select>
+        </div>
+        <div className="admin-field">
+          <label htmlFor={`${id}-value`} className="admin-label">{type === 'percentage' ? 'Percent off' : 'Amount off (₹)'}</label>
+          <input id={`${id}-value`} className="admin-input" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} />
+        </div>
+        {type === 'percentage' && (
+          <div className="admin-field">
+            <label htmlFor={`${id}-max`} className="admin-label">Up to (₹)</label>
+            <input id={`${id}-max`} className="admin-input" inputMode="decimal" value={maxOff} onChange={(e) => setMaxOff(e.target.value)} />
+          </div>
+        )}
+        <div className="admin-field">
+          <label htmlFor={`${id}-min`} className="admin-label">Min. order (₹)</label>
+          <input id={`${id}-min`} className="admin-input" inputMode="decimal" placeholder="None" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
+        </div>
+        <div className="admin-field">
+          <label htmlFor={`${id}-days`} className="admin-label">Valid for (days)</label>
+          <input id={`${id}-days`} className="admin-input" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))} />
+        </div>
+      </div>
+      {error && <p className="field__error" role="alert">{error}</p>}
+      <button type="submit" className="admin-button promo-reward__send" disabled={busy} aria-busy={busy || undefined}>
+        {busy ? 'Sending…' : 'Approve & email coupon'}
+      </button>
+    </form>
+  )
+}
+
+/** The coupon already sent for this submission, with a way to email it again. */
+function RewardSent({ p, canResend, busy, onResend }: { p: AdminPromotion; canResend: boolean; busy: boolean; onResend: () => void }) {
+  const c = p.reward_coupon!
+  return (
+    <div className="promo-reward promo-reward--sent">
+      <p className="promo-reward__title">Reward coupon sent</p>
+      <p className="promo-reward__coupon">
+        <span className="promo-reward__code">{c.code}</span>
+        <span>{discountText(c)}{c.min_subtotal ? ` · orders above ${money(c.min_subtotal)}` : ''}</span>
+      </p>
+      <p className="promo-reward__meta">
+        Valid till {orderDate(c.ends_at)} · one order · emailed to {p.email_id} {orderDate(c.last_emailed_at ?? c.sent_at)}
+      </p>
+      {canResend && (
+        <button type="button" className="admin-button admin-button--ghost promo-reward__send" disabled={busy} onClick={onResend}>
+          {busy ? 'Sending…' : 'Resend email'}
+        </button>
+      )}
+    </div>
   )
 }

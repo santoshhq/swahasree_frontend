@@ -402,7 +402,37 @@ export type AdminPromotion = {
   is_opened: boolean
   created_at: string
   reviewed_at: string | null
+  // The one-time thank-you coupon emailed to the customer, once generated.
+  reward_coupon: PromotionRewardCoupon | null
 }
+
+export type PromotionRewardCoupon = {
+  code: string
+  discount_type: 'fixed_amount' | 'percentage'
+  discount_value: number
+  max_discount_amount: number | null
+  min_subtotal: number | null
+  ends_at: string
+  sent_at: string
+  last_emailed_at: string | null
+}
+
+export type RewardCouponInput = {
+  discount_type: 'fixed_amount' | 'percentage'
+  discount_value: number
+  max_discount_amount?: number
+  min_subtotal?: number
+  valid_days: number
+}
+
+// Approve with a new one-time coupon, emailed to the customer (fixed wording, only the coupon changes).
+export const sendPromotionReward = (promotionId: string, input: RewardCouponInput) =>
+  adminRequest<{ message: string; email_queued: boolean; data: AdminPromotion }>(
+    `/admin/product-promotions/${encodeURIComponent(promotionId)}/reward-coupon`, { method: 'POST', body: input })
+
+export const resendPromotionReward = (promotionId: string) =>
+  adminRequest<{ message: string; data: AdminPromotion }>(
+    `/admin/product-promotions/${encodeURIComponent(promotionId)}/reward-coupon/resend`, { method: 'POST' })
 
 export type PromotionTab = 'all' | PromotionReviewStatus
 export type PromotionCounts = Record<PromotionTab, number>
