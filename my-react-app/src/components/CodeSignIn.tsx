@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { completeProfile, sendLoginCode, verifyLoginCode, type CustomerSignInResult, type LoginCodeSent } from '../lib/api'
-import { MailIcon, PhoneIcon, UserIcon } from './Icons'
+import { BellIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from './Icons'
 import { PasteCodeButton } from './PasteCodeButton'
 
 // The same rules as the backend (models/customer_model.py), so most mistakes show before a request:
@@ -181,6 +181,10 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
           </span>
         </div>
         {errorText}
+        <ul className="code-signin__notice">
+          <li><LockIcon size={14} /> We'll send you a secure one-time code.</li>
+          <li><BellIcon size={14} /> We'll also send your order and delivery updates.</li>
+        </ul>
         <button type="submit" className="code-signin__submit" disabled={busy !== null} aria-busy={busy !== null || undefined}>
           {busy === 'sending' ? 'Sending code…' : 'Continue'}
         </button>
