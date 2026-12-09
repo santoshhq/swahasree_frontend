@@ -192,9 +192,15 @@ html:has(.site-header) {
   outline-offset: 2px;
 }
 
-.site-header__account,
 .header-nav {
   display: none;
+}
+
+/* Small phones: search, account, cart and menu side by side next to the logo. */
+@media (width < 400px) {
+  .site-header__actions .site-header__action {
+    width: 40px;
+  }
 }
 
 .site-header__badge {
