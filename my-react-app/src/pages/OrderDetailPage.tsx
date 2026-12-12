@@ -20,7 +20,7 @@ export function OrderDetailPage() {
   const { orderId = '' } = useParams()
   const { session, signOut } = useAuth()
   const token = session?.token ?? ''
-  const result = useFetch((signal) => getMyOrder(token, orderId, signal), `order|${orderId}|${token}`)
+  const result = useFetch((signal) => token ? getMyOrder(token, orderId, signal) : Promise.resolve(null), `order|${orderId}|${token}`)
   const [updated, setUpdated] = useState<Order | null>(null)
   // The sign-in lasts a day; after that, ask for a new code.
   const expired = result.error instanceof ApiError && (result.error.status === 401 || result.error.status === 403)

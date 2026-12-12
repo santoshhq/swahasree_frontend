@@ -3,39 +3,19 @@ import { useLocation, useNavigate } from 'react-router'
 import { getWelcomeCoupon, type WelcomeCoupon } from '../lib/api'
 import { BRAND_LOGO, BRAND_LOGO_SIZE, BRAND_NAME } from '../lib/brand'
 import { money } from '../lib/format'
-import { useAuth } from '../state/auth'
 import { CheckIcon, CloseIcon, GiftIcon, PasteIcon } from './Icons'
 import { BrandButton } from './ui'
 
-// The welcome popup: 5 seconds after a new visitor arrives, the newest first-order coupon and its code.
-// It shows once per browser for each coupon: never again for that code once seen (closed or not),
-// and again only when the store adds a newer first-order coupon. Never for a signed-in customer
-// (a new one gets the coupon applied at checkout anyway), never when the store has no live
+// The welcome popup: 5 seconds after the site loads (a first visit or a refresh), the newest
+// first-order coupon and its code, for everyone, signed in or not. Once per page load: moving
+// between pages doesn't bring it back, a refresh does. Never when the store has no live
 // first-order coupon (the backend answers null), and never on pages where it would get in the way.
 const DELAY_MS = 5000
 // While another popup (sign-in, offers) is open, try again a little later instead.
 const RETRY_MS = 2000
-// The codes this browser has already been shown.
-const SHOWN = 'swahasree_welcome_offer_shown'
 const QUIET_PATHS = ['/checkout', '/order-placed', '/login', '/unsubscribe']
-
-function shownCodes(): string[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(SHOWN) ?? '[]')
-    return Array.isArray(saved) ? saved.filter((c): c is string => typeof c === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function markShown(code: string) {
-  try {
-    // The last few are enough: older coupons are no longer live.
-    localStorage.setItem(SHOWN, JSON.stringify([...shownCodes().filter((c) => c !== code), code].slice(-10)))
-  } catch {
-    // Storage blocked (private mode): it may show again next visit, nothing worse.
-  }
-}
+// Set once it has opened in this page load; a refresh starts over.
+let shownThisLoad = false
 
 function headline(c: WelcomeCoupon) {
   return c.discount_type === 'percentage' ? `${c.discount_value}% OFF` : `${money(c.discount_value)} OFF`
@@ -50,7 +30,6 @@ function terms(c: WelcomeCoupon) {
 }
 
 export function WelcomeOffer() {
-  const { session } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [coupon, setCoupon] = useState<WelcomeCoupon | null>(null)
@@ -60,33 +39,32 @@ export function WelcomeOffer() {
   const titleId = useId()
   const textId = useId()
   const quiet = QUIET_PATHS.some((p) => pathname.startsWith(p)) || pathname.startsWith('/admin')
-  const signedIn = !!session
 
-  // Ask once the visitor has been here 5 seconds.
+  // The coupon is fetched straight away, so a slow answer doesn't push the popup later.
+  const [offer, setOffer] = useState<WelcomeCoupon | null>(null)
   useEffect(() => {
-    if (quiet || signedIn) return
+    if (shownThisLoad) return
     const controller = new AbortController()
+    getWelcomeCoupon(controller.signal).then(({ coupon: found }) => setOffer(found)).catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  // Opens 5 seconds after the page started loading (counted from the load, not from this
+  // component), once per load: moving between pages inside the site never opens it again.
+  useEffect(() => {
+    if (!offer || quiet || shownThisLoad) return
     let timer = window.setTimeout(function tryShow() {
       // Another popup is open: don't stack on top of it.
       if (document.querySelector('dialog[open]')) {
         timer = window.setTimeout(tryShow, RETRY_MS)
         return
       }
-      getWelcomeCoupon(controller.signal)
-        .then(({ coupon: offer }) => {
-          if (!offer || shownCodes().includes(offer.code)) return
-          // Remembered as soon as it opens, so leaving without closing it doesn't bring it back.
-          markShown(offer.code)
-          setCoupon(offer)
-          setOpen(true)
-        })
-        .catch(() => {})
-    }, DELAY_MS)
-    return () => {
-      window.clearTimeout(timer)
-      controller.abort()
-    }
-  }, [quiet, signedIn])
+      shownThisLoad = true
+      setCoupon(offer)
+      setOpen(true)
+    }, Math.max(0, DELAY_MS - performance.now()))
+    return () => window.clearTimeout(timer)
+  }, [offer, quiet])
 
   useEffect(() => {
     const el = dialog.current
