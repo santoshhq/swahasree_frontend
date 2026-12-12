@@ -75,7 +75,7 @@ export function ManagerLoginPage() {
       <section className="admin-auth__card manager-auth" aria-labelledby="manager-login-title">
         <header className="manager-auth__head">
           <Link to="/" className="admin-auth__logo" aria-label="Back to the store">
-            <img src={logo} alt="Swahasree" {...BRAND_LOGO_SIZE} />
+            <img src={logo} alt="Swahasree Foods" {...BRAND_LOGO_SIZE} />
           </Link>
           <p className="manager-auth__eyebrow">Staff access</p>
           <h1 id="manager-login-title">Store Manager Login</h1>

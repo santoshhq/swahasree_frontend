@@ -10,6 +10,7 @@ import type { CountryName, Order, OrderStatus, ProductCustomization, Review, Sho
 export type AdminVariant = {
   variant_name: string
   price: number
+  original_price?: number | null
   stock_qty: number
   status: boolean
   weight_kg: number
@@ -618,7 +619,6 @@ export type AdminCustomer = {
   name: string | null
   picture: string | null
   mobile_number: string | null
-  signed_in_with_google: boolean
   address_count: number
   joined_at: string | null
   last_login_at: string | null

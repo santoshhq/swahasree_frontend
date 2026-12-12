@@ -154,7 +154,7 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
                       <div className="coupon-card__info">
                         <span className="coupon-card__head">
                           <span className="coupon-card__code">{c.code}</span>
-                          {c.first_order && <span className="coupon-card__tag">New users only</span>}
+                          {c.first_order && <span className="coupon-card__tag">New Customer</span>}
                         </span>
                         <strong>{couponHeadline(c)}</strong>
                         {c.description && <small>{c.description}</small>}
@@ -182,7 +182,7 @@ export function CouponOffersDialog({ open, onClose, coupons, loading, appliedCod
                       <div className="coupon-card__info">
                         <span className="coupon-card__head">
                           <span className="coupon-card__code">{c.code}</span>
-                          {c.first_order && <span className="coupon-card__tag">New users only</span>}
+                          {c.first_order && <span className="coupon-card__tag">New Customer</span>}
                         </span>
                         <strong>{couponHeadline(c)}</strong>
                         {c.description && <small>{c.description}</small>}

@@ -17,8 +17,8 @@ import { panel } from '../../lib/panelPath'
 import './invoice.css'
 
 const SELLER = {
-  brand: 'Swahasree',
-  legalName: import.meta.env.VITE_SELLER_LEGAL_NAME?.trim() || 'Swahasree',
+  brand: 'Swahasree Foods',
+  legalName: import.meta.env.VITE_SELLER_LEGAL_NAME?.trim() || 'Swahasree Foods',
   addressLines: (import.meta.env.VITE_SELLER_ADDRESS ?? '').split('|').map((line: string) => line.trim()).filter(Boolean),
   gstin: import.meta.env.VITE_SELLER_GSTIN?.trim(),
 }
@@ -100,7 +100,7 @@ export function InvoicePage() {
 
   useEffect(() => {
     if (o) document.title = `Invoice ${o.invoice_number || invoiceCode(o.order_id)}`
-    return () => { document.title = 'Swahasree' }
+    return () => { document.title = 'Swahasree Foods' }
   }, [o])
 
   if (order.loading && !o) return <Loading />

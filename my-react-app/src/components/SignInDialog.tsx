@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type MouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CustomerSignInResult } from '../lib/api'
 import { BRAND_LOGO, BRAND_LOGO_SIZE, BRAND_NAME } from '../lib/brand'
@@ -7,12 +7,11 @@ import { useAuth } from '../state/auth'
 import { useCart } from '../state/cart'
 import type { SignInOptions } from '../state/signIn'
 import { CodeSignIn } from './CodeSignIn'
-import { GoogleSignInButton } from './GoogleSignInButton'
-import { CartIcon, CloseIcon, LockIcon } from './Icons'
+import { BackIcon, CartIcon, CloseIcon } from './Icons'
 
 // The native dialog keeps focus inside the panel and restores it when the shopper closes it.
-// Sign-in: a one-time code to a mobile number or email (CodeSignIn), or Google. All reach the same
-// account, and a first sign-in creates it.
+// Sign-in: a one-time code to a mobile number or email (CodeSignIn). Both reach the same account,
+// and a first sign-in creates it.
 export function SignInDialog({ open, purpose, from, onClose }: {
   open: boolean
   purpose?: SignInOptions['purpose']
@@ -28,6 +27,8 @@ export function SignInDialog({ open, purpose, from, onClose }: {
   const navigate = useNavigate()
   const { items, subtotal } = useCart()
   const checkout = purpose === 'checkout'
+  // The intro line only on the first screen: the code and profile screens say what to do themselves.
+  const [firstStep, setFirstStep] = useState(true)
   const cartCount = items.filter((i) => !i.unavailable).reduce((n, i) => n + i.quantity, 0)
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function SignInDialog({ open, purpose, from, onClose }: {
     } else if (!open && dialog.open) dialog.close()
   }, [open])
 
-  // Signed in with a code: no page change needed (Google's comes back through /login instead).
+  // Signed in: no page change needed, unless the panel was opened on the way to another page.
   const signedIn = (result: CustomerSignInResult) => {
     signIn({ token: result.access_token, customer: result.customer })
     onClose()
@@ -53,25 +54,27 @@ export function SignInDialog({ open, purpose, from, onClose }: {
   }
 
   return (
-    <dialog ref={ref} className="signin-dialog" aria-labelledby={titleId} aria-describedby={leadId} onClose={onClose} onClick={onClick}>
+    <dialog ref={ref} className="signin-dialog" aria-labelledby={titleId} aria-describedby={firstStep ? leadId : undefined} onClose={onClose} onClick={onClick}>
       <div className="signin-dialog__panel">
         <header className="signin-dialog__header">
           <img className="signin-dialog__logo" src={BRAND_LOGO} alt={BRAND_NAME} {...BRAND_LOGO_SIZE} />
           <button type="button" className="signin-dialog__close" aria-label="Close sign-in" onClick={onClose}>
-            <CloseIcon size={18} />
+            <CloseIcon size={20} />
           </button>
         </header>
 
         <div className="signin-dialog__body">
           <div className="signin-dialog__intro">
             <h2 id={titleId} ref={titleRef} tabIndex={-1} className="signin-dialog__title">
-              {checkout ? 'Sign in to check out' : 'Sign in'}
+              {checkout ? 'Sign in to check out' : `Welcome to ${BRAND_NAME}`}
             </h2>
-            <p id={leadId} className="signin-dialog__lead">
-              {checkout
-                ? 'Your cart is saved. Sign in to continue to delivery and payment.'
-                : "Enter your mobile number or email and we'll send you a one-time code."}
-            </p>
+            {firstStep && (
+              <p id={leadId} className="signin-dialog__lead">
+                {checkout
+                  ? 'Your cart is saved. Sign in to continue to delivery and payment.'
+                  : 'Sign in with your mobile number or email to continue shopping.'}
+              </p>
+            )}
           </div>
 
           {checkout && cartCount > 0 && (
@@ -89,25 +92,21 @@ export function SignInDialog({ open, purpose, from, onClose }: {
           )}
 
           <div className="signin-dialog__actions">
-            <CodeSignIn initialIdentifier={expiredEmail} onSignedIn={signedIn} />
-            <p className="signin-dialog__or" aria-hidden><span>or</span></p>
-            <GoogleSignInButton text="continue_with" returnTo={from} />
+            <CodeSignIn initialIdentifier={expiredEmail} onSignedIn={signedIn}
+              onStepChange={(step) => setFirstStep(step === 'identifier')} />
           </div>
 
           <p className="signin-dialog__note">
-            <LockIcon size={13} />
-            <span>
-              No password needed. Read our{' '}
-              <Link to="/privacy-policy" onClick={onClose}>privacy policy</Link>.
-            </span>
+            No password needed. Read our{' '}
+            <Link to="/privacy-policy" onClick={onClose}>Privacy Policy</Link>.
           </p>
         </div>
 
         <footer className="signin-dialog__footer">
           {checkout ? (
-            <Link to="/cart" className="signin-dialog__continue" onClick={onClose}>Back to cart</Link>
+            <Link to="/cart" className="signin-dialog__continue" onClick={onClose}><BackIcon size={16} /> Back to cart</Link>
           ) : (
-            <button type="button" className="signin-dialog__continue" onClick={onClose}>Continue shopping</button>
+            <button type="button" className="signin-dialog__continue" onClick={onClose}><BackIcon size={16} /> Continue shopping</button>
           )}
         </footer>
       </div>

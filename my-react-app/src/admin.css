@@ -2008,8 +2008,8 @@ select.admin-input {
   grid-template-areas:
     'title remove'
     'size size'
-    'price stock'
-    'sale sale';
+    'original price'
+    'stock sale';
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
@@ -2038,7 +2038,24 @@ select.admin-input {
 }
 
 .pf-cell--size { grid-area: size; }
+.pf-cell--original { grid-area: original; }
 .pf-cell--price { grid-area: price; }
+
+.pf-optional {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+/* Live "% off" under the original price while the admin types. */
+.pf-saving {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e8f5ec;
+  color: #1f7a3f;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
 .pf-cell--stock { grid-area: stock; }
 .pf-cell--sale { grid-area: sale; }
 
@@ -2110,8 +2127,8 @@ select.admin-input {
 
   .pf-variants__head,
   .pf-variant {
-    grid-template-areas: 'size price stock sale remove';
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 0.8fr) 112px 40px;
+    grid-template-areas: 'size original price stock sale remove';
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) 112px 40px;
     gap: 12px;
   }
 

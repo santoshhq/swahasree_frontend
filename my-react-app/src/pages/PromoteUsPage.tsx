@@ -280,7 +280,7 @@ function PromotionForm() {
               {field('name', 'Full Name', { autoComplete: 'name', placeholder: 'Your name' })}
               {field('mobile', 'Mobile Number', { type: 'tel', autoComplete: 'tel-national', placeholder: '10-digit mobile number' })}
               {field('email', 'Email Address', { type: 'email', autoComplete: 'email', placeholder: 'you@example.com' }, 'Use an inbox you can access.')}
-              {field('orderId', 'Order ID', { autoComplete: 'off', spellCheck: false, autoCapitalize: 'characters', placeholder: 'e.g. KXT4829173' }, 'Find it in your confirmation email or My Orders.')}
+              {field('orderId', 'Order ID', { autoComplete: 'off', spellCheck: false, autoCapitalize: 'characters', placeholder: 'e.g. SWSK8P4X9M2' }, 'Find it in your confirmation email or My Orders.')}
             </div>
           </fieldset>
 
@@ -364,7 +364,7 @@ function CouponPreview({ compact = false }: { compact?: boolean }) {
 export function PromoteUsPage() {
   usePageMeta({
     title: 'Promote us & earn a coupon',
-    description: 'Share your Swahasree order on Instagram, YouTube or Facebook and submit your post for a reward coupon after verification.',
+    description: 'Share your Swahasree Foods order on Instagram, YouTube or Facebook and submit your post for a reward coupon after verification.',
   })
   const page = useRef<HTMLDivElement>(null)
 
@@ -386,9 +386,9 @@ export function PromoteUsPage() {
       <section className="promo-entry" aria-labelledby="promo-title">
         <div className="promo-width">
           <header className="promo-intro">
-            <p className="promo-eyebrow">Swahasree Rewards</p>
+            <p className="promo-eyebrow">Swahasree Foods Rewards</p>
             <h1 id="promo-title">Share Your Experience. Earn a Little Thank You.</h1>
-            <p>Loved your Swahasree order? Share it on Instagram, YouTube, or Facebook, submit your post below, and receive a special coupon after verification.</p>
+            <p>Loved your Swahasree Foods order? Share it on Instagram, YouTube, or Facebook, submit your post below, and receive a special coupon after verification.</p>
           </header>
           <div className="promo-entry__grid">
             <PromotionForm />

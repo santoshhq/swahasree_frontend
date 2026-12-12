@@ -35,7 +35,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="container pantry-footer__bottom">
-        <p>© {YEAR} Swahasree</p>
+        <p>© {YEAR} Swahasree Foods</p>
         <Link to="/manager-login"><LockIcon size={14} /> Store manager login</Link>
       </div>
     </footer>

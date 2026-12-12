@@ -8,10 +8,10 @@ import type { Product } from './types'
 // (plus the store's Organization and WebSite structured data), so a crawler that doesn't run
 // JavaScript, or a WhatsApp/Facebook preview, still gets the home page's.
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://swahasree.com').replace(/\/$/, '')
-export const SITE_NAME = 'Swahasree'
-export const DEFAULT_TITLE = 'Swahasree | Andhra Pickles & Pantry'
+export const SITE_NAME = 'Swahasree Foods'
+export const DEFAULT_TITLE = 'Swahasree Foods | Andhra Pickles & Pantry'
 export const DEFAULT_DESCRIPTION =
-  'Discover Andhra pickles and pantry favourites from Swahasree. Shop mango avakaya, gongura, tomato pickle and more.'
+  'Discover Andhra pickles and pantry favourites from Swahasree Foods. Shop mango avakaya, gongura, tomato pickle and more.'
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`
 
 export type PageMeta = {
@@ -115,7 +115,7 @@ export function productJsonLd(product: Product, rating: { average: number | null
   const low = Math.min(...prices)
   const high = Math.max(...prices)
   const availability = `https://schema.org/${product.in_stock ? 'InStock' : 'OutOfStock'}`
-  const seller = { '@type': 'Organization', name: 'Swahasree', url: `${SITE_URL}/` }
+  const seller = { '@type': 'Organization', name: 'Swahasree Foods', url: `${SITE_URL}/` }
   const categoryPath = `/category/${encodeURIComponent(product.category_id)}`
   return {
     '@context': 'https://schema.org',
@@ -151,7 +151,7 @@ export function productJsonLd(product: Product, rating: { average: number | null
 export function blogPostJsonLd(post: BlogPost) {
   const url = `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`
   const iso = (s: string) => new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`).toISOString()
-  const store = { '@type': 'Organization', name: 'Swahasree', url: `${SITE_URL}/`, logo: `${SITE_URL}${BRAND_LOGO}` }
+  const store = { '@type': 'Organization', name: 'Swahasree Foods', url: `${SITE_URL}/`, logo: `${SITE_URL}${BRAND_LOGO}` }
   return {
     '@context': 'https://schema.org',
     '@graph': [

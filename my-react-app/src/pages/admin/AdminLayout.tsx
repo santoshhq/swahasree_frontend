@@ -220,7 +220,7 @@ export function AdminLayout() {
         <aside className="admin-sidebar" aria-label="Admin menu">
           <div className="admin-sidebar__brand">
             <Link to={firstPage ?? base} className="admin-sidebar__logo" aria-label="Home of the admin panel">
-              <img src={logo} alt="Swahasree" {...BRAND_LOGO_SIZE} className="admin-sidebar__logo-full" />
+              <img src={logo} alt="Swahasree Foods" {...BRAND_LOGO_SIZE} className="admin-sidebar__logo-full" />
               {/* The Swahasree brand mark stands in when the menu is collapsed to icons. */}
               <img src={BRAND_MARK} alt="" width={36} height={36} className="admin-sidebar__logo-mark" />
             </Link>

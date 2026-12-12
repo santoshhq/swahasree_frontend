@@ -16,7 +16,7 @@ import type { Category } from '../lib/types'
 import { useFetch } from '../lib/useFetch'
 
 const CustomerReviews = lazy(() => import('../components/CustomerReviews').then(({ CustomerReviews }) => ({ default: CustomerReviews })))
-const heroFallback = { key: 'pantry-hero', src: '/brand/andhra-pantry.webp', link: '/shop', label: 'Shop the Swahasree pantry' }
+const heroFallback = { key: 'pantry-hero', src: '/brand/andhra-pantry.webp', link: '/shop', label: 'Shop the Swahasree Foods pantry' }
 
 export function HomePage() {
   usePageMeta({})
@@ -28,8 +28,8 @@ export function HomePage() {
   const bestSellerList = useFetch((signal) => getProducts({ best_seller: true, sort: 'newest', limit: 12 }, signal), 'home-best-sellers')
   const bestSellers = (bestSellerList.data?.products ?? []).filter((p) => isShownInStore(p) && p.best_seller !== false)
 
-  const [collectionsNear, collectionsRef] = useNearViewport()
-  const collectionKey = collectionsNear ? entries.map(({ category }) => category.category_id).join('|') : ''
+  // The category rows come first on the page, so they load straight away.
+  const collectionKey = entries.map(({ category }) => category.category_id).join('|')
   const collections = useFetch(
     (signal) => collectionKey ? loadCollections(entries, signal) : Promise.resolve(null),
     `home-collections|${collectionKey}`,
@@ -51,6 +51,19 @@ export function HomePage() {
       <TrustStrip />
       <CategoryCircles entries={entries} productImages={productImages} />
 
+      {/* Pickles, podis, sweets, snacks (components/home/catalog.ts), then New Arrivals,
+          Best Sellers and the featured row. */}
+      {collectionKey && !collections.data && collections.loading && (
+        <ProductSection id="collections-loading" title="Our collections" products={[]} rail>
+          <ProductGridSkeleton count={4} rail />
+        </ProductSection>
+      )}
+      {rows.filter(({ products }) => products.length > 0).map(({ category, title, intro, products }) => (
+        <ProductSection key={category.category_id} id={`collection-${category.category_id}`} title={title}
+          intro={intro} more={{ to: categoryLink(category), label: `Shop ${titleCase(category.category_name).toLowerCase()}` }}
+          products={products.slice(0, 4)} rail />
+      ))}
+
       <ProductSection id="new-arrivals" title="New Arrivals" more={{ to: '/shop?sort=newest', label: 'View all' }} products={newArrivals} rail>
         {catalogue.loading ? <ProductGridSkeleton count={4} rail />
           : catalogue.error ? <ErrorState message={catalogue.error.message} onRetry={catalogue.reload} />
@@ -65,18 +78,11 @@ export function HomePage() {
         </div>
       )}
 
-      <div ref={collectionsRef} className="home-deferred">
-        {collectionsNear && (!collectionKey || collections.data) && featured.products.length > 0 && (
-          <div className="home-featured">
-            <ProductSection id="featured-picks" title={featured.title} more={{ to: '/shop', label: 'Shop all' }} products={featured.products} rail />
-          </div>
-        )}
-        {rows.filter(({ products }) => products.length > 0).map(({ category, title, intro, products }) => (
-          <ProductSection key={category.category_id} id={`collection-${category.category_id}`} title={title}
-            intro={intro} more={{ to: categoryLink(category), label: `Shop ${titleCase(category.category_name).toLowerCase()}` }}
-            products={products.slice(0, 4)} rail />
-        ))}
-      </div>
+      {(!collectionKey || collections.data) && featured.products.length > 0 && (
+        <div className="home-featured">
+          <ProductSection id="featured-picks" title={featured.title} more={{ to: '/shop', label: 'Shop all' }} products={featured.products} rail />
+        </div>
+      )}
 
       <AboutSection />
       <ReelsSection />

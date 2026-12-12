@@ -18,12 +18,12 @@ const POLICIES: Record<PolicyId, Policy> = {
   privacy: {
     title: 'Privacy Policy',
     updated: '27 October 2026',
-    intro: 'This policy explains what information Swahasree collects when you shop with us, why we need it, and how we look after it.',
+    intro: 'This policy explains what information Swahasree Foods collects when you shop with us, why we need it, and how we look after it.',
     sections: [
       {
         heading: 'Who we are',
         paragraphs: [
-          'Swahasree uses contact and delivery information to manage orders and customer requests.',
+          'Swahasree Foods uses contact and delivery information to manage orders and customer requests.',
           <>
             For privacy-related questions or requests concerning your personal information, please contact us at{' '}
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
@@ -67,7 +67,7 @@ const POLICIES: Record<PolicyId, Policy> = {
   },
   terms: {
     title: 'Terms & Conditions',
-    intro: 'These terms apply when you browse or order from Swahasree. By placing an order, you agree to them.',
+    intro: 'These terms apply when you browse or order from Swahasree Foods. By placing an order, you agree to them.',
     sections: [
       {
         heading: 'Products and prices',

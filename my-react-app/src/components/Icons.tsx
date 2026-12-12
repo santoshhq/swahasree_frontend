@@ -18,7 +18,10 @@ import {
   Gift,
   Handshake,
   House,
+  Info,
   Lock,
+  ShieldCheck,
+  LogOut,
   Mail,
   MapPin,
   Menu,
@@ -35,6 +38,7 @@ import {
   User,
   X,
 } from 'lucide-react'
+import brandMark from '../assets/loading_icon_192.png'
 
 type IconProps = { size?: number; className?: string }
 
@@ -57,6 +61,9 @@ export const ChevronIcon = ({ size = 18, className }: IconProps) => <ChevronRigh
 export const TruckIcon = ({ size = 26, className }: IconProps) => <Truck size={size} className={className} aria-hidden />
 export const CashIcon = ({ size = 26, className }: IconProps) => <Banknote size={size} className={className} aria-hidden />
 export const CardIcon = ({ size = 26, className }: IconProps) => <CreditCard size={size} className={className} aria-hidden />
+export const SignOutIcon = ({ size = 18, className }: IconProps) => <LogOut size={size} className={className} aria-hidden />
+export const ShieldIcon = ({ size = 18, className }: IconProps) => <ShieldCheck size={size} className={className} aria-hidden />
+export const InfoIcon = ({ size = 18, className }: IconProps) => <Info size={size} className={className} aria-hidden />
 export const LockIcon = ({ size = 18, className }: IconProps) => <Lock size={size} className={className} aria-hidden />
 export const HomeIcon = ({ size = 20, className }: IconProps) => <House size={size} className={className} aria-hidden />
 export const WorkIcon = ({ size = 20, className }: IconProps) => <Briefcase size={size} className={className} aria-hidden />
@@ -105,11 +112,9 @@ export const StarIcon = ({ size = 18, className, filled = false }: IconProps & {
   <Star size={size} strokeWidth={1.6} fill={filled ? 'currentColor' : 'none'} className={className} aria-hidden />
 )
 
-// The leaf from the logo's badge; used where a product has no photo. It's the brand's own mark,
-// so it stays drawn here rather than coming from Lucide.
+// The brand's SH monogram (assets/loading_icon.png, trimmed and scaled down to loading_icon_192.png):
+// empty states, products without a photo, and the store's replies to reviews. Decorative only.
 export const LeafMark = ({ size = 48, className }: IconProps) => (
-  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={className}>
-    <path d="M32 10c11 7 14 21 4 33-1 1-2.6 2.6-4 3.6-1.4-1-3-2.6-4-3.6-10-12-7-26 4-33z" fill="currentColor" />
-    <path d="M32 20v30" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-  </svg>
+  <img src={brandMark} width={size} height={size} alt="" aria-hidden draggable={false}
+    className={`brand-mark${className ? ` ${className}` : ''}`} />
 )

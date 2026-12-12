@@ -54,7 +54,8 @@ export async function payWithRazorpay(checkout: RazorpayCheckout, storeName: str
       name: storeName,
       description: `Order ${checkout.order_number}`,
       prefill: checkout.prefill,
-      theme: { color: '#00503c' },
+      // The logo's red, so the payment window matches the site.
+      theme: { color: '#da0203' },
       handler: (response: RazorpayResult) => resolve(response),
       modal: { ondismiss: () => reject(new PaymentDismissed()), confirm_close: true },
     })

@@ -7,7 +7,11 @@ export type ProductCustomization = Record<FlavorField, boolean> & { min_weight_k
 
 export type Variant = {
   variant_name: string
+  // The sale price: what the customer pays.
   price: number
+  // Only when the admin set a higher "was" price: shown struck through, with the % saved.
+  original_price?: number | null
+  discount_percent?: number | null
   weight_kg: number | null
   net_weight_grams?: number | null
   in_stock: boolean
@@ -322,14 +326,13 @@ export type AddressInput = {
 
 export type SavedAddress = AddressInput & { address_id: string }
 
-// Customers sign in with Google; the email is the Google account's.
+// Customers sign in with a one-time code to their email or mobile number.
 export type Customer = {
   customer_id: string
   // null for an account opened with a mobile number (no email yet).
   email: string | null
   // The mobile number verified by an SMS sign-in code.
   phone_number?: string | null
-  google_id?: string | null
   name: string | null
   picture: string | null
   mobile_number: string | null
@@ -348,6 +351,8 @@ export type CouponQuote = {
   discount_type: 'fixed_amount' | 'percentage'
   discount_value: number
   max_discount_amount: number | null
+  // A new customers' coupon (the backend sends it; checkout may apply it by itself).
+  first_order_only?: boolean
   // shipping_fee is null: delivery depends on the PIN code (see ShippingQuote).
   pricing: { subtotal: number; discount: number; shipping_fee: number | null; total: number }
 }

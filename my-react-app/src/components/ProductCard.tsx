@@ -135,7 +135,14 @@ export function ProductCard({ product, variants }: { product: Product; variants?
 
         <div className="product-card__foot">
           <p className="price product-card__price">
-            {inStock || !several ? money(variant?.price) : <><span className="price__from">from </span>{money(cheapestInView)}</>}
+            {inStock || !several ? (
+              <>
+                {money(variant?.price)}
+                {variant?.original_price && (
+                  <s className="product-card__was"><span className="visually-hidden">Original price </span>{money(variant.original_price)}</s>
+                )}
+              </>
+            ) : <><span className="price__from">from </span>{money(cheapestInView)}</>}
           </p>
 
           {!inStock ? (

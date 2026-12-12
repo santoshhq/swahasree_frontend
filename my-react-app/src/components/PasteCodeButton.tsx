@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, PasteIcon } from './Icons'
 
-const LABEL = 'Paste code'
-const DONE_LABEL = 'Code pasted'
+const LABEL = 'Paste OTP code'
+const DONE_LABEL = 'OTP code pasted'
 // How long "Code pasted" shows before the button goes back to "Paste code".
 const RESET_MS = 2000
 
@@ -23,7 +23,7 @@ export function PasteCodeButton({ length = 6, onPaste }: { length?: number; onPa
     window.clearTimeout(timer.current)
     setMessage(null)
     if (!window.isSecureContext || !navigator.clipboard?.readText) {
-      setMessage("This browser can't paste here. Please type the code.")
+      setMessage("This browser can't paste here. Please type the OTP code.")
       return
     }
     setState('reading')
@@ -33,7 +33,7 @@ export function PasteCodeButton({ length = 6, onPaste }: { length?: number; onPa
       const code = text.match(/\d+/g)?.find((digits) => digits.length === length)
       if (!code) {
         setState('idle')
-        setMessage(`No ${length}-digit code found. Copy the code from the email first.`)
+        setMessage(`No ${length}-digit OTP code found. Copy the OTP code from the email first.`)
         return
       }
       onPaste(code)
@@ -42,7 +42,7 @@ export function PasteCodeButton({ length = 6, onPaste }: { length?: number; onPa
     } catch {
       // Permission refused, or the page wasn't in focus.
       setState('idle')
-      setMessage("Couldn't paste. Please type the code.")
+      setMessage("Couldn't paste. Please type the OTP code.")
     }
   }
 

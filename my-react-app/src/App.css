@@ -1156,6 +1156,101 @@ main:has(.bulk) + .site-footer {
   margin-bottom: var(--section-head-gap);
 }
 
+/* Cart: "Continue shopping" beside the title, at every screen size. */
+.cart-head__shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--forest);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.cart-head__shop:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---- Cart: "Best Sellers" ----
+   Desktop: below the whole cart (items and summary), full width, four cards at a time.
+   Tablet: under the items, above the summary, three cards. Phones: the same spot, one row to swipe,
+   two cards with the next one peeking in (eight tall cards in a grid would bury the summary). */
+.cart-suggestions {
+  /* The last cart line already draws a divider above this. */
+  margin-top: clamp(20px, 3vw, 32px);
+}
+
+/* Beats the shop-wide ".section:not(.home-section)" gap, which would double the space above. */
+.cart-suggestions .section:not(.home-section) {
+  margin-top: 0;
+}
+
+/* Title and "View all" on one line, at every width. */
+.cart-suggestions .section__head {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+.cart-suggestions .section__head > a {
+  flex: none;
+  white-space: nowrap;
+}
+
+.cart-suggestions .section__title {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+}
+
+.cart-suggestions .product-rail {
+  --product-columns: 3;
+}
+
+/* The cart's two columns stack at 920px: below that the inline row shows, above it the full-width one. */
+@media (min-width: 921px) {
+  .cart-suggestions--inline {
+    display: none;
+  }
+
+  .cart-suggestions--below {
+    margin-top: clamp(40px, 5vw, 64px);
+    padding-top: clamp(24px, 3vw, 32px);
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 920px) {
+  .cart-suggestions--below {
+    display: none;
+  }
+}
+
+@media (width >= 1200px) {
+  :is(.cart-suggestions--below, .cart-suggestions--empty) .product-rail {
+    --product-columns: 4;
+  }
+}
+
+@media (width < 768px) {
+  .cart-suggestions .product-rail__track {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    /* Two cards and a sliver of the third, so it's clear the row scrolls. */
+    grid-auto-columns: calc((100% - var(--product-column-gap)) / 2.15);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+}
+
+.page-head.cart-head {
+  align-items: center;
+}
+
 .page-head--split {
   display: flex;
   flex-wrap: wrap;
@@ -1952,6 +2047,14 @@ main:has(.bulk) + .site-footer {
   color: var(--leaf);
 }
 
+/* The monogram that replaced the leaf: never stretched, sits on the text baseline neatly. */
+.brand-mark {
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
 /* Loading: a ring with a green arc that turns (Loading in ui.tsx). */
 .state__spinner {
   display: block;
@@ -2028,7 +2131,7 @@ main:has(.bulk) + .site-footer {
   object-fit: cover;
 }
 
-.gallery__main.product-image--empty svg {
+.gallery__main.product-image--empty :is(svg, img) {
   width: 72px;
   height: 72px;
 }
@@ -2116,6 +2219,52 @@ main:has(.bulk) + .site-footer {
   font-size: clamp(1.375rem, 1.25rem + 0.65vw, 1.75rem);
   font-weight: 700;
   line-height: 1.2;
+}
+
+/* Sale price, then the original struck through on the same line. */
+.product-info__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.product-info__was {
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  font-weight: 500;
+  text-decoration-thickness: 1.5px;
+}
+
+/* "50% OFF  You save ₹250" under the prices. */
+.product-info__saving {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 2px 0 4px;
+  color: #1f7a3f;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.product-info__off {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #1f7a3f;
+  color: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Product cards: the original price, small and struck through, after the sale price. */
+.product-card__was {
+  margin-left: 6px;
+  color: var(--ink-soft);
+  font-size: 0.8125em;
+  font-weight: 500;
 }
 
 .product-info__price-note {
@@ -2249,12 +2398,11 @@ main:has(.bulk) + .site-footer {
 }
 
 .pay-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  gap: 10px;
   width: 100%;
   margin-top: 12px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-btn);
   background: var(--cream);
@@ -2263,9 +2411,72 @@ main:has(.bulk) + .site-footer {
   line-height: 1.4;
 }
 
-.pay-note svg {
+.pay-note__text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.pay-note__text svg {
   flex: none;
   color: var(--leaf);
+}
+
+/* UPI / Visa / Mastercard / RuPay badges, then "Secured by Razorpay". Wraps on narrow phones. */
+.pay-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.pay-marks__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-marks__card {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+}
+
+.pay-marks__card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pay-marks__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.pay-marks__secure > svg:first-child {
+  color: var(--leaf);
+}
+
+.pay-marks__razorpay {
+  width: 80px;
+  height: 17px;
 }
 
 .product-info__description {
@@ -3475,6 +3686,35 @@ a.cart-line__name:hover {
   color: var(--leaf);
 }
 
+/* The sentence stays together; the link sits at the end of the line, or wraps under it. */
+.free-delivery-nudge {
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  line-height: 1.4;
+}
+
+.free-delivery-nudge--done {
+  background: #e8f5ec;
+}
+
+.free-delivery-nudge--done svg,
+.free-delivery-nudge--done strong {
+  color: #1f7a3f;
+}
+
+.free-delivery-nudge__text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+.free-delivery-nudge__shop {
+  margin-left: auto;
+  padding: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .summary__total small {
   margin-left: 6px;
   color: var(--ink-soft);
@@ -3731,54 +3971,825 @@ a.cart-line__name:hover {
 
   .checkout .offer-nudges li,
   .checkout .free-delivery-nudge {
+    align-items: flex-start;
+    padding: 10px 12px;
     font-size: 0.875rem;
+  }
+
+  .checkout .free-delivery-nudge svg {
+    margin-top: 2px;
+  }
+
+  /* Phones: the link on its own line, lined up with the text (past the 16px icon and gap). */
+  .checkout .free-delivery-nudge__shop {
+    flex-basis: calc(100% - 24px);
+    margin-left: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 32px;
+    text-align: left;
   }
 }
 
 /* ============================================================
    Order placed, sign in, orders
    ============================================================ */
-.confirmation {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-  max-width: 640px;
-  margin: 24px auto 0;
+/* ---------------------------------------------------------
+   Order confirmation (OrderPlacedPage.tsx)
+   White cards on a warm off-white page; red for actions and done steps, gold only as a quiet accent.
+   --------------------------------------------------------- */
+.placed {
+  --placed-text: #292020;
+  --placed-muted: #756969;
+  --placed-border: #eaddd8;
+  --placed-cream: #fff7ed;
+  --placed-pink: #fdf2f2;
+  background: #fffdfc;
+  color: var(--placed-text);
+  font-family: var(--font-store);
 }
 
-.confirmation__mark {
+.placed__inner {
   display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
+  gap: 24px;
+  max-width: 1080px;
+  padding-top: 40px;
+  padding-bottom: 72px;
+}
+
+.placed-card {
+  min-width: 0;
+  padding: 24px 26px;
+  border: 1px solid var(--placed-border);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.placed-card__title {
+  margin: 0 0 16px;
+  color: var(--placed-text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.placed-card__title--icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.placed-card__title--icon svg {
+  color: var(--brand-red);
+}
+
+.placed-card__sub {
+  margin: -10px 0 16px;
+  color: var(--placed-muted);
+  font-size: 0.8125rem;
+}
+
+/* ----- Hero ----- */
+.placed-hero {
+  display: grid;
+  justify-items: center;
+  padding: 40px 32px 32px;
+  border: 1px solid var(--placed-border);
+  border-radius: 18px;
+  background: var(--white);
+  text-align: center;
+}
+
+.placed-mark {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 20px;
+}
+
+.placed-mark__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.placed-mark__ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 0;
+  opacity: 0.85;
+  animation: placed-ring 0.55s ease-out both;
+}
+
+.placed-mark__disc {
+  fill: var(--brand-red);
+  transform-origin: 40px 40px;
+  animation: placed-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.placed-mark__tick {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 44;
+  stroke-dashoffset: 0;
+  animation: placed-tick 0.35s 0.25s ease-out both;
+}
+
+/* Three small gold dots around the mark: the only "celebration". */
+.placed-mark__spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--gold);
-  color: var(--forest);
+  animation: placed-spark 0.6s 0.2s ease-out both;
 }
 
-.confirmation__number {
-  font-size: 1.125rem;
+.placed-mark__spark--1 { top: 2px; left: -8px; }
+.placed-mark__spark--2 { top: -6px; right: 2px; width: 4px; height: 4px; }
+.placed-mark__spark--3 { right: -12px; bottom: 16px; width: 5px; height: 5px; opacity: 0.7; }
+
+@keyframes placed-ring { from { stroke-dashoffset: 240; } }
+@keyframes placed-pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes placed-tick { from { stroke-dashoffset: 44; } }
+@keyframes placed-spark { from { transform: scale(0); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .placed-mark__ring,
+  .placed-mark__disc,
+  .placed-mark__tick,
+  .placed-mark__spark {
+    animation: none;
+  }
+}
+
+.placed-hero__eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold-deep);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.placed-hero__title {
+  margin: 0;
+  color: var(--placed-text);
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.placed-hero__lead {
+  max-width: 460px;
+  margin: 10px 0 0;
+  color: var(--placed-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.placed-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 20px;
+  padding: 6px 6px 6px 16px;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+  background: var(--placed-cream);
+}
+
+.placed-ref__label {
+  color: var(--placed-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.placed-ref__value {
+  min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.confirmation__address {
-  width: 100%;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: var(--mint);
-}
-
-.confirmation__address h2 {
-  margin-bottom: 6px;
   font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
-.confirmation__actions {
+.placed-ref__copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--placed-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.placed-ref__copy:hover {
+  background: var(--white);
+  color: var(--brand-red);
+}
+
+.placed-ref__copy:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 2px;
+}
+
+/* ----- Progress ----- */
+.placed-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: 560px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placed-steps__step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--placed-muted);
+}
+
+/* The line to the next step, drawn from this step's icon to the next one's. */
+.placed-steps__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: calc(50% + 24px);
+  right: calc(-50% + 24px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--placed-border);
+}
+
+.placed-steps__step.is-done:not(:last-child):has(+ .is-done)::after {
+  background: var(--brand-red);
+}
+
+.placed-steps__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--placed-border);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.placed-steps__step.is-done .placed-steps__icon {
+  border-color: var(--brand-red);
+  background: var(--placed-pink);
+  color: var(--brand-red);
+}
+
+.placed-steps__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.placed-steps__step.is-done .placed-steps__label {
+  color: var(--placed-text);
+  font-weight: 600;
+}
+
+/* ----- Actions ----- */
+.placed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.placed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 210px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 1px solid var(--brand-red);
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.placed-btn--primary {
+  background: var(--brand-red);
+  color: var(--white);
+}
+
+.placed-btn--primary:hover {
+  border-color: #a80000;
+  background: #a80000;
+}
+
+.placed-btn__arrow {
+  transition: transform 0.15s ease;
+}
+
+.placed-btn--primary:hover .placed-btn__arrow {
+  transform: translateX(3px);
+}
+
+.placed-btn--secondary {
+  background: var(--white);
+  color: var(--brand-red);
+}
+
+.placed-btn--secondary:hover {
+  background: var(--placed-pink);
+}
+
+.placed-btn:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 3px;
+}
+
+/* ----- Details grid ----- */
+.placed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.placed-col {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* Payment rows */
+.placed-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.placed-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.875rem;
+}
+
+.placed-rows dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--placed-muted);
+}
+
+.placed-rows dd {
+  margin: 0;
+  color: var(--placed-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.placed-rows__save dd {
+  color: var(--brand-red);
+}
+
+.placed-rows__total {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--placed-border);
+}
+
+.placed-rows__total dt,
+.placed-rows__total dd {
+  color: var(--placed-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.placed-rows__paid dt,
+.placed-rows__paid dd {
+  color: var(--placed-text);
+  font-weight: 600;
+}
+
+.placed-rows__paid svg {
+  color: var(--brand-red);
+}
+
+.placed-due {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #f3d9d9;
+  border-radius: 10px;
+  background: var(--placed-pink);
+}
+
+.placed-due span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.placed-due strong {
+  color: var(--brand-red);
+  font-size: 1.4375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.placed-due--paid {
+  border-color: #efe0c4;
+  background: var(--placed-cream);
+}
+
+.placed-due--paid strong {
+  color: var(--placed-text);
+}
+
+/* Items */
+.placed-items {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placed-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.placed-item__image {
+  display: block;
+  overflow: hidden;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--placed-border);
+  border-radius: 10px;
+  background: var(--placed-cream);
+}
+
+.placed-item__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placed-item__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.placed-item__info strong {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.placed-item__info span {
+  color: var(--placed-muted);
+  font-size: 0.8125rem;
+}
+
+.placed-item__price {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.placed-item__price em {
+  color: var(--brand-red);
+  font-style: normal;
+}
+
+/* Address */
+.placed-address {
+  display: grid;
+  gap: 3px;
+  color: var(--placed-muted);
+  font-size: 0.9375rem;
+  font-style: normal;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.placed-address strong {
+  margin-bottom: 2px;
+  color: var(--placed-text);
+  font-weight: 600;
+}
+
+.placed-address__phone {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+/* Customizations */
+.placed-custom {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placed-custom li {
+  display: grid;
+  gap: 8px;
+}
+
+.placed-custom li + li {
+  padding-top: 14px;
+  border-top: 1px solid var(--placed-border);
+}
+
+.placed-custom strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.placed-custom__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.placed-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--placed-border);
+  border-radius: 999px;
+  color: var(--placed-muted);
+  font-size: 0.8125rem;
+}
+
+.placed-chip b {
+  color: var(--placed-text);
+  font-weight: 600;
+}
+
+/* Email note */
+.placed-mail {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-color: #efe0c4;
+  background: var(--placed-cream);
+  color: var(--placed-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.placed-mail strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--placed-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.placed-mail__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--gold-deep);
+}
+
+.placed-mail__email {
+  color: var(--placed-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.placed-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--placed-muted);
+  text-align: center;
+}
+
+/* Brand line */
+.placed-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   margin-top: 8px;
+}
+
+.placed-brand p {
+  margin: 0;
+  color: var(--gold-deep);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+}
+
+.placed-brand__rule {
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+}
+
+/* ----- Tablet ----- */
+@media (max-width: 1023px) {
+  .placed__inner {
+    gap: 20px;
+    padding-top: 28px;
+  }
+
+  .placed-hero__title {
+    font-size: 1.875rem;
+  }
+
+  .placed-grid,
+  .placed-col {
+    gap: 20px;
+  }
+
+  .placed-card {
+    padding: 22px;
+  }
+}
+
+/* Two columns get cramped below ~860px: one column, in reading order. */
+@media (max-width: 860px) {
+  .placed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ----- Phones ----- */
+@media (max-width: 767px) {
+  .placed__inner {
+    gap: 14px;
+    padding-top: 16px;
+    /* Room below the brand line for the floating WhatsApp button. */
+    padding-bottom: 96px;
+  }
+
+  .placed-grid,
+  .placed-col {
+    gap: 14px;
+  }
+
+  .placed-hero {
+    padding: 28px 16px 20px;
+    border-radius: 14px;
+  }
+
+  .placed-mark {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 16px;
+  }
+
+  .placed-hero__title {
+    font-size: 1.5625rem;
+  }
+
+  .placed-hero__lead {
+    font-size: 0.875rem;
+  }
+
+  .placed-ref {
+    margin-top: 16px;
+  }
+
+  .placed-steps {
+    margin-top: 22px;
+  }
+
+  .placed-steps__step:not(:last-child)::after {
+    top: 16px;
+    left: calc(50% + 20px);
+    right: calc(-50% + 20px);
+  }
+
+  .placed-steps__icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .placed-steps__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .placed-steps__label {
+    font-size: 0.75rem;
+  }
+
+  .placed-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    width: 100%;
+    margin-top: 22px;
+    gap: 10px;
+  }
+
+  .placed-brand {
+    gap: 10px;
+  }
+
+  .placed-brand p {
+    flex: none;
+    font-size: 0.9375rem;
+  }
+
+  .placed-brand__rule {
+    flex: 0 1 32px;
+    width: auto;
+  }
+
+  .placed-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .placed-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .placed-card__title {
+    margin-bottom: 12px;
+    font-size: 1rem;
+  }
+
+  .placed-due strong {
+    font-size: 1.3125rem;
+  }
+
+  .placed-mail {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .placed-ref {
+    gap: 6px;
+    padding-left: 12px;
+  }
+
+  .placed-ref__label {
+    font-size: 0.75rem;
+  }
+
+  .placed-ref__value {
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+  }
+
+  .placed-steps__label {
+    font-size: 0.6875rem;
+  }
 }
 
 /* Storefront sign-in drawer on desktop and bottom sheet on phones. */
@@ -3858,14 +4869,15 @@ html:has(.signin-dialog[open]) {
   flex: none;
   align-items: center;
   justify-content: center;
-  min-height: 72px;
-  padding: 16px 56px;
+  min-height: 88px;
+  padding: 20px 64px 12px;
 }
 
+/* The original logo, a little larger, never stretched. */
 .signin-dialog__logo {
-  width: auto;
-  max-width: 150px;
-  height: 36px;
+  width: 152px;
+  max-width: 100%;
+  height: auto;
   object-fit: contain;
 }
 
@@ -3875,13 +4887,13 @@ html:has(.signin-dialog[open]) {
   right: 14px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--auth-muted);
+  color: var(--auth-text);
   transform: translateY(-50%);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -3892,7 +4904,7 @@ html:has(.signin-dialog[open]) {
 }
 
 .signin-dialog__close:focus-visible {
-  outline: 2px solid var(--auth-text);
+  outline: 2px solid var(--brand-red);
   outline-offset: 2px;
 }
 
@@ -3900,8 +4912,8 @@ html:has(.signin-dialog[open]) {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 20px;
-  padding: 24px var(--auth-pad) 28px;
+  gap: 22px;
+  padding: 16px var(--auth-pad) 28px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -3914,9 +4926,9 @@ html:has(.signin-dialog[open]) {
 .signin-dialog__title {
   color: var(--auth-text);
   font-family: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: 1.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -3930,6 +4942,7 @@ html:has(.signin-dialog[open]) {
   color: var(--auth-muted);
   font-size: 0.9375rem;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .signin-dialog__cart {
@@ -3964,58 +4977,32 @@ html:has(.signin-dialog[open]) {
   overflow-wrap: anywhere;
 }
 
+/* Profile step: "Sign in with 98765 43210 instead" under a number that belongs to another account. */
+.code-signin__switch {
+  justify-self: start;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .signin-dialog__actions {
   display: grid;
   gap: 14px;
 }
 
-/* "or" between the code sign-in and Google. */
-.signin-dialog__or {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--auth-muted);
-  font-size: 0.8125rem;
-}
-
-.signin-dialog__or::before,
-.signin-dialog__or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--auth-border);
-}
-
-/* The Google button, quieter here: the same height and corners as the fields. */
-.signin-dialog .google-signin {
-  min-height: 50px;
-  border-color: var(--auth-border-strong);
-  border-radius: var(--auth-radius);
-  font-family: inherit;
-  font-size: 0.9375rem;
-}
-
 .signin-dialog__note {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 6px;
-  margin-top: -4px;
+  margin-top: -8px;
   color: var(--auth-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
   text-align: center;
 }
 
-.signin-dialog__note svg {
-  flex: none;
-  margin-top: 3px;
-}
-
 .signin-dialog__note a {
-  color: var(--auth-text);
+  color: var(--brand-red);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--auth-border-strong);
+  text-decoration-color: color-mix(in srgb, var(--brand-red) 35%, transparent);
   text-underline-offset: 3px;
 }
 
@@ -4023,10 +5010,18 @@ html:has(.signin-dialog[open]) {
   text-decoration-color: currentColor;
 }
 
+.signin-dialog__note a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--brand-red);
+  outline-offset: 2px;
+}
+
 .signin-dialog__footer {
   display: flex;
   flex: none;
+  align-items: center;
   justify-content: center;
+  min-height: 68px;
   padding: 10px var(--auth-pad);
   border-top: 1px solid var(--auth-border);
   background: var(--white);
@@ -4035,23 +5030,29 @@ html:has(.signin-dialog[open]) {
 .signin-dialog__continue {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 16px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--auth-text);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--auth-border-strong);
-  text-underline-offset: 4px;
+  text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .signin-dialog__continue:hover {
-  text-decoration-color: currentColor;
+  background: var(--auth-surface);
+  color: var(--brand-red);
+}
+
+.signin-dialog__continue:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 2px;
 }
 
 /* Sign-in with a one-time code (CodeSignIn.tsx): mobile number or email, then the 6-digit code,
@@ -4064,23 +5065,34 @@ html:has(.signin-dialog[open]) {
 }
 
 .code-signin .field {
-  gap: 6px;
+  gap: 8px;
 }
 
 .code-signin .field label {
   color: var(--auth-text);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .code-signin .field input {
-  min-height: 50px;
+  min-height: 54px;
   padding: 12px 14px;
   border: 1px solid var(--auth-border-strong);
   border-radius: var(--auth-radius);
+  background: var(--white);
   color: var(--auth-text);
   font-size: 1rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.code-signin .field input::placeholder {
+  color: #9a9a9a;
+}
+
+.code-signin .field input:disabled {
+  background: var(--auth-surface);
+  color: var(--auth-muted);
+  cursor: progress;
 }
 
 .code-signin .field input:hover {
@@ -4106,56 +5118,37 @@ html:has(.signin-dialog[open]) {
 .code-signin__input-icon {
   position: absolute;
   top: 50%;
-  left: 14px;
+  left: 15px;
   display: grid;
   color: var(--auth-muted);
   transform: translateY(-50%);
   pointer-events: none;
 }
 
-/* .code-signin prefix: these must win over the shared ".code-signin .field input" rule above. */
+.code-signin .field:focus-within .code-signin__input-icon {
+  color: var(--brand-red);
+}
+
+/* .code-signin prefix: this must win over the shared ".code-signin .field input" rule above. */
 .code-signin .code-signin__input input {
-  padding-left: 44px;
-}
-
-.code-signin .code-signin__input--floating input {
-  min-height: 56px;
-  padding: 22px 14px 6px 44px;
-}
-
-.code-signin .code-signin__input--floating label {
-  position: absolute;
-  top: 50%;
-  left: 45px;
-  color: var(--auth-muted);
-  font-size: 1rem;
-  font-weight: 400;
-  transform: translateY(-50%);
-  transform-origin: left center;
-  transition: transform 0.15s ease, top 0.15s ease, font-size 0.15s ease;
-  pointer-events: none;
-}
-
-.code-signin .code-signin__input--floating input:focus + label,
-.code-signin .code-signin__input--floating input:not(:placeholder-shown) + label {
-  top: 17px;
-  font-size: 0.75rem;
-}
-
-.code-signin .field--error .code-signin__input--floating label {
-  color: var(--danger);
+  width: 100%;
+  padding-left: 46px;
 }
 
 .code-signin__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-height: 50px;
+  min-height: 52px;
   padding: 10px 16px;
   border: 0;
   border-radius: var(--auth-radius);
   background: var(--brand-red);
   color: var(--white);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
@@ -4175,6 +5168,14 @@ html:has(.signin-dialog[open]) {
   outline-offset: 2px;
 }
 
+.code-signin__submit svg {
+  transition: transform 0.15s ease;
+}
+
+.code-signin__submit:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
 .code-signin__submit:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -4190,27 +5191,39 @@ html:has(.signin-dialog[open]) {
   line-height: 1.4;
 }
 
+/* Reassurance, not promotion: a quiet tinted box with two rows. */
 .code-signin__notice {
   display: grid;
-  gap: 6px;
+  gap: 12px;
   margin: 0;
-  padding: 0;
+  padding: 14px 16px;
+  border: 1px solid #efe9e4;
+  border-radius: 8px;
+  background: #faf8f6;
   list-style: none;
   color: var(--auth-muted);
   font-size: 0.8125rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .code-signin__notice li {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .code-signin__notice svg {
   flex-shrink: 0;
+  margin-top: 1px;
+  color: #7a6a62;
+}
+
+.code-signin__notice strong {
+  display: block;
+  margin-bottom: 1px;
   color: var(--auth-text);
-  opacity: 0.7;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .code-signin__sent {
@@ -4362,8 +5375,8 @@ html:has(.signin-dialog[open]) {
   }
 
   .signin-dialog__header {
-    min-height: 64px;
-    padding: 18px 56px 8px;
+    min-height: 76px;
+    padding: 22px 60px 8px;
   }
 
   /* The sheet's handle. */
@@ -4380,7 +5393,7 @@ html:has(.signin-dialog[open]) {
   }
 
   .signin-dialog__logo {
-    height: 30px;
+    width: 130px;
   }
 
   .signin-dialog__close {
@@ -4392,16 +5405,17 @@ html:has(.signin-dialog[open]) {
   .signin-dialog__body {
     flex: 0 1 auto;
     min-height: 0;
-    gap: 16px;
-    padding: 12px var(--auth-pad) 20px;
+    gap: 18px;
+    padding: 12px var(--auth-pad) 22px;
   }
 
   .signin-dialog__title {
-    font-size: 1.375rem;
+    font-size: 1.5rem;
   }
 
   .signin-dialog__footer {
-    padding: 4px var(--auth-pad) calc(4px + env(safe-area-inset-bottom));
+    min-height: 64px;
+    padding: 8px var(--auth-pad) calc(8px + env(safe-area-inset-bottom));
   }
 }
 
@@ -5614,63 +6628,9 @@ img.admin-auth__logo {
 }
 
 /* ============================================================
-   Google sign-in, and saved delivery addresses at checkout
+   Checkout sign-in, and saved delivery addresses
    ============================================================ */
-/* The light Google sign-in button. */
-.google-signin {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 16px;
-  border: 1px solid #747775;
-  border-radius: 8px;
-  background: var(--white);
-  color: #1f1f1f;
-  font-family: 'Google Sans', 'Inter', system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25rem;
-  text-align: center;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.google-signin:hover:not(:disabled) {
-  border-color: #3c4043;
-  background: #f8f9fa;
-}
-
-.google-signin:active:not(:disabled) {
-  background: #f1f3f4;
-}
-
-.google-signin:disabled {
-  cursor: progress;
-}
-
-.google-signin__spinner {
-  justify-self: center;
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: google-signin-spin 0.7s linear infinite;
-}
-
-@keyframes google-signin-spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .google-signin__spinner {
-    animation: none;
-  }
-}
-
-/* Checkout, not signed in: the Google card beside the order summary. */
+/* Checkout, not signed in: the sign-in card beside the order summary. */
 .checkout-signin {
   display: grid;
   justify-items: center;
@@ -5715,14 +6675,6 @@ img.admin-auth__logo {
   background: var(--mint);
   box-shadow: 0 0 0 6px var(--gold-soft);
   color: var(--forest);
-}
-
-/* Google's button is drawn at the box's width, so a wide box makes a wide, easy-to-spot button. */
-.checkout-signin .google-signin {
-  justify-items: center;
-  width: 100%;
-  max-width: 360px;
-  margin-top: 6px;
 }
 
 .checkout-signin__note {
@@ -6136,6 +7088,18 @@ img.admin-auth__logo {
   background: var(--gold);
 }
 
+/* Sign out, under the sections: set apart by a line, red on hover. */
+.account-nav__signout {
+  margin-top: -14px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+}
+
+.account-nav__signout:hover {
+  background: transparent;
+  color: var(--danger);
+}
+
 .account-nav__item span:first-of-type {
   flex: 1;
 }
@@ -6402,37 +7366,6 @@ img.admin-auth__logo {
   font-weight: 400;
 }
 
-.account-details__google {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.account-signout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  max-width: 640px;
-  margin-top: 32px;
-  padding: 20px 22px;
-  border-radius: 16px;
-  background: var(--mint);
-}
-
-.account-signout h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.account-signout p {
-  margin: 2px 0 0;
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-}
-
 /* Phones and small tablets: the side menu becomes a tab row under the band. */
 @media (max-width: 860px) {
   .account__layout {
@@ -6479,6 +7412,14 @@ img.admin-auth__logo {
   .account-nav__help {
     display: none;
   }
+
+  .account-nav__signout {
+    justify-self: end;
+    width: auto;
+    min-height: 40px;
+    margin-top: 10px;
+    border: 0;
+  }
 }
 
 @media (max-width: 560px) {
@@ -6489,6 +7430,11 @@ img.admin-auth__logo {
 
   .account-nav__item svg {
     display: none;
+  }
+
+  /* Except on Sign out: the icon says what it does. */
+  .account-nav__signout svg {
+    display: inline;
   }
 
   .account-details > div {
@@ -8046,8 +8992,12 @@ html:has(.coupon-dialog[open]) {
 }
 
 .coupon-card__tag {
-  padding: 1px 8px;
+  /* One line, even on a narrow phone: the code beside it wraps instead. */
+  flex: none;
+  padding: 2px 8px;
   border-radius: 999px;
+  line-height: 1.4;
+  white-space: nowrap;
   background: color-mix(in srgb, var(--brand-red) 10%, transparent);
   color: var(--brand-red);
   font-size: 0.6875rem;
@@ -8059,6 +9009,7 @@ html:has(.coupon-dialog[open]) {
 .coupon-card__code {
   justify-self: start;
   max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 1px 8px;
   border: 1px dashed var(--forest);
   border-radius: 4px;
@@ -8397,4 +9348,353 @@ html:has(.coupon-dialog[open]) {
 .pin-check + .buy-row,
 .pin-check + .notify-row {
   margin-top: 6px;
+}
+
+/* ============================================================
+   Welcome offer popup (components/WelcomeOffer.tsx)
+   Desktop and tablet: a centred card, brand panel on the left, offer on the right.
+   Phones: a sheet from the bottom, the brand panel as a band across its top.
+   ============================================================ */
+.welcome-offer {
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.welcome-offer::backdrop {
+  background: rgb(30 12 14 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.welcome-offer[open] {
+  animation: welcome-offer-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.welcome-offer[open]::backdrop {
+  animation: welcome-offer-fade 0.28s ease;
+}
+
+@keyframes welcome-offer-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+}
+
+@keyframes welcome-offer-fade {
+  from { opacity: 0; }
+}
+
+.welcome-offer__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 30px 80px -20px rgb(30 12 14 / 0.45);
+}
+
+.welcome-offer__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.welcome-offer__close:hover {
+  background: color-mix(in srgb, var(--brand-red) 14%, var(--white));
+  transform: rotate(90deg);
+}
+
+.welcome-offer__close:focus-visible,
+.welcome-offer__copy:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* The brand panel: red, the monogram, and the discount in big type. */
+.welcome-offer__art {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgb(255 255 255 / 0.16), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgb(198 162 103 / 0.35), transparent 50%),
+    var(--brand-red);
+  color: var(--white);
+  text-align: center;
+}
+
+/* The logo on a white plate, so its red badge stands out from the red panel. */
+.welcome-offer__logo {
+  width: min(190px, 80%);
+  height: auto;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.45);
+}
+
+.welcome-offer__big {
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.welcome-offer__on {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+.welcome-offer__body {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: 40px 36px 32px;
+}
+
+.welcome-offer__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--brand-red);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.welcome-offer__title {
+  margin: 0;
+  padding-right: 32px;
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.welcome-offer__text {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* The code: a dashed coupon box with a copy button. */
+.welcome-offer__code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  margin-top: 4px;
+  padding: 10px 10px 10px 16px;
+  border: 2px dashed color-mix(in srgb, var(--brand-red) 55%, var(--white));
+  border-radius: 12px;
+  background: var(--gold-soft);
+}
+
+.welcome-offer__code-label {
+  grid-column: 1;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.welcome-offer__code-value {
+  grid-column: 1;
+  overflow-wrap: anywhere;
+  color: var(--brand-red);
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.welcome-offer__copy {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--brand-red);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 0 0 1px var(--line);
+}
+
+.welcome-offer__copy.is-copied {
+  background: #1f7a3f;
+  color: var(--white);
+  box-shadow: none;
+}
+
+.welcome-offer__terms {
+  margin: -4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.welcome-offer__cta {
+  justify-self: stretch;
+  margin-top: 6px;
+}
+
+.welcome-offer__note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Tablets: the same card, a little tighter. */
+@media (max-width: 860px) {
+  .welcome-offer {
+    width: min(640px, calc(100vw - 32px));
+  }
+
+  .welcome-offer__body {
+    padding: 32px 24px 24px;
+  }
+}
+
+/* Phones: a bottom sheet, the red band across the top. */
+@media (max-width: 600px) {
+  .welcome-offer {
+    width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .welcome-offer[open] {
+    animation-name: welcome-offer-up;
+  }
+
+  @keyframes welcome-offer-up {
+    from { transform: translateY(100%); }
+  }
+
+  .welcome-offer__card {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .welcome-offer__art {
+    grid-template-columns: auto auto;
+    grid-template-areas: "logo big" "logo on";
+    justify-content: start;
+    justify-items: start;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 24px 56px 22px 20px;
+    text-align: left;
+  }
+
+  .welcome-offer__logo {
+    grid-area: logo;
+    align-self: center;
+    width: 112px;
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  .welcome-offer__big {
+    grid-area: big;
+    font-size: 2.25rem;
+  }
+
+  .welcome-offer__on {
+    grid-area: on;
+  }
+
+  .welcome-offer__close {
+    background: rgb(255 255 255 / 0.92);
+  }
+
+  .welcome-offer__body {
+    gap: 12px;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .welcome-offer__title {
+    padding-right: 0;
+  }
+
+  .welcome-offer__code-value {
+    font-size: 1.1875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-offer[open],
+  .welcome-offer[open]::backdrop {
+    animation: none;
+  }
+
+  .welcome-offer__close:hover {
+    transform: none;
+  }
+}
+
+/* Checkout: the line under an automatically applied first-order coupon. */
+.coupon__auto {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* Checkout, Partial COD: what happens to the advance if the order is cancelled or refused. */
+.payment-split__policy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #f0dca8;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.payment-split__policy svg {
+  flex: none;
+  margin-top: 2px;
+  color: #a86b00;
 }

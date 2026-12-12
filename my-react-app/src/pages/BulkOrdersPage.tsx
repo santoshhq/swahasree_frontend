@@ -49,7 +49,7 @@ function validate(d: Draft): Partial<Record<Field, string>> {
 export function BulkOrdersPage() {
   usePageMeta({
     title: 'Bulk orders',
-    description: 'Enquire about bulk Swahasree products for restaurants, shops, caterers and events.',
+    description: 'Enquire about bulk Swahasree Foods products for restaurants, shops, caterers and events.',
   })
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
@@ -251,14 +251,14 @@ export function BulkOrdersPage() {
                 onClick={requestCode}
                 disabled={sendingCode || check === 'sent'}
               >
-                {sendingCode ? 'Sending…' : check === 'sent' ? 'Code sent' : 'Send code'}
+                {sendingCode ? 'Sending…' : check === 'sent' ? 'OTP code sent' : 'Send OTP code'}
               </button>
             )}
           </div>
           {errors.email ? (
             <p className="field__error" id="enquiry-email-error">{errors.email}</p>
           ) : check === 'idle' && (
-            <p className="field__hint" id="enquiry-email-hint">We'll email you a 6-digit code to confirm it's yours.</p>
+            <p className="field__hint" id="enquiry-email-hint">We'll email you a 6-digit OTP code to confirm it's yours.</p>
           )}
           {verified && (
             <button type="button" className="text-button email-verify__change" onClick={resetCheck}>
@@ -296,7 +296,7 @@ export function BulkOrdersPage() {
             {codeError && <p className="field__error" id="enquiry-code-error" role="alert">{codeError}</p>}
             <div className="code-panel__links">
               <button type="button" className="text-button" onClick={requestCode} disabled={cooldown > 0 || sendingCode}>
-                {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+                {cooldown > 0 ? `Resend OTP code in ${cooldown}s` : 'Resend OTP code'}
               </button>
               <button type="button" className="text-button" onClick={resetCheck}>Change email</button>
             </div>

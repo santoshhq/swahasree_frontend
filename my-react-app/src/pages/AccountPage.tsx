@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AddressForm } from '../components/AddressForm'
-import { ArrowIcon, CartIcon, ChevronIcon, EditIcon, MailIcon, PinIcon, PlusIcon, TrashIcon, UserIcon } from '../components/Icons'
+import { ArrowIcon, CartIcon, ChevronIcon, EditIcon, MailIcon, PinIcon, PlusIcon, SignOutIcon, TrashIcon, UserIcon } from '../components/Icons'
 import { SignInPrompt } from '../components/SignInPrompt'
 import { StatusPill } from '../components/StatusPill'
 import { BrandLink, EmptyState, ErrorState, Loading, ProductImage } from '../components/ui'
@@ -61,7 +61,7 @@ export function AccountPage() {
       })
       .catch((err: Error) => {
         if (err.name === 'AbortError') return
-        // The sign-in lasts a day; after that, sign in with Google again.
+        // The sign-in lasts a day; after that, sign in again with a code.
         if (isExpired(err)) signOut('expired')
         else { setError(err.message); setLoading(false) }
       })
@@ -69,7 +69,7 @@ export function AccountPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, skip])
 
-  if (!session) return <SignInPrompt title="Your orders" text="Sign in with the Google account you ordered with to see your orders, addresses and profile." />
+  if (!session) return <SignInPrompt title="Your orders" text="Sign in with the mobile number or email you ordered with to see your orders, addresses and profile." />
   const customer: Customer = me.data ?? session.customer
   const addressCount = me.data ? me.data.addresses.length : null
   const open = (id: Section) => setParams(id === 'orders' ? {} : { tab: id }, { replace: true })
@@ -102,6 +102,11 @@ export function AccountPage() {
               )
             })}
           </ul>
+          {/* Not a tab: signs out straight away (the cart stays on this device). */}
+          <button type="button" className="account-nav__item account-nav__signout" onClick={() => signOut()}>
+            <SignOutIcon size={18} />
+            <span>Sign out</span>
+          </button>
           <p className="account-nav__help">
             <MailIcon size={16} />
             <span>
@@ -150,7 +155,7 @@ export function AccountPage() {
               : <AddressesPanel token={token} customer={me.data} onChanged={me.reload} />
           )}
 
-          {section === 'profile' && <ProfilePanel customer={customer} orderCount={total} onSignOut={() => signOut()} />}
+          {section === 'profile' && <ProfilePanel customer={customer} orderCount={total} />}
         </section>
       </div>
     </div>
@@ -167,24 +172,13 @@ function Avatar({ customer }: { customer: Customer }) {
   )
 }
 
-// Who is signed in: just the photo and the name (signing out lives in the Profile tab).
+// Who is signed in: just the photo and the name (signing out is in the side menu).
 function IdentityBand({ customer }: { customer: Customer }) {
   return (
     <header className="account-band">
       <Avatar customer={customer} />
       <h1>{customer.name || 'Your account'}</h1>
     </header>
-  )
-}
-
-function GoogleMark() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden>
-      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.7 17.8 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
-      <path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z" />
-      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
-    </svg>
   )
 }
 
@@ -359,37 +353,20 @@ function AddressesPanel({ token, customer, onChanged }: { token: string; custome
   )
 }
 
-function ProfilePanel({ customer, orderCount, onSignOut }: { customer: Customer; orderCount: number; onSignOut: () => void }) {
+function ProfilePanel({ customer, orderCount }: { customer: Customer; orderCount: number }) {
   return (
     <>
       <header className="account__panel-head">
         <h2>Account details</h2>
-        <p>
-          {customer.google_id
-            ? 'Your name, email and photo come from your Google account. Change them there, and they update here the next time you sign in.'
-            : 'You sign in with a one-time code, so there is no password to remember.'}
-        </p>
+        <p>You sign in with an OTP code, so there is no password to remember.</p>
       </header>
       <dl className="account-details">
         <div><dt>Name</dt><dd>{customer.name || 'Not set'}</dd></div>
         <div><dt>Email</dt><dd>{customer.email || 'Not added'}</dd></div>
         {customer.phone_number && <div><dt>Mobile</dt><dd>{customer.phone_number}</dd></div>}
-        <div>
-          <dt>Sign-in</dt>
-          {customer.google_id
-            ? <dd className="account-details__google"><GoogleMark /> Google account</dd>
-            : <dd>One-time code by {customer.phone_number ? 'SMS' : 'email'}</dd>}
-        </div>
         <div><dt>Orders placed</dt><dd>{orderCount || customer.total_orders || 'None yet'}</dd></div>
         {customer.first_order_at && <div><dt>First order</dt><dd>{orderDate(customer.first_order_at)}</dd></div>}
       </dl>
-      <div className="account-signout">
-        <div>
-          <h3>Sign out</h3>
-          <p>Your cart stays on this device. You can sign back in with Google any time.</p>
-        </div>
-        <button type="button" className="account-button account-button--quiet" onClick={onSignOut}>Sign out</button>
-      </div>
     </>
   )
 }

@@ -197,6 +197,46 @@
   background: var(--white);
 }
 
+/* Smaller, quieter dots on tablets and phones; desktop keeps the sizes above.
+   The invisible hit area (::before) stays tall, so they are as easy to tap as before. */
+@media (max-width: 1023px) {
+  .hero__dots {
+    gap: 7px;
+  }
+
+  .hero__dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .hero__dot[aria-pressed="true"] {
+    width: 24px;
+  }
+
+  .hero__dot::before {
+    inset: -15px -3.5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero__dots {
+    gap: 6px;
+  }
+
+  .hero__dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .hero__dot[aria-pressed="true"] {
+    width: 20px;
+  }
+
+  .hero__dot::before {
+    inset: -16px -3px;
+  }
+}
+
 /* ---------- Section rhythm and headings ---------- */
 .home-section {
   margin-top: var(--section-gap);

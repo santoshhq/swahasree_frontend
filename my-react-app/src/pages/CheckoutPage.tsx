@@ -6,7 +6,7 @@ import { CheckoutSteps } from '../components/CheckoutSteps'
 import { useConfetti } from '../components/Confetti'
 import { CouponOffersDialog, SeeOffersButton } from '../components/CouponOffers'
 import { OfferNudges } from '../components/Offers'
-import { CartIcon, CardIcon, CashIcon, EditIcon, GiftIcon, LockIcon, PinIcon, PlusIcon, TruckIcon, UserIcon } from '../components/Icons'
+import { CartIcon, CardIcon, CashIcon, EditIcon, GiftIcon, InfoIcon, LockIcon, PinIcon, PlusIcon, TruckIcon, UserIcon } from '../components/Icons'
 import { BrandButton, ProductImage } from '../components/ui'
 import { ApiError, getAvailableCoupons, getMyAddresses, getPaymentOptions, getShippingQuote, placeOrder, validateCoupon, verifyPayment } from '../lib/api'
 import { ADDRESS_TYPES } from '../lib/addresses'
@@ -146,7 +146,7 @@ function CheckoutSignIn() {
           {expiredEmail ? (
             <p className="notice notice--warn" role="status">Your sign-in has ended. Please sign in again. Your cart is saved.</p>
           ) : (
-            <p className="checkout-signin__lead">Use your mobile number, email or Google account to place your order.</p>
+            <p className="checkout-signin__lead">Use your mobile number or email to place your order.</p>
           )}
           {/* In case the popup was closed: open it again. */}
           <BrandButton type="button" aria-haspopup="dialog" onClick={() => openSignIn({ purpose: 'checkout' })}>Sign in to continue</BrandButton>
@@ -177,7 +177,7 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
   const { items, subtotal } = useCart()
   const available = normalizeFlavors(items).filter((i) => !i.unavailable)
   const [notes, setNotes] = useState('')
-  // Every order needs an email for its confirmation. Google and email sign-ins have one; an account
+  // Every order needs an email for its confirmation. Email sign-ins have one; an account
   // opened with a mobile number types it here.
   const [orderEmail, setOrderEmail] = useState(customer.email ?? '')
   const [orderEmailError, setOrderEmailError] = useState<string | null>(null)
@@ -215,7 +215,7 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
   const noAddresses = addresses.data !== null && saved.length === 0
   const showingForm = editor !== null || noAddresses
 
-  // The sign-in lasts a day; after that, back to "Continue with Google" (the cart is kept).
+  // The sign-in lasts a day; after that, back to the sign-in panel (the cart is kept).
   const addressesExpired = isExpired(addresses.error)
   useEffect(() => {
     if (addressesExpired) signOut('expired')
@@ -300,6 +300,34 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
   const offerCoupons = availableCoupons.data?.coupons ?? []
   const eligibleCount = offerCoupons.filter((c) => c.eligible).length
 
+  // A new customer's first-order coupon goes on by itself: the one saving the most on this cart.
+  // Only while no coupon is applied, and not again once they've removed it on this page.
+  const [autoApplied, setAutoApplied] = useState(false)
+  const autoDeclined = useRef(false)
+  const autoTried = useRef<string | null>(null)
+  useEffect(() => {
+    if (coupon || autoDeclined.current || !availableCoupons.data) return
+    const best = availableCoupons.data.coupons
+      .filter((c) => c.first_order && c.eligible)
+      .sort((a, b) => b.discount - a.discount)[0]
+    // Once per cart: a cart that changes gets one more try.
+    if (!best || autoTried.current === `${best.code}|${cartKey}`) return
+    autoTried.current = `${best.code}|${cartKey}`
+    let cancelled = false
+    validateCoupon(best.code, lines, token)
+      .then((quote) => {
+        if (cancelled) return
+        setCoupon((current) => current ?? quote)
+        setAutoApplied(true)
+        startNewOrder()
+        requestAnimationFrame(() => celebrate(couponBox.current))
+      })
+      // Not usable after all (e.g. used up a moment ago): checkout simply goes on without it.
+      .catch(() => {})
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availableCoupons.data, coupon])
+
   // Apply from the offers panel; returns the reason it didn't work, for the panel to show.
   const applyFromOffers = async (code: string): Promise<string | null> => {
     try {
@@ -381,7 +409,7 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
       }
       if (payment) {
         setStage('paying')
-        const result = await payWithRazorpay(payment, 'Swahasree')
+        const result = await payWithRazorpay(payment, 'SWAHASREE FOODS')
         setStage('confirming')
         placed = (await verifyPayment(order.order_id, result)).order
       } else if (order.status === 'cancelled') {
@@ -448,7 +476,7 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
                 ? <small>{customer.email}: your order confirmation goes here</small>
                 : <small>Signed in with {customer.phone_number}</small>}
             </span>
-            <button type="button" className="text-button" onClick={() => signOut()}>Not you?</button>
+            <button type="button" className="text-button" onClick={() => signOut()}>Sign out</button>
           </div>
 
           {!customer.email && (
@@ -559,8 +587,12 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
                 <span className="coupon__win">
                   <strong>{coupon.code} applied!</strong>
                   <span>{discount > 0 ? <>You save <b>{money(discount)}</b> on this order</> : coupon.description ?? 'Coupon added to your order'}</span>
+                  {autoApplied && coupon.first_order_only && <small className="coupon__auto">First order offer, applied for you</small>}
                 </span>
-                <button type="button" className="text-button" onClick={() => { setCoupon(null); setCouponInput(''); startNewOrder() }}>Remove</button>
+                <button type="button" className="text-button" onClick={() => {
+                  if (autoApplied) autoDeclined.current = true
+                  setAutoApplied(false); setCoupon(null); setCouponInput(''); startNewOrder()
+                }}>Remove</button>
               </div>
             ) : (
               <div className="coupon__form">
@@ -601,7 +633,21 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
           <p className="summary__tax">Including {money(taxIncluded(Math.max(0, subtotal - discount)))} in taxes</p>
           {!!shippingQuote?.amount_left_for_free_shipping && (
             <p className="free-delivery-nudge" role="status">
-              <TruckIcon size={16} /> Add <strong>{money(shippingQuote.amount_left_for_free_shipping)}</strong> more for FREE delivery
+              <TruckIcon size={16} />
+              <span className="free-delivery-nudge__text">
+                Add <strong>{money(shippingQuote.amount_left_for_free_shipping)}</strong> more for FREE delivery
+              </span>
+              <Link to="/shop" className="text-button free-delivery-nudge__shop">Continue shopping</Link>
+            </p>
+          )}
+          {/* Free delivery reached (0 left; null means the store has no threshold): same spot, a nudge to add more. */}
+          {shippingQuote?.amount_left_for_free_shipping === 0 && (
+            <p className="free-delivery-nudge free-delivery-nudge--done" role="status">
+              <TruckIcon size={16} />
+              <span className="free-delivery-nudge__text">
+                <strong>FREE delivery</strong> unlocked! Missed something?
+              </span>
+              <Link to="/shop" className="text-button free-delivery-nudge__shop">Continue shopping</Link>
             </p>
           )}
 
@@ -653,6 +699,13 @@ function CheckoutForm({ token, customer }: { token: string; customer: Customer }
                     <div className="payment-split__now"><dt>Advance payment ({split.percent}%)</dt><dd>{money(payNow)}</dd></div>
                     <div><dt>Remaining on delivery</dt><dd>{money(payOnDelivery)}</dd></div>
                   </dl>
+                )}
+                {partial && split && (
+                  // The advance covers the delivery charge: it is spent either way once the parcel is shipped.
+                  <p className="payment-split__policy" role="note">
+                    <InfoIcon size={16} />
+                    <span>If the order is cancelled or not accepted at delivery, the delivery charges are kept from your advance and the remaining amount is refunded.</span>
+                  </p>
                 )}
                 {codTooLarge && (
                   <p className="field__error">

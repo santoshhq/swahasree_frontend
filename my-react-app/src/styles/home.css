@@ -139,8 +139,20 @@
   .home-categories__arrow { display: grid; }
 }
 
-@media (width < 1024px) {
+/* Phones only: a sideways row with a peek of the next card. */
+@media (width < 768px) {
   .home-categories__grid { grid-auto-columns: calc((100% - 2 * var(--cat-gap)) / 2.6); }
+}
+/* Desktop and tablet: all the cards in one row (the home page shows at most four), centred, so a
+   store with fewer categories doesn't leave them bunched on the left. "safe": should they ever
+   overflow, they start from the left edge again so none is cut off. */
+@media (width >= 768px) {
+  .home-categories__grid { justify-content: safe center; }
+}
+@media (768px <= width < 1024px) {
+  .home-categories__grid { --cat-gap: 14px; }
+  .home-category-card__name { font-size: 1rem; }
+  .home-category-card__tagline { font-size: 0.8125rem; }
 }
 @media (width < 640px) {
   .home-categories__grid { grid-auto-columns: 62%; }

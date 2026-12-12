@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { SignInDialog } from '../components/SignInDialog'
 import { SignInContext, type SignInOptions } from './signIn'
 
-// One sign-in panel for the whole shop. Each opening mounts it afresh (key). Its Google button leaves
-// for Google; the shopper comes back signed in through /login (LoginPage).
+// One sign-in panel for the whole shop. Each opening mounts it afresh (key).
 export function SignInProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<{ n: number; open: boolean } & SignInOptions>({ n: 0, open: false })
 

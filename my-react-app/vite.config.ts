@@ -18,7 +18,11 @@ export default defineConfig(({ mode }) => {
   //   API_BASE_URL=https://api.swahasree.com, only when the site calls the backend directly
   //   (the backend then has to allow this site in CORS). VITE_API_URL still works too.
   // ---------------------------------------------------------------------------
-  const BACKEND_URL = env.BACKEND_URL || env.API_PROXY_TARGET || 'https://entangled-latticed-stump.ngrok-free.dev'
+  // Default: the backend on this machine (uvicorn on port 6767, the same one ngrok exposes). Going
+  // through the ngrok tunnel from here only adds a round trip over the internet, and its free plan
+  // drops connections ("socket disconnected before secure TLS connection was established").
+  // Point it elsewhere with BACKEND_URL in .env.development.local, e.g. the ngrok address.
+  const BACKEND_URL = env.BACKEND_URL || env.API_PROXY_TARGET || 'http://127.0.0.1:6767'
   const API_BASE_URL = (env.API_BASE_URL || env.VITE_API_URL || '/api').replace(/\/+$/, '')
 
   return {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { completeProfile, sendLoginCode, verifyLoginCode, type CustomerSignInResult, type LoginCodeSent } from '../lib/api'
-import { BellIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from './Icons'
+import { ApiError, completeProfile, sendLoginCode, verifyLoginCode, type CustomerSignInResult, type LoginCodeSent } from '../lib/api'
+import { ArrowIcon, BellIcon, MailIcon, PhoneIcon, ShieldIcon, UserIcon } from './Icons'
 import { PasteCodeButton } from './PasteCodeButton'
 
 // The same rules as the backend (models/customer_model.py), so most mistakes show before a request:
@@ -40,15 +40,18 @@ function shapeIdentifier(raw: string): string {
 /**
  * Sign in with a one-time code: the shopper types a mobile number or an email, "Continue" sends a
  * 6-digit code by SMS or email, and typing it signs them in. A first sign-in creates the account;
- * an email that already has a Google account opens that same account.
+ * an email or number another account gave on its profile opens that same account.
  *
  * A new account must then give its name, plus an email (mobile sign-in) or a mobile number (email
- * sign-in). onSignedIn runs only after that, so closing the popup halfway leaves them signed out
- * and they're asked again next time.
+ * sign-in). Each email and number belongs to one account only: one already in use is refused, and
+ * the shopper can sign in with it instead. onSignedIn runs only after that, so closing the popup
+ * halfway leaves them signed out and they're asked again next time.
  */
-export function CodeSignIn({ initialIdentifier, onSignedIn }: {
+export function CodeSignIn({ initialIdentifier, onSignedIn, onStepChange }: {
   initialIdentifier?: string | null
   onSignedIn: (result: CustomerSignInResult) => void
+  // Which screen is showing: typing the number or email, entering the code, or the profile step.
+  onStepChange?: (step: 'identifier' | 'code' | 'profile') => void
 }) {
   const [identifier, setIdentifier] = useState(shapeIdentifier(initialIdentifier ?? ''))
   const [sent, setSent] = useState<(LoginCodeSent & { identifier: string }) | null>(null)
@@ -83,6 +86,11 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
   useEffect(() => {
     if (sent) codeInput.current?.focus()
   }, [sent])
+
+  const step = pending ? 'profile' : sent ? 'code' : 'identifier'
+  useEffect(() => {
+    onStepChange?.(step)
+  }, [step, onStepChange])
 
   const send = async (value: string) => {
     setBusy('sending')
@@ -148,15 +156,23 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
 
   const errorText = error && <p id={errorId} className="code-signin__error" role="alert">{error}</p>
 
+  // The profile step's email or number belongs to another account: sign in with it instead.
+  const signInWith = (value: string) => {
+    setPending(null)
+    setIdentifier(value)
+    void send(value)
+  }
+
   if (pending) {
-    return <CompleteProfile result={pending} onDone={onSignedIn} />
+    return <CompleteProfile result={pending} onDone={onSignedIn} onSignInWith={signInWith} />
   }
 
   if (!sent) {
     return (
       <form className="code-signin" onSubmit={submitIdentifier} noValidate>
         <div className={`field code-signin__field${error ? ' field--error' : ''}`}>
-          <span className="code-signin__input code-signin__input--floating">
+          <label htmlFor={fieldId}>Mobile number or email</label>
+          <span className="code-signin__input">
             <span className="code-signin__input-icon" aria-hidden>
               {identifier.includes('@') ? <MailIcon size={18} /> : /^\s*[+\d]/.test(identifier) ? <PhoneIcon size={18} /> : <UserIcon size={18} />}
             </span>
@@ -169,24 +185,29 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              // A blank placeholder: the floating label below moves up once the field has text (:placeholder-shown).
-              placeholder=" "
+              placeholder="Enter mobile number or email"
               value={identifier}
               onChange={(e) => { setIdentifier(shapeIdentifier(e.target.value)); setError(null) }}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               maxLength={254}
+              disabled={busy !== null}
             />
-            <label htmlFor={fieldId}>Mobile number or email</label>
           </span>
         </div>
         {errorText}
         <ul className="code-signin__notice">
-          <li><LockIcon size={14} /> We'll send you a secure one-time code.</li>
-          <li><BellIcon size={14} /> We'll also send your order and delivery updates.</li>
+          <li>
+            <ShieldIcon size={19} />
+            <span><strong>Secure, password-free sign in</strong>We'll send you an OTP code.</span>
+          </li>
+          <li>
+            <BellIcon size={19} />
+            <span><strong>Stay updated on your orders</strong>Receive order and delivery updates.</span>
+          </li>
         </ul>
         <button type="submit" className="code-signin__submit" disabled={busy !== null} aria-busy={busy !== null || undefined}>
-          {busy === 'sending' ? 'Sending code…' : 'Continue'}
+          {busy === 'sending' ? 'Sending OTP code…' : <>Continue <ArrowIcon size={18} /></>}
         </button>
       </form>
     )
@@ -196,11 +217,11 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
   return (
     <form className="code-signin" onSubmit={(e) => { e.preventDefault(); void verify(code) }} noValidate>
       <p className="code-signin__sent" role="status">
-        Enter the 6-digit code we {byEmail ? 'emailed' : 'texted'} to <strong>{sent.masked_identifier}</strong>
+        Enter the 6-digit OTP code we {byEmail ? 'emailed' : 'texted'} to <strong>{sent.masked_identifier}</strong>
         <button type="button" className="text-button code-signin__change" onClick={changeIdentifier}>Change</button>
       </p>
       <div className={`field code-signin__field${error ? ' field--error' : ''}`}>
-        <label htmlFor={fieldId} className="visually-hidden">6-digit code</label>
+        <label htmlFor={fieldId} className="visually-hidden">6-digit OTP code</label>
         {/* Six boxes drawn over one real input: SMS autofill, paste and the number keyboard all
             work as with a normal field, and screen readers hear a single "6-digit code" field. */}
         <div className={`otp-boxes${busy === 'verifying' ? ' otp-boxes--busy' : ''}`}>
@@ -233,11 +254,10 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
         </div>
       </div>
       {errorText}
-      <p className={`code-signin__expiry${expiresIn > 0 ? '' : ' code-signin__expiry--over'}`}>
-        {expiresIn > 0
-          ? <>Code expires in {Math.floor(expiresIn / 60)}:{String(expiresIn % 60).padStart(2, '0')}</>
-          : 'This code has expired. Request a new one below.'}
-      </p>
+      {/* No countdown while the code is good; only a note once it has run out. */}
+      {expiresIn <= 0 && (
+        <p className="code-signin__expiry code-signin__expiry--over">This OTP code has expired. Request a new one below.</p>
+      )}
       {byEmail && <PasteCodeButton length={CODE_LENGTH} onPaste={typeCode} />}
       <button type="submit" className="code-signin__submit" disabled={busy !== null || code.length !== CODE_LENGTH}
         aria-busy={busy === 'verifying' || undefined}>
@@ -248,7 +268,7 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
           <>Didn't get it? Resend in {resendIn}s</>
         ) : (
           <button type="button" className="text-button" disabled={busy !== null} onClick={() => void send(sent.identifier)}>
-            {busy === 'sending' ? 'Sending…' : 'Resend code'}
+            {busy === 'sending' ? 'Sending…' : 'Resend OTP code'}
           </button>
         )}
       </p>
@@ -257,17 +277,21 @@ export function CodeSignIn({ initialIdentifier, onSignedIn }: {
 }
 
 // After the first code sign-in: name, plus whichever contact detail the sign-in didn't give.
-function CompleteProfile({ result, onDone }: {
+function CompleteProfile({ result, onDone, onSignInWith }: {
   result: CustomerSignInResult
   onDone: (result: CustomerSignInResult) => void
+  onSignInWith: (identifier: string) => void
 }) {
   const { customer } = result
   const askEmail = !customer.email
-  const askMobile = !customer.phone_number && !customer.mobile_number
+  // As the backend: a number not verified by an SMS sign-in is asked for (prefilled from checkout).
+  const askMobile = !customer.phone_number
   const [name, setName] = useState(customer.name ?? '')
   const [email, setEmail] = useState('')
-  const [mobile, setMobile] = useState('')
+  const [mobile, setMobile] = useState(customer.mobile_number ?? '')
   const [errors, setErrors] = useState<{ name?: string; email?: string; mobile?: string; form?: string }>({})
+  // The email or number the backend said already belongs to another account (409).
+  const [taken, setTaken] = useState<{ kind: 'email' | 'mobile'; value: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const nameId = useId()
   const emailId = useId()
@@ -285,20 +309,39 @@ function CompleteProfile({ result, onDone }: {
     if (askEmail && !EMAIL.test(email.trim())) next.email = 'Enter a valid email address.'
     if (askMobile && !MOBILE.test(mobile.trim())) next.mobile = 'Enter a valid 10-digit mobile number, without +91 or spaces.'
     setErrors(next)
+    setTaken(null)
     if (Object.keys(next).length) return
     setSaving(true)
+    const cleanEmail = email.trim().toLowerCase()
+    const cleanMobile = mobile.trim()
     try {
       const updated = await completeProfile(result.access_token, {
         name: cleanName,
-        ...(askEmail ? { email: email.trim().toLowerCase() } : {}),
-        ...(askMobile ? { mobile_number: mobile.trim() } : {}),
+        ...(askEmail ? { email: cleanEmail } : {}),
+        ...(askMobile ? { mobile_number: cleanMobile } : {}),
       })
       onDone({ ...result, customer: updated })
     } catch (err) {
-      setErrors({ form: (err as Error).message })
+      const message = (err as Error).message
+      if (err instanceof ApiError && err.status === 409) {
+        // The backend checks the email before the number, and its message says which one.
+        const kind = askEmail && /email/i.test(message) ? 'email' : 'mobile'
+        setTaken({ kind, value: kind === 'email' ? cleanEmail : cleanMobile })
+        setErrors({ [kind]: message })
+      } else {
+        setErrors({ form: message })
+      }
       setSaving(false)
     }
   }
+
+  // Under the field: the message, and a way to sign in to the account that has it.
+  const takenAction = (kind: 'email' | 'mobile') =>
+    taken?.kind === kind && (
+      <button type="button" className="text-button code-signin__switch" onClick={() => onSignInWith(taken.value)}>
+        Sign in with {taken.value} instead
+      </button>
+    )
 
   return (
     <form className="code-signin" onSubmit={submit} noValidate>
@@ -316,8 +359,10 @@ function CompleteProfile({ result, onDone }: {
           <label htmlFor={emailId}>Email</label>
           <input id={emailId} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
             placeholder="you@example.com" value={email} maxLength={254}
-            onChange={(e) => setEmail(e.target.value)} aria-invalid={errors.email ? true : undefined} required />
+            onChange={(e) => { setEmail(e.target.value); if (taken?.kind === 'email') { setTaken(null); setErrors((x) => ({ ...x, email: undefined })) } }}
+            aria-invalid={errors.email ? true : undefined} required />
           {errors.email && <p className="field__error" role="alert">{errors.email}</p>}
+          {takenAction('email')}
           <small className="code-signin__hint">Your order confirmations go here.</small>
         </div>
       )}
@@ -326,9 +371,10 @@ function CompleteProfile({ result, onDone }: {
           <label htmlFor={mobileId}>Mobile number</label>
           <input id={mobileId} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210"
             value={mobile} maxLength={10}
-            onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            onChange={(e) => { setMobile(e.target.value.replace(/\D/g, '').slice(0, 10)); if (taken?.kind === 'mobile') { setTaken(null); setErrors((x) => ({ ...x, mobile: undefined })) } }}
             aria-invalid={errors.mobile ? true : undefined} required />
           {errors.mobile && <p className="field__error" role="alert">{errors.mobile}</p>}
+          {takenAction('mobile')}
           <small className="code-signin__hint">For delivery updates. 10 digits, without +91.</small>
         </div>
       )}

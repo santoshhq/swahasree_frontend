@@ -12,6 +12,7 @@ import { Header } from './components/Header'
 import { CloseIcon } from './components/Icons'
 import { SearchBox } from './components/SearchBox'
 import { Loading } from './components/ui'
+import { WelcomeOffer } from './components/WelcomeOffer'
 import { WhatsAppButton } from './components/WhatsAppButton'
 import { HomeFooter } from './components/home/HomeFooter'
 import { getCategories } from './lib/api'
@@ -135,6 +136,7 @@ function Layout() {
       )}
       {pathname === '/' ? <HomeFooter categories={menuCategories} /> : <Footer />}
       {!searchOpen && <WhatsAppButton />}
+      <WelcomeOffer />
     </>
   )
 }

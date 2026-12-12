@@ -1,4 +1,4 @@
-export const BRAND_NAME = 'Swahasree'
+export const BRAND_NAME = 'Swahasree Foods'
 export const BRAND_RED = '#da0203'
 // ?v=: a new logo file under the same name, so browsers don't keep showing a cached old one.
 export const BRAND_LOGO = '/brand/swahasree-logo-transparent.png?v=badge-2026'

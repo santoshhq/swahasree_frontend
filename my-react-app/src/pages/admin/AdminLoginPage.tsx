@@ -40,7 +40,7 @@ export function AdminLoginPage() {
     <div className="admin-auth">
       <section className="admin-auth__card" aria-labelledby="admin-login-title">
         <Link to="/" className="admin-auth__logo" aria-label="Back to the store">
-          <img src={logo} alt="Swahasree" {...BRAND_LOGO_SIZE} />
+          <img src={logo} alt="Swahasree Foods" {...BRAND_LOGO_SIZE} />
         </Link>
         <h1 id="admin-login-title">Store admin</h1>
         <p className="admin-auth__lead">Sign in to manage products, orders and coupons.</p>

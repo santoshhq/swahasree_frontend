@@ -25,7 +25,7 @@ export function PayPendingOrder({ order, token, onPlaced }: { order: Order; toke
         onPlaced(ready)
         return
       }
-      const result = await payWithRazorpay(payment, 'Swahasree')
+      const result = await payWithRazorpay(payment, 'SWAHASREE FOODS')
       onPlaced((await verifyPayment(order.order_id, result)).order)
     } catch (err) {
       setError((err as Error).message)

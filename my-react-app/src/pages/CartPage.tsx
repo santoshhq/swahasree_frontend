@@ -3,11 +3,12 @@ import { Link } from 'react-router'
 import { ActionBar } from '../components/ActionBar'
 import { CustomizedControls, FlavorEditor } from '../components/FlavorOptions'
 import { editorId, lineKey } from '../lib/flavor'
-import { GiftIcon, TrashIcon, TruckIcon } from '../components/Icons'
+import { BackIcon, GiftIcon, TrashIcon, TruckIcon } from '../components/Icons'
 import { FreeCartLines, OfferNudges } from '../components/Offers'
+import { ProductSection } from '../components/ProductSection'
 import { QuantityStepper } from '../components/QuantityStepper'
 import { BrandLink, EmptyState, ProductImage } from '../components/ui'
-import { ApiError, getCartPerks, getProduct, isShownInStore, type CartPerks } from '../lib/api'
+import { ApiError, getCartPerks, getProduct, getProducts, isShownInStore, type CartPerks } from '../lib/api'
 import { money, plural } from '../lib/format'
 import { useOfferPreview } from '../lib/offers'
 import type { Product } from '../lib/types'
@@ -96,6 +97,7 @@ export function CartPage() {
           )}
           <BrandLink to="/shop">Start shopping</BrandLink>
         </EmptyState>
+        <CartBestSellers inCart={[]} placement="empty" />
       </div>
     )
   }
@@ -106,8 +108,11 @@ export function CartPage() {
 
   return (
     <div className="container page">
-      <header className="page-head">
+      <header className="page-head page-head--split cart-head">
         <h1>Your cart</h1>
+        <Link to="/shop" className="cart-head__shop">
+          <BackIcon size={16} /> Continue shopping
+        </Link>
       </header>
 
       <div className="checkout-layout">
@@ -157,6 +162,8 @@ export function CartPage() {
             <FreeCartLines items={freeItems} />
           </ul>
           <OfferNudges nudges={offers?.nudges ?? []} />
+          {/* Phones and tablets: right under the items, before the summary. */}
+          <CartBestSellers inCart={items.map((i) => i.product_id)} placement="inline" />
         </section>
 
         <aside className="summary" aria-label="Order summary">
@@ -189,6 +196,28 @@ export function CartPage() {
           </ActionBar>
         )}
       </div>
+
+      {/* Desktop: below the whole cart, items and summary, at full width. */}
+      <CartBestSellers inCart={items.map((i) => i.product_id)} placement="below" />
+    </div>
+  )
+}
+
+// "Best Sellers" under the cart items: the products the admin marked as best sellers, leaving out the
+// ones already in the cart. Nothing shows while it loads, on an error, or when none are left to suggest.
+// placement: "inline" under the items (phones and tablets only), "below" the whole cart (desktop only),
+// "empty" under the empty-cart message (every size). CSS shows one of inline / below per screen.
+function CartBestSellers({ inCart, placement }: { inCart: string[]; placement: 'inline' | 'below' | 'empty' }) {
+  const list = useFetch((signal) => getProducts({ best_seller: true, sort: 'newest', limit: 12 }, signal), 'cart-best-sellers')
+  const taken = new Set(inCart)
+  const products = (list.data?.products ?? [])
+    .filter((p) => isShownInStore(p) && p.best_seller !== false && !taken.has(p.product_id))
+    .slice(0, 8)
+  if (!products.length) return null
+  return (
+    <div className={`cart-suggestions cart-suggestions--${placement}`}>
+      <ProductSection id={`cart-best-sellers-${placement}`} eyebrow="Add to your order" title="Best Sellers"
+        more={{ to: '/shop', label: 'View all' }} products={products} contained={false} rail />
     </div>
   )
 }
@@ -232,7 +261,7 @@ function CartPerkLines({ perks }: { perks: CartPerks | null }) {
         <div className="cart-perk cart-perk--first">
           <GiftIcon size={18} />
           <div className="cart-perk__body">
-            <p>First order? Get <strong>{firstOrderText(offer)}</strong></p>
+            <p>New User? Get <strong>{firstOrderText(offer)}</strong></p>
             {offer.description && <small>{offer.description}</small>}
           </div>
         </div>

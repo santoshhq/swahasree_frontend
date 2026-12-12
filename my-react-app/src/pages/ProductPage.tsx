@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PaymentMarks } from '../components/PaymentMarks'
 import { Link, useParams } from 'react-router'
 import { FlavorPanel } from '../components/FlavorOptions'
 import { CartIcon, CardIcon, CashIcon, CheckIcon } from '../components/Icons'
@@ -72,7 +73,7 @@ function ProductDetail({ product }: { product: Product }) {
   usePageMeta({
     title: `${product.product_name}: Buy Online`,
     description: snippet(product.description
-      || `Buy ${product.product_name} online from Swahasree. Explore pack sizes and delivery options.`),
+      || `Buy ${product.product_name} online from Swahasree Foods. Explore pack sizes and delivery options.`),
     image: images[0],
     jsonLd: productJsonLd(product, rating),
   })
@@ -133,7 +134,22 @@ function ProductDetail({ product }: { product: Product }) {
               : 'No reviews yet · Write the first'}
           </a>
           <div className="product-info__price-block">
-            <p className="product-info__price price">{money(variant?.price ?? product.min_price)}</p>
+            {/* With an original price: the sale price, the original struck through, and the % saved below.
+                Without one: just the sale price. */}
+            <p className="product-info__price-row">
+              <span className="product-info__price price">{money(variant?.price ?? product.min_price)}</span>
+              {variant?.original_price && (
+                <s className="product-info__was">
+                  <span className="visually-hidden">Original price </span>{money(variant.original_price)}
+                </s>
+              )}
+            </p>
+            {variant?.original_price && variant.discount_percent ? (
+              <p className="product-info__saving">
+                <span className="product-info__off">{variant.discount_percent}% OFF</span>
+                You save {money(variant.original_price - variant.price)}
+              </p>
+            ) : null}
             {/* Item prices include GST (lib/format.ts); checkout shows the tax part. */}
             <p className="product-info__price-note">
               {variant && <span>{netGrams > 0 ? `Net quantity: ${weightLabel(netGrams)}` : variant.variant_name}</span>}
@@ -176,7 +192,6 @@ function ProductDetail({ product }: { product: Product }) {
               <NotifyButton productId={product.product_id} productName={product.product_name} variant="page" />
             </div>
           )}
-          {payment.data && <PaymentNote methods={payment.data.methods} />}
           {added && <p className="added-note" role="status"><Link to="/cart">View your cart</Link> or keep shopping.</p>}
 
           {/* Customization sits above the description, close to the buy button it goes with. */}
@@ -192,6 +207,9 @@ function ProductDetail({ product }: { product: Product }) {
                 else setDraftFlavors({})
               }} />
           )}
+
+          {/* Below the customization box (or the buy button when there is none). */}
+          {payment.data && <PaymentNote methods={payment.data.methods} />}
 
           {product.description && (
             <section className="product-info__description" aria-labelledby="about-title">
@@ -225,7 +243,8 @@ function PaymentNote({ methods }: { methods: PaymentMethod[] }) {
   const partial = methods.includes('PARTIAL_PREPAID')
   if (!methods.length) return null
   return (
-    <p className="pay-note">
+    <div className="pay-note">
+    <p className="pay-note__text">
       {online || partial ? <CardIcon size={20} /> : <CashIcon size={20} />}
       {partial
         ? online || cash
@@ -237,5 +256,8 @@ function PaymentNote({ methods }: { methods: PaymentMethod[] }) {
           ? 'Pay securely online with UPI, card or net banking.'
           : 'Pay in cash when your order is delivered.'}
     </p>
+    {/* Logos only when something is paid online. */}
+    {(online || partial) && <PaymentMarks />}
+    </div>
   )
 }

@@ -59,7 +59,7 @@ type Props = {
   token: string
   // The address being edited; null adds a new one.
   address: SavedAddress | null
-  // Prefills the name on a new address (the Google account's name).
+  // Prefills the name on a new address (the account's name).
   defaultName?: string
   // The very first address is always the default, so the checkbox is left out.
   isFirst?: boolean

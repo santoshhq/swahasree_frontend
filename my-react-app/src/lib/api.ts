@@ -212,6 +212,19 @@ export type AvailableCoupon = {
 export const getAvailableCoupons = (items: CartLine[], signal?: AbortSignal, token?: string) =>
   request<{ subtotal: number; coupons: AvailableCoupon[] }>('/coupons/available', { method: 'POST', body: { items }, signal, token })
 
+// The welcome popup's coupon: the newest live first-order coupon, or null (then no popup).
+export type WelcomeCoupon = {
+  code: string
+  description: string | null
+  discount_type: 'fixed_amount' | 'percentage'
+  discount_value: number
+  max_discount_amount: number | null
+  min_subtotal: number | null
+}
+
+export const getWelcomeCoupon = (signal?: AbortSignal, token?: string) =>
+  request<{ coupon: WelcomeCoupon | null }>('/coupons/welcome', { signal, token })
+
 // The cart page's free delivery line and first-order discount, before there's a PIN code.
 // first_order never carries the code: it's null when there's none or the customer has ordered before.
 export type CartPerks = {
@@ -288,22 +301,16 @@ export const managerLogin = (login_id: string, password: string) =>
   request<{ access_token: string; token_type: string; role: 'manager'; permissions: Record<string, Record<string, boolean>> }>(
     '/managers/login', { method: 'POST', body: { login_id, password } })
 
-// ---------- Customer sign-in (Google, or a code by email / SMS) ----------
+// ---------- Customer sign-in (a code by email / SMS) ----------
 
-// The same answer for every way of signing in.
-export type GoogleSignInResult = {
+// The same answer for an email code and an SMS code.
+export type CustomerSignInResult = {
   access_token: string
   token_type: string
   is_new_user: boolean
   needs_address: boolean
   customer: Customer
 }
-
-// idToken is the "credential" Google Sign-In hands the page.
-export const googleSignIn = (idToken: string) =>
-  request<GoogleSignInResult>('/customers/auth/google', { method: 'POST', body: { id_token: idToken } })
-
-export type CustomerSignInResult = GoogleSignInResult
 
 export type LoginCodeSent = {
   message: string
@@ -325,6 +332,7 @@ export const verifyLoginCode = (identifier: string, otp: string, challengeId: st
   request<CustomerSignInResult>('/customers/auth/otp/verify', { method: 'POST', body: { identifier, otp, challenge_id: challengeId } })
 
 // After the first code sign-in: the name, plus the email (mobile sign-in) or mobile number (email sign-in).
+// A 409 means that email or number already belongs to another account.
 export const completeProfile = (token: string, profile: { name: string; email?: string; mobile_number?: string }) =>
   request<Customer>('/customers/me/profile', { method: 'PUT', token, body: profile })
 

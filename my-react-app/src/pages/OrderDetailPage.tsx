@@ -28,7 +28,7 @@ export function OrderDetailPage() {
     if (expired) signOut('expired')
   }, [expired, signOut])
 
-  if (!session || expired) return <SignInPrompt title="Your order" text="Sign in with the Google account you ordered with to see this order." />
+  if (!session || expired) return <SignInPrompt title="Your order" text="Sign in with the mobile number or email you ordered with to see this order." />
   if (result.error instanceof ApiError && result.error.status === 404) return <NotFoundPage />
   if (result.error) return <div className="container page"><ErrorState message={result.error.message} onRetry={result.reload} /></div>
   const order = updated ?? result.data
@@ -228,7 +228,7 @@ function OrderHelp({ order }: { order: Order }) {
   const mailto = (topic: string) => {
     const subject = `${topic} - order ${order.order_number}`
     const body = [
-      'Hello Swahasree,',
+      'Hello Swahasree Foods,',
       '',
       `Order: ${order.order_number} (placed ${orderDate(order.created_at)})`,
       `Items: ${order.items.map((i) => `${i.product_name} ${i.variant_name} x ${i.quantity}`).join('; ')}`,

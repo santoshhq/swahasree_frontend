@@ -243,7 +243,7 @@ function ReviewExtras({ review, onOpenImage }: { review: Review; onOpenImage: (s
 
       {review.admin_reply && (
         <div className="review__reply">
-          <p className="review__reply-from"><LeafMark size={18} /> Reply from Swahasree</p>
+          <p className="review__reply-from"><LeafMark size={18} /> Reply from Swahasree Foods</p>
           <p>{review.admin_reply.reply_content}</p>
         </div>
       )}

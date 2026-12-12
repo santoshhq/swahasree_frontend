@@ -50,6 +50,8 @@ type VariantRow = {
   variant_name: string
   amount: string
   unit: Unit
+  // Optional "was" price; empty means none.
+  original_price: string
   price: string
   stock_qty: string
   status: boolean
@@ -62,7 +64,7 @@ type NewImage = { key: string; file: File; preview: string }
 
 const newRow = (): VariantRow => ({
   key: crypto.randomUUID?.() ?? String(Math.random()),
-  variant_name: '', amount: '', unit: 'g', price: '', stock_qty: '', status: true, saved_weight_kg: null, dimensions: null,
+  variant_name: '', amount: '', unit: 'g', original_price: '', price: '', stock_qty: '', status: true, saved_weight_kg: null, dimensions: null,
 })
 
 function rowsFrom(product: AdminProduct): VariantRow[] {
@@ -70,6 +72,7 @@ function rowsFrom(product: AdminProduct): VariantRow[] {
     key: v.variant_name,
     variant_name: v.variant_name,
     ...parseSize(v.variant_name),
+    original_price: v.original_price ? String(v.original_price) : '',
     price: String(v.price),
     stock_qty: String(v.stock_qty ?? 0),
     status: v.status !== false,
@@ -105,7 +108,7 @@ export function ProductFormPage() {
 
 
 // What's wrong with the form, field by field, so each message shows under its own field.
-type RowErrors = { size?: string; price?: string; stock?: string }
+type RowErrors = { size?: string; original?: string; price?: string; stock?: string }
 type FormErrors = {
   name?: string
   category?: string
@@ -236,7 +239,10 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
       if (!size) row.size = r.unit === 'custom' ? 'Enter the size, e.g. 1 dozen.' : 'Enter the size, e.g. 500.'
       else if (names.has(size)) row.size = 'Another size already has this name.'
       names.add(size)
-      if (!(Number(r.price) > 0)) row.price = 'Enter a price above ₹0.'
+      if (!(Number(r.price) > 0)) row.price = 'Enter a sale price above ₹0.'
+      if (r.original_price.trim() && !(Number(r.original_price) > Number(r.price))) {
+        row.original = 'Must be more than the sale price, or leave it empty.'
+      }
       if (r.stock_qty === '' || !Number.isInteger(Number(r.stock_qty)) || Number(r.stock_qty) < 0) row.stock = 'Enter a whole number, 0 or more.'
       if (Object.keys(row).length) errors.rows[r.key] = row
     })
@@ -263,6 +269,8 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
     rows.map((r) => ({
       variant_name: r.variant_name.trim(),
       price: Number(r.price),
+      // null clears a saved one.
+      original_price: r.original_price.trim() ? Number(r.original_price) : null,
       stock_qty: Number(r.stock_qty),
       weight_kg: shippingWeight(r),
       status: r.status,
@@ -421,11 +429,11 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
               <PlusIcon size={16} /> Add size
             </button>
           }>
-            <p className="admin-hint">Each size has its own price and stock. Turn off <em>For sale</em> to pause a size without deleting it.</p>
+            <p className="admin-hint">Each size has its own price and stock. <em>Original price</em> is optional: set it above the sale price and the store shows it struck through with the % off. Turn off <em>For sale</em> to pause a size without deleting it.</p>
             <div className="pf-variants-wrap">
               <div className="pf-variants">
                 <div className="pf-variants__head" aria-hidden>
-                  <span>Size</span><span>Price</span><span>Stock</span><span>For sale</span><span />
+                  <span>Size</span><span>Original price</span><span>Sale price</span><span>Stock</span><span>For sale</span><span />
                 </div>
                 {rows.map((r, i) => {
                   const rowErrors = errors.rows[r.key] ?? {}
@@ -465,12 +473,27 @@ function ProductForm({ categories, product }: { categories: AdminCategory[]; pro
                         <FieldError id={`size-${r.key}-error`} message={rowErrors.size} />
                       </div>
 
+                      <div className="pf-cell pf-cell--original">
+                        <label className="pf-cell__label" htmlFor={`original-${r.key}`}>Original price <span className="pf-optional">(optional)</span></label>
+                        <div className="pf-affix">
+                          <span className="pf-affix__text" aria-hidden>₹</span>
+                          <input id={`original-${r.key}`} className="admin-input" inputMode="decimal" value={r.original_price} placeholder="Optional"
+                            aria-label={`Original price of ${title} in rupees, optional`}
+                            aria-invalid={!!rowErrors.original} aria-describedby={rowErrors.original ? `original-${r.key}-error` : undefined}
+                            onChange={(e) => updateRow(r.key, { original_price: e.target.value.replace(/[^\d.]/g, '') })} />
+                        </div>
+                        <FieldError id={`original-${r.key}-error`} message={rowErrors.original} />
+                        {Number(r.original_price) > Number(r.price) && Number(r.price) > 0 && (
+                          <span className="pf-saving">{Math.floor(((Number(r.original_price) - Number(r.price)) * 100) / Number(r.original_price))}% off</span>
+                        )}
+                      </div>
+
                       <div className="pf-cell pf-cell--price">
-                        <label className="pf-cell__label" htmlFor={`price-${r.key}`}>Price</label>
+                        <label className="pf-cell__label" htmlFor={`price-${r.key}`}>Sale price</label>
                         <div className="pf-affix">
                           <span className="pf-affix__text" aria-hidden>₹</span>
                           <input id={`price-${r.key}`} className="admin-input" inputMode="decimal" value={r.price} placeholder="120"
-                            aria-label={`Price of ${title} in rupees`}
+                            aria-label={`Sale price of ${title} in rupees`}
                             aria-invalid={!!rowErrors.price} aria-describedby={rowErrors.price ? `price-${r.key}-error` : undefined}
                             onChange={(e) => updateRow(r.key, { price: e.target.value.replace(/[^\d.]/g, '') })} />
                         </div>

@@ -65,7 +65,7 @@ export function WhyChooseUsSection() {
   return (
     <section className="home-section home-reassurance home-why" aria-labelledby="why-swahasree">
       <div className="container">
-        <ReassuranceHeading id="why-swahasree" title="Why Swahasree" subtitle="Andhra family recipes, made with care for your everyday table." />
+        <ReassuranceHeading id="why-swahasree" title="Why Swahasree Foods" subtitle="Andhra family recipes, made with care for your everyday table." />
         <ul className="home-values" role="list">
           {values.map(({ Icon, title, copy }) => (
             <li className="home-reassurance__card" key={title}>

@@ -8,7 +8,7 @@ import { useFetch } from '../lib/useFetch'
 
 // Four full rows of three.
 const PAGE_SIZE = 12
-const DESCRIPTION = 'Serving ideas, pantry guides and recipes from Swahasree.'
+const DESCRIPTION = 'Serving ideas, pantry guides and recipes from Swahasree Foods.'
 
 /** The blog's front page: a plain grid of every published post, newest first, filtered by category or tag. */
 export function BlogPage() {
@@ -24,7 +24,7 @@ export function BlogPage() {
   // A category page is worth finding in search; tag pages and later pages repeat what's elsewhere.
   usePageMeta({
     title: category ? `${category} | Blog` : tag ? `Posts tagged “${tag}” | Blog` : 'Blog',
-    description: category ? `${category} from the Swahasree blog. ${DESCRIPTION}` : DESCRIPTION,
+    description: category ? `${category} from the Swahasree Foods blog. ${DESCRIPTION}` : DESCRIPTION,
     noindex: !!tag || page > 1,
   })
 

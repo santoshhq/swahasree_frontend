@@ -11,7 +11,7 @@ export function ShopPage() {
     ? { title: `Results for “${search}”`, noindex: true }
     : {
         title: 'Shop the pantry',
-        description: 'Explore Andhra pickles and pantry favourites from Swahasree.',
+        description: 'Explore Andhra pickles and pantry favourites from Swahasree Foods.',
       })
 
   return (

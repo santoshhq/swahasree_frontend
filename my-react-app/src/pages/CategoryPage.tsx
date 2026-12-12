@@ -17,7 +17,7 @@ export function CategoryPage() {
   const categoryPath = `/category/${encodeURIComponent(categoryId)}`
   usePageMeta(named && name ? {
     title: `Buy ${name} Online`,
-    description: `Shop ${name.toLowerCase()} online at Swahasree. Explore pack sizes and prices from the Swahasree pantry.`,
+    description: `Shop ${name.toLowerCase()} online at Swahasree Foods. Explore pack sizes and prices from the Swahasree Foods pantry.`,
     jsonLd: {
       '@context': 'https://schema.org',
       ...breadcrumbs([
